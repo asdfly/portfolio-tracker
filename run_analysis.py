@@ -73,6 +73,17 @@ def setup_logging():
     root.addHandler(file_handler)
     root.addHandler(console_handler)
 
+    # 阶段心跳（2026-11-11，A 方案）：把「当前阶段 + 最后一条日志」持续落盘到
+    # logs/heartbeat.json。11-10 15:33 硬死事故里日志只剩半截、无 interrupt_*.json，
+    # TaskScheduler/Operational 又处于禁用态，事后无法回答「死在哪个阶段」。
+    # 纯 best-effort：模块缺失/写盘失败都不得影响主分析（install 内部吞异常）。
+    try:
+        from src.utils.heartbeat import install as _install_heartbeat
+        if not _install_heartbeat(root):
+            logging.getLogger(__name__).warning("阶段心跳挂载失败（不影响主流程）")
+    except Exception as exc:
+        logging.getLogger(__name__).warning(f"阶段心跳不可用（不影响主流程）: {exc}")
+
     return logging.getLogger(__name__)
 
 
@@ -717,7 +728,8 @@ def run_stage4_smart(results, summary, risk_data):
         # 报告日期取自分析结果(回填模式下 = --date 指定日)，避免回填覆盖当天报告
         _report_date = str(results.get('date') or date.today().strftime('%Y-%m-%d'))
         report_path = report_dir / f"smart_report_{_report_date.replace('-', '')}.md"
-        smart_report.generate_full_report(combined_data, str(report_path))
+        smart_report.generate_full_report(combined_data, str(report_path),
+                                          report_date=_report_date)
         logger.info(f"智能报告已保存: {report_path}")
 
         return advice_summary

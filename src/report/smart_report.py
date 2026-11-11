@@ -22,8 +22,15 @@ class SmartReportGenerator:
         self.backtester = StrategyBacktester(db_connection)
         self.advisor = SmartAdvisor(db_connection)
 
-    def generate_full_report(self, portfolio_data: dict, output_path: str = None):
-        """生成完整智能分析报告"""
+    def generate_full_report(self, portfolio_data: dict, output_path: str = None,
+                             report_date: str | None = None):
+        """生成完整智能分析报告
+
+        report_date（2026-11-11 新增）：报告的数据日期（YYYY-MM-DD）。盘前补跑时由
+        run_analysis.py 传入目标日 D-1，使文件名与正文「报告周期」同取该值，避免
+        正文周期写成运行日 D 造成日期错配。不传时行为与历史一致（取当天日期），
+        保证正常收盘档与既有测试零变化。
+        """
 
         # 1. 获取建议
         risk_data = portfolio_data.get('risk', {})
@@ -49,7 +56,8 @@ class SmartReportGenerator:
         backtest_summary = self._generate_backtest_summary(portfolio_data)
 
         # 3. 生成报告
-        report = self._build_report(advices, backtest_summary, portfolio_data)
+        report = self._build_report(advices, backtest_summary, portfolio_data,
+                                    report_date=report_date)
 
         # 4. 保存报告
         if output_path:
@@ -125,17 +133,23 @@ class SmartReportGenerator:
             'volatility': vm.get('annual_volatility', risk.get('volatility', 0)),
         }
 
-    def _build_report(self, advices: list, backtest: dict, portfolio: dict) -> str:
+    def _build_report(self, advices: list, backtest: dict, portfolio: dict,
+                      report_date: str | None = None) -> str:
         """构建报告内容"""
 
         lines = []
         lines.append("# 投资组合智能分析报告")
 
-        now_str = datetime.now().strftime('%Y-%m-%d %H:%M')
-        today_str = datetime.now().strftime('%Y-%m-%d')
+        now = datetime.now()
+        now_str = now.strftime('%Y-%m-%d %H:%M')
+        today_str = now.strftime('%Y-%m-%d')
+        period_str = report_date or today_str
 
         lines.append("**生成时间**: " + now_str)
-        lines.append("**报告周期**: " + today_str)
+        lines.append("**报告周期**: " + period_str)
+        if period_str != today_str:
+            lines.append("**口径说明**: 盘前补跑生成（" + now_str + "），数据日期为 "
+                         + period_str + "；「生成时间」为实际运行时刻，非数据日期。")
         lines.append("")
         lines.append("---")
         lines.append("")

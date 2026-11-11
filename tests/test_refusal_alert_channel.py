@@ -305,9 +305,13 @@ def test_smtp_failure_is_recorded_in_ledger(email_env, monkeypatch):
     _make_db(root, summary_date=TODAY)
     html = root / "data" / "reports" / f"enhanced_report_{TODAY.replace('-', '')}.html"
     html.write_text("<html>ok</html>", encoding="utf-8")
+    # 本用例测「SMTP 失败写监控账本」，与 _resolve_report 的签名无语义耦合。
+    # 用 *a/**k 承接盘前档新增的显式参数，避免生产代码为迁就单参数桩而丢弃
+    # 显式信号、退回文本推断（2026-11-11 审查裁定 B）。
     monkeypatch.setattr(
         sre, "_resolve_report",
-        lambda today_str: {"html_path": str(html), "md_path": None, "report_date": today_str},
+        lambda today_str, *a, **k: {"html_path": str(html), "md_path": None,
+                                    "report_date": today_str},
     )
 
     from src.utils import enhanced_report as _er

@@ -441,6 +441,29 @@ def _send_alert(date_str: str, reason: str, dry_run: bool,
                 pass
 
 
+def _auto_retry(date_str: str, reason: str, args) -> None:
+    """报告缺失（硬死）后，经看门狗自动补跑一次（2026-11-11 A 方案）。
+
+    哨兵原职责是「告警 + 记账」，这里只追加一次性自愈动作，不改任何既有判定：
+    补跑失败/跳过都只写日志，绝不影响哨兵退出码与告警结论。
+    """
+    if getattr(args, "no_retry", False):
+        _log("已指定 --no-retry，跳过自动补跑")
+        return
+    try:
+        from scripts.watchdog_retry import maybe_trigger_retry
+        r = maybe_trigger_retry(date_str, reason=reason, enabled=True,
+                                dry_run=bool(getattr(args, "dry_run", False)))
+        _log(f"看门狗自动补跑: triggered={r.get('triggered')} "
+             f"action={r.get('action')} | {r.get('detail')}")
+        _ledger("sentinel_auto_retry",
+                "ok" if r.get("triggered") else "warning",
+                f"{date_str} | {r.get('action')} | {r.get('detail')}")
+    except Exception as exc:
+        # 自愈模块不可用不得削弱原哨兵
+        _log(f"看门狗自动补跑不可用（不影响告警结论）: {exc}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="运行后哨兵：检测当日 run_report 是否缺失")
     parser.add_argument("--date", default=None,
@@ -449,6 +472,8 @@ def main() -> int:
                         help="检测 + 记账 + 日志，但不实际发邮件（转交 send_generic_email --dry-run）")
     parser.add_argument("--no-email", action="store_true",
                         help="完全跳过发信（仅记账 + 日志），用于本地联调")
+    parser.add_argument("--no-retry", action="store_true",
+                        help="跳过看门狗自动补跑（2026-11-11 A 方案）；哨兵仍照常告警/记账")
     parser.add_argument("--no-calendar-skip", action="store_true",
                         help="即使非交易日也强制检测（调试用）")
     parser.add_argument("--grace-minutes", type=int, default=DEFAULT_GRACE_MIN,
@@ -504,6 +529,7 @@ def main() -> int:
         if _already_alerted(flag, date_str):
             _log("本日已告警过（24h 内），跳过重复发送；仅补充账本")
             _ledger("sentinel_run_report_missing", "failed", reason)
+            _auto_retry(date_str, reason, args)
             return 2
         sent, detail = (False, "dry-run") if args.no_email else _send_alert(date_str, reason, args.dry_run)
         _log(f"告警发送: sent={sent} {detail}")
@@ -511,6 +537,7 @@ def main() -> int:
         flag[date_str] = {"ts": now.strftime("%Y-%m-%d %H:%M:%S"),
                           "status": "missing", "detail": detail}
         _save_flag(flag)
+        _auto_retry(date_str, reason, args)
         return 2
 
     # 存在：校验可解析性与 run_status

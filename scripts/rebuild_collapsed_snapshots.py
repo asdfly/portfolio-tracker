@@ -228,7 +228,18 @@ def main():
               daily_pnl = ?, daily_return = ?, vs_hs300 = ?, daily_return_settled = 1
             WHERE date = ?
         """, (summary_date, summary_date, summary_date, summary_date, summary_date,
-              d_pnl_real, d_ret_real, vs_real, summary_date))
+                d_pnl_real, d_ret_real, vs_real, summary_date))
+        # #110（2026-11-05）：重建后强制重写 ingest_markers，消除旧塌缩「假 complete（12/12）」残留。
+        # 否则哨兵/读取侧会把旧塌缩 marker 误判为完整，导致后续判断失准。与业务行同事务提交。
+        for dt in dates:
+            rebuilt_n = cur.execute(
+                "SELECT COUNT(*) FROM portfolio_snapshots WHERE date=?", (dt,)).fetchone()[0]
+            cur.execute("""
+                INSERT OR REPLACE INTO ingest_markers
+                (table_name, date, rows_written, rows_expected, skipped, status, detail)
+                VALUES (?, ?, ?, ?, 0, 'complete', ?)
+            """, ('portfolio_snapshots', dt, rebuilt_n, len(base),
+                  f'#110 重建后重写 marker：实际 {rebuilt_n} 行（修复塌缩假 complete 残留）'))
         con.commit()
         _vs_txt = (f'{vs_real:+.4f}' if vs_real is not None
                    else 'NULL(报告 fallback)')

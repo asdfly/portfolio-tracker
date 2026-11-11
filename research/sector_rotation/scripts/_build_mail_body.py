@@ -55,7 +55,9 @@ def strip_tags(s):
         return ''
     s = re.sub(r'<br\s*/?>', '\n', s)
     s = re.sub(r'</p>|</div>|</li>', '\n', s)
-    s = re.sub(r'<[^>]+>', '', s)
+    # 仅剥离真正的 HTML 标签（< 后接字母或 /），避免把研判文本中的比较运算符
+    #（如 sector_f<0 … sector_f>0）误判为标签而吞掉中间内容（原 <[^>]+> 会误伤）。
+    s = re.sub(r'<[a-zA-Z/][^>]*>', '', s)
     s = (s.replace('&nbsp;', ' ').replace('&amp;', '&')
           .replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"'))
     return re.sub(r'\n{3,}', '\n\n', s).strip()

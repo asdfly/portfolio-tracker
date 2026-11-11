@@ -2,6 +2,7 @@
 数据库模块 - SQLite数据持久化
 """
 import sqlite3
+import statistics
 from typing import Dict, List, Any, Optional
 from pathlib import Path
 import logging
@@ -9,6 +10,33 @@ import logging
 from config.settings import DATABASE_PATH
 
 logger = logging.getLogger(__name__)
+
+# 快照完整性护栏常量（与 gen_combo_report 口径一致，#110 2026-11-05 雪崩防护）
+SNAP_MIN_ROWS = 20         # 绝对下限：任何正常持仓期都不应低于
+SNAP_MEDIAN_RATIO = 0.70   # 相对近5日中位数最小比例（主判据）
+SNAP_BASELINE_N = 5        # 基线窗口（个快照日）
+
+
+def _snapshot_median(cursor, before_date) -> int:
+    """近 SNAP_BASELINE_N 个快照日（不含 before_date）的行数中位数。"""
+    try:
+        rows = cursor.execute(
+            "SELECT COUNT(*) AS n FROM portfolio_snapshots WHERE date < ? "
+            "GROUP BY date ORDER BY date DESC LIMIT ?",
+            (before_date, SNAP_BASELINE_N)).fetchall()
+        return int(statistics.median([r[0] for r in rows])) if rows else 0
+    except Exception:
+        return 0
+
+
+def _is_collapsed(n_rows: int, median: int) -> bool:
+    """行数骤降判定（相对 + 绝对双阈值，与 gen_combo_report._probe_snapshot 同口径）。"""
+    if median >= SNAP_MIN_ROWS and n_rows < SNAP_MIN_ROWS:
+        return True
+    if median > 0 and n_rows < median * SNAP_MEDIAN_RATIO:
+        return True
+    return False
+
 
 class DatabaseManager:
     """数据库管理器"""
@@ -95,16 +123,28 @@ class DatabaseManager:
                 ))
                 written += 1
 
+            # 雪崩防护（#110，2026-11-05）：本次写入行数相对近5日中位数骤降
+            # ⇒ 标 collapsed 而非静默 complete，消除「有行无标 / 假 complete」不可判别态，
+            # 供 gen 读侧熔断与哨兵识别。（不 raise，避免破坏 run_daily_analysis 既有写入节奏）
+            med = _snapshot_median(cursor, date_str)
             # 完成标记：与业务行同一事务提交
             if not written:
                 status = 'empty'
             elif missing_code:
                 status = 'partial'
+            elif _is_collapsed(len(holdings), med):
+                status = 'collapsed'
             else:
                 status = 'complete'
             detail = ''
             if missing_code:
                 detail = '缺 code 跳过: ' + ','.join(missing_code[:10])
+            if status == 'collapsed':
+                detail = (detail + ' ' if detail else '') + (
+                    f'雪崩防护: 持仓 {len(holdings)} 行 < 近{SNAP_BASELINE_N}日中位数 {med} 阈值, '
+                    f'疑似 ETF 行情子源断供致塌缩; 已标 collapsed 待重建')
+                logger.error("[雪崩防护] %s 快照写入 %d 行但标记 collapsed（中位数 %d），"
+                             "疑似塌缩，需重建", date_str, len(holdings), med)
             cursor.execute("""
                 INSERT OR REPLACE INTO ingest_markers
                 (table_name, date, rows_written, rows_expected, skipped, status, detail)
@@ -301,7 +341,13 @@ class DatabaseManager:
             return written
 
     def get_latest_portfolio(self, date_str: Optional[str] = None) -> List[Dict[str, Any]]:
-        """获取最新持仓数据"""
+        """获取最新持仓数据。
+
+        雪崩防护（#110，2026-11-05）：无 date_str 时取 MAX(date)；若最近交易日持仓行数
+        相对近 5 日中位数骤降（<中位数×0.70 或 <绝对下限 20 行），自动回退到最近一个行数
+        充足的交易日，阻断「塌缩日被当作最新持仓静默传播到其后每个交易日」的雪崩链。
+        回退仅改变取数日、不改变返回结构；回退事件记 warning 日志，不影响调用方语义。
+        """
         with get_db_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
@@ -310,14 +356,45 @@ class DatabaseManager:
                 cursor.execute("""
                     SELECT * FROM portfolio_snapshots WHERE date = ?
                 """, (date_str,))
-            else:
-                cursor.execute("""
-                    SELECT * FROM portfolio_snapshots 
-                    WHERE date = (SELECT MAX(date) FROM portfolio_snapshots)
-                """)
+                return [dict(row) for row in cursor.fetchall()]
 
-            rows = cursor.fetchall()
-            return [dict(row) for row in rows]
+            max_date = cursor.execute(
+                "SELECT MAX(date) FROM portfolio_snapshots").fetchone()[0]
+            if not max_date:
+                return []
+            med = _snapshot_median(cursor, max_date)
+            n_max = cursor.execute(
+                "SELECT COUNT(*) FROM portfolio_snapshots WHERE date = ?",
+                (max_date,)).fetchone()[0]
+
+            if not _is_collapsed(n_max, med):
+                cursor.execute("""
+                    SELECT * FROM portfolio_snapshots WHERE date = ?
+                """, (max_date,))
+                return [dict(row) for row in cursor.fetchall()]
+
+            # 塌缩：从 max_date 往前找第一个行数充足的日回退
+            logger.warning(
+                "[雪崩防护] 最近交易日 %s 持仓 %d 行（近%d日中位数 %d）疑似塌缩，"
+                "回退到最近完整持仓日", max_date, n_max, SNAP_BASELINE_N, med)
+            floor = max(SNAP_MIN_ROWS, int(med * SNAP_MEDIAN_RATIO)) if med > 0 else SNAP_MIN_ROWS
+            for (d,) in cursor.execute(
+                    "SELECT DISTINCT date FROM portfolio_snapshots WHERE date <= ? "
+                    "ORDER BY date DESC", (max_date,)).fetchall():
+                nd = cursor.execute(
+                    "SELECT COUNT(*) FROM portfolio_snapshots WHERE date = ?",
+                    (d,)).fetchone()[0]
+                if nd >= floor:
+                    logger.warning("[雪崩防护] 回退命中 %s（%d 行）", d, nd)
+                    cursor.execute("""
+                        SELECT * FROM portfolio_snapshots WHERE date = ?
+                    """, (d,))
+                    return [dict(row) for row in cursor.fetchall()]
+            # 无任何充足日：返回 MAX(date) 原始数据（至少不空返回），并保留 warning
+            cursor.execute("""
+                SELECT * FROM portfolio_snapshots WHERE date = ?
+            """, (max_date,))
+            return [dict(row) for row in cursor.fetchall()]
 
     def get_portfolio_history(self, days: int = 30) -> List[Dict[str, Any]]:
         """获取组合历史数据"""

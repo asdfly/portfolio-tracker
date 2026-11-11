@@ -246,7 +246,10 @@ def verify(conn):
             "SELECT SUM(main_net_inflow), COUNT(*) FROM sector_fund_flow WHERE date=?",
             (latest,),
         ).fetchone()
-        print(f"  {latest} 主力净流入合计={s[0]:.2f}亿（{s[1]} 行业）")
+        if s[0] is None:
+            print(f"  {latest} 主力净流入合计=NULL（{s[1]} 行业；行业主力净流入本日无源→按红线写 NULL，非异常）")
+        else:
+            print(f"  {latest} 主力净流入合计={s[0]:.2f}亿（{s[1]} 行业）")
     return ok
 
 

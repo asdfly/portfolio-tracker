@@ -30,6 +30,25 @@
 时效守卫(P1 修复): 若取到的最新 enhanced_report 不是"今日"，且数据就绪闸门已放行，
 则现场调用 EnhancedReportBuilder 重生今日报告再发，杜绝"旧 HTML + 新摘要"的日期错配推送。
 
+盘前补跑 D-1 分支（2026-11-11，丹哥裁定）:
+  15:30 主分析被硬杀后的次日盘前补跑（如 2026-11-11 08:10）不带 --date，
+  由 src.analysis.portfolio._determine_trading_date() 自动以「前一交易日」
+  为分析目标日，报告文件也写成 enhanced_report_<D-1>.html，但 run_report
+  仍按运行日命名、旧闸门却硬性要求 summary == 今天 ⇒ 08:25:08 拒发日报
+  （execution_logs #715 daily_report_not_sent failed）。
+  现按裁定：检出「盘前补跑且目标日 = 前一交易日」时，**按 D-1 生成并发送日报**，
+  不再要求 summary == 今天。判定必须同时满足三条正信号，缺一即退回原闸门：
+    1) run_report_<运行日>.json 的 generated_at 在 09:30 之前且 run_status=ok；
+    2) portfolio_summary 的 MAX(date) 恰等于「前一交易日」（周一→上周五，其余→昨天，
+       与采集侧 _determine_trading_date 同口径）；
+    3) 数据就绪闸门按 D-1 复核通过，且 run_status 复核的是**本次补跑**的运行报告。
+  邮件主题标注「盘前补发」，正文/报告日期一律用 D-1，杜绝错配推送。
+  盘前补跑生成的 smart_report 曾把「报告周期」写成运行日（与 D-1 不一致）；
+  2026-11-11 已由源头 generate_full_report(report_date=...) 校正为 D-1。
+  校验把「数据日期（文件名 + 报告周期）」与「生成时刻」分开判定，档位由
+  resolve_report_date 的三正信号显式给出、逐层下传，不从摘要文本猜测：
+  摘要有效则「口径说明 + 全文」附带，不通过则显式兜底说明，绝不静默夹带错配内容。
+
 免确认：走项目内 SMTP（config.NOTIFICATION_CONFIG），不经过任何需要
 人工二次确认的外部连接器。
 """
@@ -139,16 +158,22 @@ def _ro_connect(db_path):
     return sqlite3.connect(uri, uri=True)
 
 
-def data_readiness_gate(db_path, today_str: str, reports_dir=None):
-    """数据就绪闸门：判断今天的数据是否足以生成并推送收盘日报。
+def data_readiness_gate(db_path, today_str: str, reports_dir=None,
+                        run_status_date: str | None = None):
+    """数据就绪闸门：判断目标日的数据是否足以生成并推送收盘日报。
 
     Returns:
         (ok: bool, reason: str, summary_date: str | None)
 
     判定项：
-      1) portfolio_summary 的 MAX(date) 必须等于 today_str；
-      2) run_report_<today>.json 的 run_status 不得为 partial/failed
-         （缺字段/缺文件 = 未知，放行）。
+      1) portfolio_summary 的 MAX(date) 必须等于 today_str（= 报告目标日）；
+      2) run_report_<run_status_date or today_str>.json 的 run_status 不得为
+         partial/failed/degraded（缺字段/缺文件 = 未知，放行）。
+
+    run_status_date 是 2026-11-11 盘前补跑分支引入的：报告目标日是 D-1，
+    但**产出这批数据的那次运行**其运行报告按运行日 D 命名，故闸门需复核 D 的
+    run_status，而不是 D-1 的（D-1 可能压根没有 run_report，或残留昨夜失败的 degraded）。
+    正常收盘档传 None，行为与历史完全一致。
     """
     import sqlite3
 
@@ -177,25 +202,109 @@ def data_readiness_gate(db_path, today_str: str, reports_dir=None):
         return False, (f"portfolio_summary 最新数据日期 {summary_date} != 今天 {today_str}"
                        f"（本次管线未成功写入今日汇总）"), summary_date
 
-    run_status = read_run_status(today_str, reports_dir)
+    _status_date = run_status_date or today_str
+    run_status = read_run_status(_status_date, reports_dir)
     if run_status in _RUN_STATUS_BLOCKING:
-        return False, f"run_report_{today_str}.json 的 run_status={run_status}（本次运行不完整）", summary_date
+        return False, (f"run_report_{_status_date}.json 的 run_status={run_status}"
+                       f"（本次运行不完整）"), summary_date
 
     return True, f"数据就绪（summary={summary_date}, run_status={run_status or '未知/缺字段'}）", summary_date
 
 
-def validate_summary_md(md_path, report_date: str):
+def _read_run_meta(today_str: str, reports_dir=None) -> dict:
+    """读 run_report_<today>.json 的元数据；缺文件/损坏一律返回 {}（不臆造）。"""
+    path = os.path.join(reports_dir or _reports_dir(), f"run_report_{today_str}.json")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _previous_trading_day(today_str: str) -> str:
+    """前一交易日，口径与 src.analysis.portfolio._determine_trading_date 一致：
+    周一 → 上周五（-3 天），其余 → 昨天（-1 天）。法定节假日不在此硬编码，
+    由 portfolio_summary 的数据日期与取数结果自然仲裁（对不上就退回原闸门）。
+    """
+    d = datetime.datetime.strptime(today_str, "%Y-%m-%d").date()
+    delta = 3 if d.weekday() == 0 else 1
+    return (d - datetime.timedelta(days=delta)).strftime("%Y-%m-%d")
+
+
+def resolve_report_date(today_str: str, db_path, reports_dir=None):
+    """决定本次日报的报告目标日。
+
+    Returns:
+        (report_date: str, is_premarket: bool, reason: str)
+
+    正常 15:30 收盘档恒返回 (今天, False, ...)；只有当「盘前补跑且数据落在
+    前一交易日」三条正信号全部成立时才返回 (D-1, True, ...)。
+    任何证据缺失/口径对不上都**退回今日闸门**，绝不放松原防错配约束。
+    """
+    meta = _read_run_meta(today_str, reports_dir)
+    gen = str(meta.get("generated_at") or "")
+    status = str(meta.get("run_status") or "").strip().lower()
+    premarket = False
+    if gen:
+        try:
+            t = datetime.datetime.strptime(gen[:16], "%Y-%m-%d %H:%M")
+            premarket = (t.strftime("%Y-%m-%d") == today_str
+                         and (t.hour * 100 + t.minute) < 930)
+        except ValueError:
+            premarket = False
+    if not premarket or status != "ok":
+        return today_str, False, (
+            f"正常收盘档（盘前证据: generated_at={gen or 'NONE'}, "
+            f"run_status={status or 'NONE'}）")
+
+    try:
+        conn = _ro_connect(db_path)
+        try:
+            row = conn.cursor().execute(
+                "SELECT MAX(date) FROM portfolio_summary").fetchone()
+        finally:
+            conn.close()
+    except Exception as exc:
+        return today_str, False, f"盘前分支读取 portfolio_summary 失败({exc})，退回今日闸门"
+
+    summary_date = str(row[0])[:10] if row and row[0] else None
+    expected = _previous_trading_day(today_str)
+    if summary_date != expected or summary_date == today_str:
+        return today_str, False, (
+            f"盘前证据成立但 summary={summary_date} != 前一交易日 {expected}，"
+            f"退回今日闸门（不臆造 D-1）")
+
+    return expected, True, (
+        f"盘前补跑：run_report_{today_str}.json generated_at={gen} "
+        f"run_status={status}，portfolio_summary={summary_date} = 前一交易日 "
+        f"⇒ 按 D-1 生成日报")
+
+
+def validate_summary_md(md_path, report_date: str, premarket: bool = False):
     """校验 smart_report md 能否作为 report_date 的报告摘要/附件。
 
     Returns:
         (ok: bool, reason: str)
 
+    日期语义（2026-11-11 修正）：
+      - 「数据日期」= 文件名日期 + 正文「报告周期」，必须 == report_date；
+      - 「生成时间」= 实际运行时刻。盘前补跑于运行日 D 的早上生成 D-1 数据的报告，
+        其日期不等于 report_date 且早于收盘时刻，属正常形态，不应据此拒稿。
+
     校验项：
-      1) 文件名日期 == 报告日期（原实现只比对文件名日期，但仅用于"是否附带"，
-         且没有覆盖到"同名不同日的盘中稿"场景）；
-      2) 正文 `**生成时间**` 的日期 == 报告日期（防改名/串档）；
-      3) 正文生成时间不得早于收盘时刻 —— 否则是盘中稿，不能当收盘稿附上。
-         无法解析生成时间时跳过第 3 项（不因解析失败而拒绝）。
+      1) 文件名日期 == 报告日期；
+      2) 正文「报告周期」== 报告日期（字段存在时；盘前档缺字段直接拒）；
+      3) 正常档：生成时间日期 == 报告日期 且 不早于收盘时刻；
+         盘前档：生成时间日期 > 报告日期（须为次日或更晚），不检查收盘时刻。
+      4) 生成时刻不可解析时，正常档沿用原逻辑仅按文件名放行；盘前档仍要求
+         「报告周期」字段一致（数据日期双证）才放行。
+
+    premarket 必须由调用链显式传入（源头是 main 的 resolve_report_date 三正信号），
+    缺省 False = 按正常收盘档严格校验。2026-11-11 审查裁定 B 删除了原先
+    「生成日 > 数据日 ⇒ 自动判为盘前」的文本推断：该推断会让正常档稿因跨零点/
+    改稿被误判盘前从而跳过收盘时段校验（安全阀放宽），也会让真盘前稿因生成日
+    恰等于数据日被误判正常档而拒附（本次修复目标复发）。档位不靠猜。
     """
     if not md_path:
         return False, "无 smart_report 摘要文件"
@@ -215,10 +324,29 @@ def validate_summary_md(md_path, report_date: str):
         return False, f"摘要读取失败({exc})"
 
     import re
+    p = re.search(r"\*\*报告周期\*\*:\s*(\d{4}-\d{2}-\d{2})", head)
     m = re.search(r"\*\*生成时间\*\*:\s*(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})", head)
+    gen_date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
+
+    # 档位一律由调用链显式下传；此处只执行校验，不再根据摘要正文反推档位。
+    # gen_date > report_date 仍作为盘前档**内部**的日期双证，不用于判定档位。
+
+    if p and p.group(1) != report_date:
+        return False, f"摘要正文报告周期 {p.group(1)} 与报告日期 {report_date} 不一致"
+    if premarket and not p:
+        return False, "盘前补发摘要缺少「报告周期」字段，无法确认数据日期"
+
+    if premarket:
+        if not m:
+            return True, "盘前补发：文件名 + 报告周期一致（生成时刻不可解析，不据此拒稿）"
+        if gen_date <= report_date:
+            return False, (f"盘前补发生成日 {gen_date} 未晚于数据日期 {report_date}，"
+                           f"疑似旧稿，拒绝附带")
+        return True, (f"盘前补发校验通过（数据日期={report_date}，生成于 "
+                      f"{gen_date} {m.group(4)}:{m.group(5)}；早于收盘属正常）")
+
     if not m:
         return True, "生成时间不可解析，仅按文件名日期校验通过"
-    gen_date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
     gen_hour = int(m.group(4))
     if gen_date != report_date:
         return False, f"摘要正文生成时间 {gen_date} 与报告日期 {report_date} 不一致"
@@ -237,22 +365,28 @@ def find_latest(pattern: str):
     return files[-1]
 
 
-def build_summary(md_path: str) -> str:
+def build_summary(md_path: str, fallback: str | None = None,
+                   prefix: str | None = None) -> str:
     """取 smart_report 全文作为纯文本正文（客户端不支持 HTML 时的兜底）。
 
     原仅取前 40 行，导致纯文本客户端只看到「执行摘要 + 第 1 条建议」，观感"内容太少"。
     改为全文，确保任何客户端都能看到完整建议、策略表现与市场分析。
+
+    prefix（2026-11-11 盘前补发）：摘要有效时前置一段口径说明，讲清数据日期 D-1
+    与运行日 D 的区别；有效摘要照常全文附带，不再用空洞说明替代。
+    fallback：当摘要因日期错配被拒附带时，用显式说明替代「（无文字摘要）」。
     """
     if not md_path or not os.path.exists(md_path):
-        return "（无文字摘要）"
+        return fallback or "（无文字摘要）"
     try:
         with open(md_path, "r", encoding="utf-8") as f:
-            return f.read()
+            body = f.read()
     except Exception as exc:  # 兜底，绝不让推送因摘要读取失败而崩
         return f"（摘要读取失败：{exc}）"
+    return (prefix or "") + body
 
 
-def _resolve_report(today_str: str):
+def _resolve_report(today_str: str, premarket: bool = False):
     """解析待发送的报告文件，处理时效守卫与现场重生。
 
     Returns:
@@ -263,8 +397,10 @@ def _resolve_report(today_str: str):
       - 若最新 enhanced_report 日期 == 今日: 直接使用(正常路径)。
       - 若 != 今日(缺失/过期): 现场调用 EnhancedReportBuilder 重生今日报告，
         写 enhanced_report_<today>.html + latest_report.html；重生失败则拒绝。
-      - 文字摘要(smart_report)必须逐项通过 validate_summary_md（日期 == 报告日期、
-        且非盘中稿），否则不附带(md_path=None)。
+      - 文字摘要(smart_report)必须逐项通过 validate_summary_md（数据日期 == 报告日期）。
+        premarket 由 main 的 resolve_report_date 三正信号显式传入并继续下传：
+        盘前档允许生成时刻早于收盘，但要求生成日晚于数据日期且「报告周期」
+        字段一致，否则不附带(md_path=None)。正常档绝不因文本形态被放宽。
 
     前置条件：调用方必须先通过 data_readiness_gate —— 本函数不含数据就绪判定，
     不负责"该不该发"，只负责"发哪一份"。
@@ -272,7 +408,7 @@ def _resolve_report(today_str: str):
     html_path = find_latest("enhanced_report_*.html")
     md_path = find_latest("smart_report_*.md")
     if not html_path:
-        _log("未找到 enhanced_report_*.html，尝试现场重生今日报告")
+        _log("未找到 enhanced_report_*.html，尝试现场重生目标日报告")
         html_path = None
 
     report_date = today_str
@@ -285,11 +421,12 @@ def _resolve_report(today_str: str):
             found_date = date_str
 
         if found_date == today_str:
-            # 正常: 今日报告已存在, 直接使用
-            _log(f"命中今日报告: {base}")
+            # 正常: 目标日报告已存在, 直接使用
+            _log(f"命中目标日报告: {base}")
         else:
-            # stale: 当日报告缺失/过期, 现场重生
-            _log(f"检测到报告日期 {found_date} 非今日 {today_str}，尝试现场重生今日报告(避免错配推送)")
+            # stale: 目标日报告缺失/过期, 现场重生
+            _log(f"检测到报告日期 {found_date} 非目标日 {today_str}，"
+                 f"尝试现场重生目标日报告(避免错配推送)")
             html_path = None
     else:
         found_date = None
@@ -307,15 +444,15 @@ def _resolve_report(today_str: str):
             saved = builder.save_report(fresh_html, fresh_name, news_data=None)
             html_path = saved
             report_date = today_str
-            _log(f"已重生今日报告: {os.path.basename(saved)}")
+            _log(f"已重生目标日报告: {os.path.basename(saved)}")
         except Exception as exc:
             # 重生失败: 绝不发送错日期的旧报告, 大声报错并拒绝
             stale_base = "N/A" if found_date is None else f"enhanced_report_{found_date.replace('-','')}.html"
-            _log(f"[CRITICAL] 今日报告重生失败({exc})，拒绝发送 stale 报告 {stale_base}")
+            _log(f"[CRITICAL] 目标日报告重生失败({exc})，拒绝发送 stale 报告 {stale_base}")
             return None
 
-    # 文字摘要必须是报告日期当天、且已过收盘时刻的收盘稿，否则不附带
-    ok, reason = validate_summary_md(md_path, report_date)
+    # 文字摘要必须是数据日期一致的有效稿；盘前补发档放宽生成时段、收紧日期双证
+    ok, reason = validate_summary_md(md_path, report_date, premarket=premarket)
     if not ok:
         _log(f"不附带文字摘要：{reason}")
         md_path = None
@@ -346,19 +483,28 @@ def main() -> int:
 
     today_str = datetime.datetime.now().strftime("%Y-%m-%d")
 
-    # --- 数据就绪闸门：必须早于"现场重生"，否则会像 09-15 那样重生出一份拼接报告 ---
+    # --- 报告目标日判定（2026-11-11 盘前补跑 D-1 分支，丹哥裁定）---
     from config.settings import DATABASE_PATH
-    ok, reason, _summary_date = data_readiness_gate(str(DATABASE_PATH), today_str)
+    report_date, is_premarket, mode_reason = resolve_report_date(
+        today_str, str(DATABASE_PATH))
+    _log(f"报告目标日判定: {report_date}（盘前补跑={is_premarket}）| {mode_reason}")
+    if is_premarket:
+        _log(f"[盘前补发] 运行日={today_str} 目标日={report_date}：按 D-1 生成日报；"
+             f"闸门以目标日复核 summary、以运行日复核本次补跑的 run_status")
+
+    # --- 数据就绪闸门：必须早于"现场重生"，否则会像 09-15 那样重生出一份拼接报告 ---
+    ok, reason, _summary_date = data_readiness_gate(
+        str(DATABASE_PATH), report_date, run_status_date=today_str)
     if not ok:
-        _log(f"[CRITICAL] 数据未就绪，拒绝生成/发送今日({today_str})日报：{reason}。"
+        _log(f"[CRITICAL] 数据未就绪，拒绝生成/发送 {report_date} 日报：{reason}。"
              f"原则：宁可当天不发，也不要发错日期的报告。")
-        _record_not_sent(f"数据未就绪，拒绝发送今日({today_str})日报：{reason}")
+        _record_not_sent(f"数据未就绪，拒绝发送 {report_date} 日报：{reason}")
         return 1
 
-    resolved = _resolve_report(today_str)
+    resolved = _resolve_report(report_date, is_premarket)
     if resolved is None:
         # stale 且重生失败: 拒绝发送, 由操作员介入(调度日志可见失败)
-        _record_not_sent(f"报告与数据日期不符且现场重生失败，今日({today_str})日报未发送")
+        _record_not_sent(f"报告与数据日期不符且现场重生失败，{report_date} 日报未发送")
         return 1
 
     html_path = resolved["html_path"]
@@ -404,12 +550,34 @@ def main() -> int:
         _record_not_sent(f"待发正文含降级标记({DEGRADED_MARKER})，{report_date} 日报未发送")
         return 1
 
-    text_body = build_summary(md_path)
+    _prefix = None
+    _fallback = None
+    if is_premarket:
+        # 摘要有效时：口径说明 + 全文摘要（周期已由源头修正为 report_date）
+        _prefix = (
+            f"【D-1 盘前补发日报】\n"
+            f"报告日期（数据日期）：{report_date}\n"
+            f"运行日期：{today_str}（盘前补跑）\n"
+            f"判定依据：{mode_reason}\n\n"
+            f"以下文字摘要按 {report_date} 收盘数据生成；「生成时间」为盘前补跑的"
+            f"实际运行时刻，非数据日期。HTML 可视化报告见正文与附件。\n\n"
+        )
+        # 摘要被拒时：仍保留显式兜底，绝不静默夹带错配内容
+        _fallback = (
+            f"【D-1 盘前补发日报】\n"
+            f"报告日期（数据日期）：{report_date}\n"
+            f"运行日期：{today_str}（盘前补跑）\n\n"
+            f"判定依据：{mode_reason}\n\n"
+            f"说明：文字摘要未通过日期/时段校验，按防日期错配原则未附带；"
+            f"本次日报的 HTML 可视化报告按 {report_date} 收盘数据生成，见正文与附件。\n"
+        )
+    text_body = build_summary(md_path, fallback=_fallback, prefix=_prefix)
 
     msg = MIMEMultipart("mixed")
     msg["From"] = formataddr((str(Header("投资组合分析系统", "utf-8")), username))
     msg["To"] = ", ".join(recipients)
-    msg["Subject"] = Header(f"投资组合智能分析报告 · {report_date}（收盘日报）", "utf-8")
+    _suffix = "（收盘日报·盘前补发）" if is_premarket else "（收盘日报）"
+    msg["Subject"] = Header(f"投资组合智能分析报告 · {report_date}{_suffix}", "utf-8")
 
     # 正文：纯文本兜底 + HTML 可视化（多部分备选，客户端择优显示）
     alt = MIMEMultipart("alternative")
