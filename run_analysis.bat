@@ -5,14 +5,14 @@ set PROJECT_DIR=%~dp0
 set PYTHON="%~dp0venv313\Scripts\python.exe" -E
 
 echo ============================================
-echo   投资组合智能分析系统 v2.0
-echo   执行时间: %date% %time%
+echo   Portfolio Analysis System v2.0
+echo   Run time: %date% %time%
 echo ============================================
 echo.
-echo   阶段一: 基础分析 (持仓+行情+技术指标)
-echo   阶段二: 风险分析 (夏普/回撤/VaR/Beta)
-echo   阶段三: 监控告警 (异常检测+通知推送)
-echo   阶段四: 智能分析 (建议生成+报告输出)
+echo   Stage 1: Base analysis (positions + quotes + technical indicators)
+echo   Stage 2: Risk analysis (Sharpe / drawdown / VaR / Beta)
+echo   Stage 3: Monitoring and alerts (anomaly detection + notification)
+echo   Stage 4: Smart analysis (advice generation + report output)
 echo.
 echo ============================================
 
@@ -27,6 +27,6 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 ) else (
     echo.
-    echo [成功] 分析任务执行完成
+    echo [OK] analysis task completed
     echo [%date% %time%] All stages completed
 )

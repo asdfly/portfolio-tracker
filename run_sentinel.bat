@@ -6,7 +6,7 @@ set PYTHON="%~dp0venv313\Scripts\python.exe" -E
 
 cd /d "%PROJECT_DIR%"
 
-:: 日志重定向放在 bat 内部，避免任务计划器对 Action 参数中 '>' 的解析怪癖
+rem Log redirection is kept inside the bat to avoid Task Scheduler quirks with '>' in Action arguments
 %PYTHON% scripts/run_sentinel.py %* >> "%PROJECT_DIR%logs\sentinel.log" 2>&1
 set rc=%ERRORLEVEL%
 echo. >> "%PROJECT_DIR%logs\sentinel.log"
