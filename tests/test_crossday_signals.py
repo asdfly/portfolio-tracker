@@ -362,10 +362,11 @@ def test_window_flow_stats_coverage_note_win_range():
 # ---------------- 证券Ⅱ补数口径窗口跟踪（2026-12-01 补全后新增） ----------------
 
 def test_sec_patch_constants():
-    """补数口径常量：name / 双补数源 / 显式口径标签。"""
+    """补数口径常量：name / 补数源清单（2026-12-01 方案E1起含东财日更源）/ 显式口径标签。"""
     assert SEC_PATCH_NAME == '证券Ⅱ'
-    assert set(SEC_PATCH_SOURCES) == {'neodata_mcp', 'westock_mcp'}
-    assert 'neodata_mcp' in SEC_PATCH_LABEL and 'westock_mcp' in SEC_PATCH_LABEL
+    assert set(SEC_PATCH_SOURCES) == {'neodata_mcp', 'westock_mcp', 'em_bk_push2his'}
+    assert ('neodata_mcp' in SEC_PATCH_LABEL and 'westock_mcp' in SEC_PATCH_LABEL
+            and 'em_bk_push2his' in SEC_PATCH_LABEL)
 
 
 def test_sec_patch_window_text_discipline():

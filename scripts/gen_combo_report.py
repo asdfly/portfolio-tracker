@@ -34,8 +34,8 @@ except Exception as _ce:
     PHARMA_ETF_CODES = ('512010', '515120', '159992')
     PHARMA_SECTORS = ('化学制药', '生物制品', '医疗服务')
     SEC_PATCH_NAME = '证券Ⅱ'
-    SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp')
-    SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp）'
+    SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp', 'em_bk_push2his')
+    SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp+em_bk_push2his）'
     def sec_patch_window_text(st, patch_label=SEC_PATCH_LABEL, fmt=None):
         _fmt = fmt or (lambda v: str(v))
         if st is None:
@@ -1535,8 +1535,9 @@ _win_pha_flow = window_flow_stats(_pha_win_raw, _win_dates, DATA_DATE)
 # 与日历窗口分列——禁止把冻结序列接进当日日历窗口伪装新鲜。
 _win_sec_flow = window_flow_stats(_sec_raw, None, DATA_DATE)
 
-# 证券Ⅱ补数口径（2026-12-01 补全后新增）：name='证券Ⅱ'、source∈{neodata_mcp,westock_mcp}，
-# 已统一为单码 01801193（10-16~11-30 共 32 行）。按真实交易日日历窗口统计，缺行显式计数。
+# 证券Ⅱ补数口径（2026-12-01 补全后新增；同日起方案E1纳入东财日更源 em_bk_push2his）：
+# name='证券Ⅱ'、source∈{neodata_mcp,westock_mcp,em_bk_push2his}，历史行已统一为单码 01801193
+# （10-16~11-30 共 32 行，em 行 code='BK0473'）。按真实交易日日历窗口统计，缺行显式计数。
 # 🔴 与主线 ths「证券」序列严格分离：本窗口仅作跟踪参照，禁接入 P0-1 连续净流出决策信号、
 #    禁与冻结序列拼 streak（口径不同：申万二级 Ⅱ vs 同花顺 90 行业「证券」）。
 _win_sec_patch_raw = []

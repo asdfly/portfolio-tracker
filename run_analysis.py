@@ -35,6 +35,7 @@ from src.data_sources.fund_flow import (
     fetch_main_fund_flow, fetch_north_flow, save_fund_flows,
     backfill_etf_fund_flow_from_kline, backfill_sector_fund_flow,
     check_push2his_available, fetch_etf_fund_flow_batch,
+    collect_sector_fund_flow_em,
 )
 from src.data_sources.market_events import run_market_events_collection
 from src.data_sources.collect_core import (
@@ -459,6 +460,21 @@ def run_stage_fund_flow(date_str=None):
                 logger.info(f"  行业资金流回填: {bf_sector} 条")
         except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
             logger.warning(f"  行业资金流回填失败(跳过): {e}")
+
+        # --- 东财板块资金流（BK码，方案E1：只补数据不切主线信号） ---
+        # ths 断采后板块级资金流的日更供给：证券Ⅱ source='em_bk_push2his'。
+        # collect_sector_fund_flow_em 幂等（同日已有任何 source 行则跳过），
+        # 写入 name='证券Ⅱ' 不落入主线判据（P0-1 读 name='证券'）；盘中(<15:05)当日行自动丢弃。
+        try:
+            n_em_bk = collect_sector_fund_flow_em(conn)
+            if n_em_bk > 0:
+                logger.info(f"  东财板块资金流(BK): {n_em_bk} 条")
+                stats["sector_em_bk"] = n_em_bk
+            else:
+                logger.info("  东财板块资金流(BK): 无缺口（已覆盖或采集失败，见日志）")
+        except sqlite3.OperationalError as e:
+            stats["errors"].append(f"东财板块资金流: {e}")
+            logger.warning(f"  东财板块资金流采集失败(不影响主流程): {e}")
 
         # --- ETF 资金流 ---
         # 策略：先探测 push2his 可用性，可用则逐只采集（含历史数据）；

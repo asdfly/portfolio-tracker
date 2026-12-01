@@ -249,8 +249,10 @@ PHARMA_SECTORS = ('化学制药', '生物制品', '医疗服务')
 # 与主线 ths「证券」序列严格分离。补数序列 name='证券Ⅱ'，source∈{neodata_mcp,westock_mcp}，
 # 数据日 10-16~11-30；主线 name='证券' 冻结于 10-15（P0-1 闸门）。两口径禁拼接 streak。
 SEC_PATCH_NAME = '证券Ⅱ'
-SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp')
-SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp）'
+# 2026-12-01 方案E1起纳入东财日更源 em_bk_push2his（与 neodata 同日 32/32 同号、
+# |diff| 均值 0.12 亿，口径等价）；主线 P0-1 判据仍读 name='证券' 排除本清单全部源。
+SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp', 'em_bk_push2his')
+SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp+em_bk_push2his）'
 
 
 def sec_patch_window_text(st, patch_label=SEC_PATCH_LABEL, fmt=None):

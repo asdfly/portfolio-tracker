@@ -167,6 +167,152 @@ def fetch_sector_fund_flow(date_str=None) -> pd.DataFrame:
             type(e).__name__, str(e)[:200])
     return pd.DataFrame()
 
+
+# ============================================================================
+# 东财板块资金流（BK 码，方案 E1 · 2026-12-01 落地）
+# ============================================================================
+# 背景：ths 行业资金流自 2026-10-15 断采（见 fetch_sector_fund_flow docstring），
+# 调研（docs/证券资金流数据解决方案_东财primary调研_2026-12-01.md）实测东财
+# push2his fflow daykline 按 BK 码可取板块级历史主力资金流，且与 neodata 补数
+# 口径同日 32/32 同号、|diff| 均值 0.12 亿（数值等价，可直接锚定）。
+# 纪律（E1 边界）：只补数据、**不切主线信号**——主线 P0-1 决策信号读 name='证券'
+# 且显式排除 westock_mcp/neodata_mcp 补数源；本函数写入 name='证券Ⅱ'
+# source='em_bk_push2his'，不落入 name='证券' ⇒ 天然不进主线判据。
+# 切 primary（E2）待「连续 ≥5 交易日稳定供给 + 同日 |diff|<1 亿」触发后用户拍板。
+
+# 申万二级名 → 东财 BK 码（东财接口返回的板块名本身即「证券Ⅱ」，与 neodata 同名）。
+# 后续扩全量 124 板块映射属独立子任务（方案 E 落地清单步骤 7）。
+EM_SECTOR_BK_MAP = {'证券Ⅱ': 'BK0473'}
+
+EM_SECTOR_FLOW_SOURCE = 'em_bk_push2his'
+
+# 东财 fflow daykline 字段（fields2=f51,f52,f53,f54,f55，实测 2026-12-01 BK0473）：
+#   f51=日期, f52=主力净流入, f53=小单净流入, f54=中单净流入, f55=大单净流入（单位：元）
+#   超大单净流入可导出：主力 = 大单 + 超大单（超大单 = f52 - f55）。
+#   自洽恒等式：主力 + 小单 + 中单 ≈ 0（每笔成交有买必有卖，四类净流入合计为零；
+#   实测 4 个样本日误差 ≤ 0.01 亿，源于上游字段精度舍入）——解析时用该恒等式
+#   防字段顺序/语义漂移，违反者显式丢弃并告警（要么显式标记、要么显式拒绝）。
+_EM_DAYKLINE_FIELDS2 = 'f51,f52,f53,f54,f55'
+_EM_FLOW_IDENTITY_TOL = 5e6  # 元（0.05 亿），覆盖上游舍入误差实测上限 0.01 亿
+
+
+def parse_em_fflow_daykline(klines, name, code):
+    """解析东财 fflow daykline klines 行列表 → 资金流 DataFrame（纯函数，可 CI 单测）。
+
+    每行形如 '2026-11-30,210731008.0,-247683072.0,36952320.0,216713216.0'。
+    返回列：date/code/name/change_pct(恒缺)/net_inflow/small/medium/large/super_large/
+    buy_amount/sell_amount(该端点不提供，恒 None)/category。单位统一为元。
+    违反自洽恒等式或字段数不对的行：丢弃并记 warning（不许静默写坏行）。
+    """
+    rows, dropped = [], []
+    for raw in klines or []:
+        parts = str(raw).split(',')
+        if len(parts) != 5:
+            dropped.append((raw, 'field_count=%d' % len(parts)))
+            continue
+        try:
+            main, small, medium, large = (float(x) for x in parts[1:])
+            date = parts[0]
+        except ValueError:
+            dropped.append((raw, 'non_numeric'))
+            continue
+        super_large = main - large
+        resid = main + small + medium  # 应 ≈ 0（= small+medium+large+super_large）
+        if abs(resid) > _EM_FLOW_IDENTITY_TOL:
+            dropped.append((raw, 'identity_residual=%.0f' % resid))
+            continue
+        rows.append({
+            'date': date, 'code': code, 'name': name, 'category': 'sector',
+            'net_inflow': main,
+            'small_inflow': small, 'medium_inflow': medium,
+            'large_inflow': large, 'super_large_inflow': super_large,
+            'buy_amount': None, 'sell_amount': None,
+        })
+    for raw, why in dropped:
+        logger.warning("[em_bk] 丢弃异常 daykline 行（%s）: %s", why, str(raw)[:120])
+    df = pd.DataFrame(rows, columns=[
+        'date', 'code', 'name', 'category', 'net_inflow',
+        'small_inflow', 'medium_inflow', 'large_inflow', 'super_large_inflow',
+        'buy_amount', 'sell_amount'])
+    if not df.empty:
+        df = df.drop_duplicates(subset=['date'], keep='last').sort_values('date')
+    return df
+
+
+def fetch_sector_fund_flow_em(sector_map=None, lmt=40, now_fn=None):
+    """东财板块资金流（BK 码 push2his fflow daykline）——方案 E1 采集层。
+
+    对 EM_SECTOR_BK_MAP 中每个板块取近 lmt 个交易日的主力资金流历史序列。
+    复用 _urllib_get_json（3 次重试，东财 RemoteDisconnected 单次失败率 20~40%，
+    重试是刚需——见该函数 docstring）。纯 urllib 直连，不依赖 MCP。
+
+    盘中守卫：klines 最后一行在盘中是**累计未收盘值**，15:05 前丢弃当日行
+    （15:30 主分析运行时为收盘终值，不受影响）。历史行不受墙钟影响。
+
+    返回 stamp 过的 DataFrame（source=em_bk_push2his / is_estimated=0 / confidence=1.0）。
+    """
+    sector_map = dict(EM_SECTOR_BK_MAP) if sector_map is None else dict(sector_map)
+    now_fn = now_fn or datetime.now
+    frames = []
+    for name, bk in sector_map.items():
+        url = ('https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get'
+               '?lmt=%d&klt=101&secid=90.%s&fields1=f1,f2,f3,f7&fields2=%s'
+               '&ut=b2884a393a59ad64002292a3e90d46a5&_=%d'
+               % (lmt, bk, _EM_DAYKLINE_FIELDS2, int(time.time() * 1000)))
+        try:
+            data = _urllib_get_json(url)
+        except Exception as e:
+            logger.error("[em_bk] %s(%s) daykline 采集失败（重试耗尽）: %s: %s",
+                         name, bk, type(e).__name__, str(e)[:160])
+            continue
+        klines = ((data or {}).get('data') or {}).get('klines') if data else None
+        df = parse_em_fflow_daykline(klines, name=name, code=bk)
+        if df.empty:
+            logger.warning("[em_bk] %s(%s) 无可用行（接口空/全行被守卫丢弃）", name, bk)
+            continue
+        # 盘中守卫：丢弃当日未收盘行
+        today = now_fn().strftime('%Y-%m-%d')
+        if now_fn().hour * 100 + now_fn().minute < 1505 and today in set(df['date']):
+            logger.warning("[em_bk] %s 盘中(<15:05)丢弃当日未收盘行 %s", name, today)
+            df = df[df['date'] != today]
+            if df.empty:
+                continue
+        frames.append(df)
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames, ignore_index=True)
+    return _stamp(out, EM_SECTOR_FLOW_SOURCE, is_estimated=False, confidence=1.0)
+
+
+def collect_sector_fund_flow_em(conn, sector_map=None, lmt=40, now_fn=None):
+    """采集 + 缺口回填（幂等）：仅写 (category='sector', name) 尚无任何 source 行的日期。
+
+    纪律：
+      - 不 DELETE、不覆盖既有行：同日已有 neodata_mcp/westock_mcp/ths 任一行 ⇒ 跳过
+        （10-16~11-30 已由补数填满 ⇒ 本次实测全部跳过，双源并存零冲突）；
+      - 非交易日行由 save_fund_flows 的休市守卫兜底拦截（check_write_date）；
+      - 返回实写行数（0 = 无缺口或采集失败，调用方按日志区分）。
+    """
+    df = fetch_sector_fund_flow_em(sector_map=sector_map, lmt=lmt, now_fn=now_fn)
+    if df.empty:
+        return 0
+    cur = conn.cursor()
+    kept = []
+    for name, grp in df.groupby('name'):
+        existing = {r[0] for r in cur.execute(
+            "SELECT date FROM fund_flows WHERE category='sector' AND name=?", (name,))}
+        missing = grp[~grp['date'].isin(existing)]
+        if len(missing) < len(grp):
+            logger.info("[em_bk] %s: %d 日已存在(任何 source)跳过, %d 日缺口待写",
+                        name, len(grp) - len(missing), len(missing))
+        if not missing.empty:
+            kept.append(missing)
+    if not kept:
+        return 0
+    todo = pd.concat(kept, ignore_index=True)
+    return save_fund_flows(conn, todo)
+
+
 def _etf_market(code: str) -> str:
     """ETF 代码 -> 东财 push2his 市场前缀（'sh'/'sz'，akshare stock_individual_fund_flow 用）。
 
