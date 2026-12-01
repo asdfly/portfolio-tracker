@@ -245,6 +245,36 @@ AERO_ETF_CODE = '159267'
 # 医药板块日涨跌聚合口径（sector_daily_change sector_name）
 PHARMA_SECTORS = ('化学制药', '生物制品', '医疗服务')
 
+# 证券Ⅱ补数口径（2026-12-01 补全后纳入跨日跟踪窗口统计）：
+# 与主线 ths「证券」序列严格分离。补数序列 name='证券Ⅱ'，source∈{neodata_mcp,westock_mcp}，
+# 数据日 10-16~11-30；主线 name='证券' 冻结于 10-15（P0-1 闸门）。两口径禁拼接 streak。
+SEC_PATCH_NAME = '证券Ⅱ'
+SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp')
+SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp）'
+
+
+def sec_patch_window_text(st, patch_label=SEC_PATCH_LABEL, fmt=None):
+    """证券Ⅱ补数序列的窗口统计 → 一行 HTML 描述（历史参照，非决策信号）。
+
+    st: window_flow_stats 的返回 dict（sum_yi / recent5_sum 单位为亿元）。
+    fmt: 数字格式化 callable（gen 侧传 `fy`；测试省略时用 str）。纪律：
+      - 显式标注补数口径与数据日，绝不冒充主线 ths 信号；
+      - 方向/净额仅供窗口跟踪描述，冻结（sig_date≠窗口末）时仍标历史参照；
+      - 强制附「不接入连续净流出决策、与 ths 不可拼接」的口径声明。
+    """
+    _fmt = fmt or (lambda v: str(v))
+    if st is None:
+        return f"{patch_label}：无补数序列，标 —。"
+    sig = st.get('sig_date') or '—'
+    return (
+        f"<b>{patch_label}</b>：补数序列数据日 {sig}，"
+        f"{st.get('win_lo') or '—'}~{st.get('win_hi') or '—'} 窗口内正值 "
+        f"{st.get('pos_days', 0)} 日 / 负值 {st.get('neg_days', 0)} 日"
+        f"（缺 {st.get('missing_days', 0)} 日、有值但空 {st.get('null_days', 0)} 日），"
+        f"净额 {_fmt(st.get('sum_yi'))}、近 5 个有值日 {_fmt(st.get('recent5_sum'))}，"
+        f"方向「{st.get('direction', '—')}」；"
+        f"<b>该口径仅窗口跟踪参照，不接入连续净流出决策信号，与 ths 冻结序列禁拼接</b>。")
+
 
 def flow_direction(recent5_avg, window_avg):
     """由近 5 日均值 vs 全窗口均值判定资金流向演变，返回短标签。

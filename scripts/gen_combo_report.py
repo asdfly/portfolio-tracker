@@ -22,6 +22,7 @@ try:
         freshness_gate, SOURCE_POLICY, continuity_basis,
         phase_path as _phase_path_fn, signal_health, SCHEMA_VERSION,
         WINDOW_DAYS, PHARMA_ETF_CODES, PHARMA_SECTORS,
+        SEC_PATCH_NAME, SEC_PATCH_SOURCES, SEC_PATCH_LABEL, sec_patch_window_text,
         window_flow_stats, window_change_stats,
     )
 except Exception as _ce:
@@ -32,6 +33,20 @@ except Exception as _ce:
     WINDOW_DAYS = 30
     PHARMA_ETF_CODES = ('512010', '515120', '159992')
     PHARMA_SECTORS = ('化学制药', '生物制品', '医疗服务')
+    SEC_PATCH_NAME = '证券Ⅱ'
+    SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp')
+    SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp）'
+    def sec_patch_window_text(st, patch_label=SEC_PATCH_LABEL, fmt=None):
+        _fmt = fmt or (lambda v: str(v))
+        if st is None:
+            return f"{patch_label}：无补数序列，标 —。"
+        return (f"<b>{patch_label}</b>：补数序列数据日 {st.get('sig_date') or '—'}，"
+                f"{st.get('win_lo') or '—'}~{st.get('win_hi') or '—'} 窗口内正值 "
+                f"{st.get('pos_days', 0)} 日 / 负值 {st.get('neg_days', 0)} 日"
+                f"（缺 {st.get('missing_days', 0)} 日、有值但空 {st.get('null_days', 0)} 日），"
+                f"净额 {_fmt(st.get('sum_yi'))}、近 5 个有值日 {_fmt(st.get('recent5_sum'))}，"
+                f"方向「{st.get('direction', '—')}」；"
+                f"<b>该口径仅窗口跟踪参照，不接入连续净流出决策信号，与 ths 冻结序列禁拼接</b>。")
     def window_flow_stats(rows, window_dates=None, data_date=None):
         return {'sig_date': None, 'usable': False, 'frozen': True, 'win_lo': None, 'win_hi': None,
                 'covered': 0, 'missing_days': 0, 'null_days': 0, 'pos_days': 0, 'neg_days': 0,
@@ -1520,6 +1535,21 @@ _win_pha_flow = window_flow_stats(_pha_win_raw, _win_dates, DATA_DATE)
 # 与日历窗口分列——禁止把冻结序列接进当日日历窗口伪装新鲜。
 _win_sec_flow = window_flow_stats(_sec_raw, None, DATA_DATE)
 
+# 证券Ⅱ补数口径（2026-12-01 补全后新增）：name='证券Ⅱ'、source∈{neodata_mcp,westock_mcp}，
+# 已统一为单码 01801193（10-16~11-30 共 32 行）。按真实交易日日历窗口统计，缺行显式计数。
+# 🔴 与主线 ths「证券」序列严格分离：本窗口仅作跟踪参照，禁接入 P0-1 连续净流出决策信号、
+#    禁与冻结序列拼 streak（口径不同：申万二级 Ⅱ vs 同花顺 90 行业「证券」）。
+_win_sec_patch_raw = []
+_src_ph = ','.join('?' for _ in SEC_PATCH_SOURCES)
+cur.execute(f"SELECT date,net_inflow FROM fund_flows WHERE category='sector' "
+            f"AND name=? AND source IN ({_src_ph}) AND date>=? ORDER BY date DESC",
+            [SEC_PATCH_NAME] + list(SEC_PATCH_SOURCES) + [_win_dates[0]])
+for _d2, _v2 in cur.fetchall():
+    _v2 = _f(_v2)
+    _win_sec_patch_raw.append((_d2, _v2 / 1e8 if _v2 is not None else None))
+_win_sec_patch = window_flow_stats(_win_sec_patch_raw, _win_dates, DATA_DATE)
+_sec_patch_line = sec_patch_window_text(_win_sec_patch, fmt=fy)
+
 def _fmt_extremes(pair):
     return f"{pair[0][5:]} {pair[1]:+.2f}%" if pair else '—'
 
@@ -1575,11 +1605,13 @@ _price_rank_txt = ' > '.join(f"{nm} {chg(v)}" if v is not None else f"{nm} —" 
 _flow_dir_txt = '；'.join(f"{nm}「{st['direction']}」" for nm, st in _flows.items())
 _focus_verdict_txt = (
     f"① 资金面（当日日历窗口 {_win_label}）：航天 {fy(_win_aero_flow['sum_yi'])}（方向「{_win_aero_flow['direction']}」）、"
-    f"医药类合计 {fy(_win_pha_flow['sum_yi'])}（方向「{_win_pha_flow['direction']}」）；证券资金流冻结，无当日窗口资金面。"
+    f"医药类合计 {fy(_win_pha_flow['sum_yi'])}（方向「{_win_pha_flow['direction']}」）；"
+    f"证券主线 ths 资金面冻结，另见证券Ⅱ补数口径 {fy(_win_sec_patch['sum_yi'])}（方向「{_win_sec_patch['direction']}」，仅参照、不接入决策）。"
     f"② 价格面（30 交易日窗口均值排序）：<b>{_price_rank_txt}</b>。"
     f"③ 资金-价格一致性：{'存在背离——' + '、'.join(_conflicts) if _conflicts else '航天、医药两方向资金净额与价格均值同号，未现方向背离'}。"
     f"④ 证券的价格面均值 {_sign_word(_prices['证券']['mean'])}（{chg(_prices['证券']['mean'])}），"
-    f"其资金面判定因冻结暂停——该方向<b>仅价格证据可用，资金维度证据缺失</b>，不得由价格单边推断资金趋势。"
+    f"其<b>决策级</b>资金面判定仍因主线冻结暂停；证券Ⅱ补数口径虽给出窗口资金面，"
+    f"但与 ths 主线口径不同、<b>不得拼接，也不构成解冻依据</b>——该方向决策层面仍以价格证据为主、资金维度不下趋势结论。"
     f"以上为 {len(_win_dates)} 个完整交易日的窗口统计描述（条件观察框架），不构成趋势预测。")
 
 _focus_html = (
@@ -1587,7 +1619,8 @@ _focus_html = (
     f'缺失日显式计数、不插值不补零）</span>'
     f'<div style="font-size:12.8px;color:#c9d1d9;margin-top:4px">{_focus_aero}</div>'
     f'<div style="font-size:12.8px;color:#c9d1d9">{_focus_pha}</div>'
-    f'<div style="font-size:12.8px;color:#c9d1d9">{_focus_sec}</div></li>'
+    f'<div style="font-size:12.8px;color:#c9d1d9">{_focus_sec}</div>'
+    f'<div style="font-size:12.8px;color:#c9d1d9">{_sec_patch_line}</div></li>'
     f'<li><span class="cond">总体分析结论（窗口统计派生，非预测）</span>：{_focus_verdict_txt}</li>')
 
 # ================= HTML =================
@@ -2582,7 +2615,8 @@ _tldr_lines.append(
     f"30日窗口跟踪（{_win_label}，航天/医药/证券）："
     f"航天ETF资金净额 {fy(_win_aero_flow['sum_yi'])}（{_win_aero_flow['direction']}）、"
     f"医药类合计 {fy(_win_pha_flow['sum_yi'])}（{_win_pha_flow['direction']}）、"
-    f"证券资金流冻结（历史参照 {_win_sec_flow['win_lo']}~{_win_sec_flow['win_hi']} 净额 {fy(_win_sec_flow['sum_yi'])}）；"
+    f"证券主线信号冻结（ths 历史参照 {_win_sec_flow['win_lo']}~{_win_sec_flow['win_hi']} 净额 {fy(_win_sec_flow['sum_yi'])}）；"
+    f"证券Ⅱ补数口径窗口净额 {fy(_win_sec_patch['sum_yi'])}（{_win_sec_patch['direction']}，仅参照不接入决策）；"
     f"窗口价格均值排序 {' > '.join(nm for nm, _ in _price_rank)}。详见⑤跨日跟踪。")
 _tldr_lines.append("")
 _tldr_lines.append(

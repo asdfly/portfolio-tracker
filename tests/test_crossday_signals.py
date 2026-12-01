@@ -41,6 +41,10 @@ from src.analysis.crossday_signals import (  # noqa: E402
     flow_direction,
     window_flow_stats,
     window_change_stats,
+    SEC_PATCH_NAME,
+    SEC_PATCH_SOURCES,
+    SEC_PATCH_LABEL,
+    sec_patch_window_text,
 )
 
 
@@ -353,3 +357,41 @@ def test_window_flow_stats_coverage_note_win_range():
     assert s['win_lo'] == win[0] and s['win_hi'] == win[-1]
     assert s['usable'] is True and s['frozen'] is False
     assert s['missing_days'] == 0 and s['sum_yi'] == sum(range(30))
+
+
+# ---------------- 证券Ⅱ补数口径窗口跟踪（2026-12-01 补全后新增） ----------------
+
+def test_sec_patch_constants():
+    """补数口径常量：name / 双补数源 / 显式口径标签。"""
+    assert SEC_PATCH_NAME == '证券Ⅱ'
+    assert set(SEC_PATCH_SOURCES) == {'neodata_mcp', 'westock_mcp'}
+    assert 'neodata_mcp' in SEC_PATCH_LABEL and 'westock_mcp' in SEC_PATCH_LABEL
+
+
+def test_sec_patch_window_text_discipline():
+    """补数口径文案：标数据日/窗口/方向，且强制口径分离声明（禁拼接/禁接入决策）。"""
+    win = _mk_dates(30, end='2026-11-30')
+    rows = [(win[i], (-1.0 if i < 20 else 0.5)) for i in reversed(range(30))]
+    st = window_flow_stats(rows, win, win[-1])
+    txt = sec_patch_window_text(st, fmt=lambda v: f'{v:+.2f}')
+    assert '证券Ⅱ补数口径' in txt
+    assert '2026-11-30' in txt                      # 数据日显式标注
+    assert '不接入连续净流出决策' in txt            # 口径分离声明
+    assert '禁拼接' in txt                          # 禁与 ths 拼接
+    assert '正值' in txt and '负值' in txt and '方向' in txt
+
+
+def test_sec_patch_window_text_none():
+    """无补数序列：显式标 —，不编造数字。"""
+    txt = sec_patch_window_text(None)
+    assert '无补数序列' in txt and '—' in txt
+
+
+def test_sec_patch_frozen_still_marked():
+    """数据日 ≠ 参考日（冻结）时仍如实标数据日，不冒充当日值。"""
+    win = _mk_dates(30, end='2026-11-30')
+    rows = [(win[i], -1.0) for i in reversed(range(30))]
+    st = window_flow_stats(rows, win, '2026-12-05')
+    assert st['frozen'] is True and st['usable'] is False
+    txt = sec_patch_window_text(st)
+    assert '数据日 2026-11-30' in txt
