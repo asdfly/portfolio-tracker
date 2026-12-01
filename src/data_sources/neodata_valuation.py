@@ -302,8 +302,18 @@ def fetch_index_valuation(index_code: str) -> List[Dict]:
     """
     name = INDEX_NAME_MAP.get(index_code, index_code)
     queries = [f"{index_code} 指数估值", f"{name} 指数估值"]
-    # neodata 返回块类型：旧「指数估值」或新「统一估值查询」（2026-10 接口变更）
-    VALUATION_BLOCK_TYPES = {"指数估值", "统一估值查询"}
+    # neodata 返回块类型频繁重命名：旧「指数估值」→「统一估值查询」(2026-10)
+    # →「估值查询」(2026-11-25)。白名单枚举每次重命名都会导致全量 0 行，改为
+    # 「块名含『估值』关键词 OR 内容含估值表头」双判据兜底，避免同类问题复发。
+    VALUATION_BLOCK_KEYWORDS = ("估值",)
+
+    def _is_valuation_block(blk):
+        btype = blk.get("type") or ""
+        if any(k in btype for k in VALUATION_BLOCK_KEYWORDS):
+            return True
+        content = blk.get("content", "") or ""
+        return "PE(TTM)" in content or "市盈率" in content
+
     last_resolved = None
     for q in queries:
         data = _run_query(q)
@@ -314,7 +324,7 @@ def fetch_index_valuation(index_code: str) -> List[Dict]:
         except (KeyError, TypeError):
             continue
         for block in recall:
-            if block.get("type") in VALUATION_BLOCK_TYPES:
+            if _is_valuation_block(block):
                 rows = _extract_valuation_rows(block.get("content", ""))
                 # 旧格式按 index_code 过滤（防跨指数误标）；新格式 code=None 已绑定查询标的，直接信任
                 matched = [r for r in rows if r["code"] is None or r["code"] == index_code]
