@@ -167,6 +167,19 @@ def fetch_sector_fund_flow(date_str=None) -> pd.DataFrame:
             type(e).__name__, str(e)[:200])
     return pd.DataFrame()
 
+def _etf_market(code: str) -> str:
+    """ETF 代码 -> 东财 push2his 市场前缀（'sh'/'sz'，akshare stock_individual_fund_flow 用）。
+
+    规则：沪市 ETF 全部以 '5' 开头（510/511/512/515/516/561/563/588）；
+    深市 ETF 以 '159' 开头。⚠️ 历史教训（2026-11-30 定位）：旧实现写成
+    `startswith('5') or startswith('15') ...`，'15' 前缀把深市 159 系误判为沪市
+    （secid 1.159xxx 不存在）⇒ 东财恒返空 ⇒ 深市 10 只 ETF 资金流历史上
+    没有一行 em_push2his（330+ 行全历史无 em 来源），长期依赖 neodata_mcp 人工补数。
+    修复后与同文件 367/455 行的 kline 通道口径一致（'1' 开头 = 深市）。
+    """
+    return "sh" if code.startswith('5') else "sz"
+
+
 def fetch_etf_fund_flow(code: str, name: str = '', retries=3, delay=0.8) -> pd.DataFrame:
     """获取单只ETF的资金流数据（东方财富push2his接口）。
 
@@ -184,7 +197,7 @@ def fetch_etf_fund_flow(code: str, name: str = '', retries=3, delay=0.8) -> pd.D
     # 001323/002152 为开放式混合基金，2026-09-25 清理其误标污染并加此拦截。
     if is_otc_fund(code) or is_delisted(code):
         return pd.DataFrame()
-    market = "sh" if code.startswith('5') or code.startswith('15') or code.startswith('56') or code.startswith('58') else "sz"
+    market = _etf_market(code)
     last_err = None
     for attempt in range(retries):
         try:
