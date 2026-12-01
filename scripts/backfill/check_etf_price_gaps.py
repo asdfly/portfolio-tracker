@@ -34,9 +34,11 @@ exit：0=无缺口；1=有缺口（tail 或 mid 非空）；2=库/表异常（�
   venv313/Scripts/python.exe scripts/backfill/check_etf_price_gaps.py --self-test
 """
 import argparse
+import json
 import os
 import sqlite3
 import sys
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 from datetime import datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -52,6 +54,59 @@ CODES = [
     "563020", "588000",
 ]
 
+# 交易日历缓存（防自动化内重复打网络；30 天刷新一次）
+_TRADE_CAL_CACHE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data", "trade_calendar_cache.json"
+)
+_TRADE_CAL_REFRESH_DAYS = 30
+_TRADE_CAL_FETCH_TIMEOUT = 15  # 秒，防 akshare 接口挂起拖垮巡检
+
+
+def _fetch_ak_calendar():
+    """从 akshare 取全量交易日历（升序 'YYYY-MM-DD' 列表）。失败抛异常由上层捕获。"""
+    import akshare as ak
+    df = ak.tool_trade_date_hist_sina()
+    col = "trade_date" if "trade_date" in df.columns else df.columns[0]
+    dates = sorted({str(d)[:10] for d in df[col].tolist()})
+    return dates
+
+
+def load_trade_calendar(force_refresh=False):
+    """返回交易日历（升序 'YYYY-MM-DD' 列表）；任何失败返回 None（调用方降级，不误报）。
+
+    优先级：本地缓存（<=30 天且覆盖到今日）→ akshare 实时拉取并落缓存。
+    网络/超时/解析异常一律降级为 None，第四判据跳过，绝不因日历不可用而误判 exit 2。
+    """
+    today = datetime.now().strftime("%Y-%m-%d")
+    if not force_refresh and os.path.exists(_TRADE_CAL_CACHE):
+        try:
+            with open(_TRADE_CAL_CACHE, encoding="utf-8") as fh:
+                cache = json.load(fh)
+            if cache.get("dates") and cache.get("valid_to") and today <= cache["valid_to"]:
+                return cache["dates"]
+        except Exception:
+            pass
+    try:
+        with ThreadPoolExecutor(max_workers=1) as ex:
+            fut = ex.submit(_fetch_ak_calendar)
+            dates = fut.result(timeout=_TRADE_CAL_FETCH_TIMEOUT)
+        valid_to = (datetime.now() + timedelta(days=_TRADE_CAL_REFRESH_DAYS)).strftime("%Y-%m-%d")
+        try:
+            os.makedirs(os.path.dirname(_TRADE_CAL_CACHE), exist_ok=True)
+            with open(_TRADE_CAL_CACHE, "w", encoding="utf-8") as fh:
+                json.dump({"fetched_at": today, "valid_to": valid_to, "dates": dates}, fh)
+        except Exception:
+            pass
+        return dates
+    except FuturesTimeout:
+        print(f"[WARN] 交易日历获取超时（{_TRADE_CAL_FETCH_TIMEOUT}s），第四判据降级跳过",
+              file=sys.stderr)
+        return None
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] 交易日历获取失败（{type(e).__name__}: {e}），第四判据降级跳过",
+              file=sys.stderr)
+        return None
+
 
 def market_last(conn, min_codes=2):
     """价格表自身多数覆盖定义的最近交易日；无数据返回 None。"""
@@ -64,8 +119,16 @@ def market_last(conn, min_codes=2):
     return row[0] if row else None
 
 
-def run_check(conn, codes, min_codes=2, lookback_days=60):
-    """执行三路判据，返回结果 dict。"""
+def run_check(conn, codes, min_codes=2, lookback_days=60, trade_calendar=None):
+    """执行四路判据，返回结果 dict。
+
+    第四判据（2026-11-12 新增，P1）：全源停摆交易日检测。
+      当价格表与快照表在某交易日「同日双零」时，原有的 tail/mid/calendar 三路全空、
+      exit 0 静默隐身（10-24/11-05/11-10 三例）。第四判据以外部交易日历为锚，对最近
+      `lookback_days` 自然日内的每个交易日检查 etf_price_history 是否有行；某交易日
+      0 行即判为全源停摆缺口，exit 1 触发兜底。今日（未收盘）严格排除，非交易日（不在
+      日历）不误报。trade_calendar=None（日历不可用）时本判据跳过，降级不误报。
+    """
     snap_max = conn.execute("SELECT MAX(date) FROM portfolio_snapshots").fetchone()[0]
     mlast = market_last(conn, min_codes)
 
@@ -74,6 +137,7 @@ def run_check(conn, codes, min_codes=2, lookback_days=60):
         "market_last": mlast,
         "tail_gaps": [],        # [(code, maxdate)]
         "mid_holes": {},        # code -> [dates]
+        "full_stop_gaps": [],   # [date] 全源停摆交易日（第四判据）
         "calendar_note": "",
     }
     if not mlast:
@@ -128,6 +192,25 @@ def run_check(conn, codes, min_codes=2, lookback_days=60):
             f"快照日期 {','.join(beyond)} 晚于 market_last={mlast}"
             "（节假日则正常；若为交易日且价格缺失将由取数仲裁）"
         )
+
+    # 第四判据：全源停摆交易日（价格表 0 行但有交易日历节点）
+    if trade_calendar:
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        lo = (datetime.now() - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+        full_stop = []
+        for t in trade_calendar:
+            if t < lo or t >= today_str:
+                continue
+            cov = conn.execute(
+                "SELECT COUNT(DISTINCT code) FROM etf_price_history WHERE date=?", (t,)
+            ).fetchone()[0]
+            if cov == 0:
+                full_stop.append(t)
+        full_stop.sort()
+        res["full_stop_gaps"] = full_stop
+        if full_stop:
+            note = f"全源停摆交易日(价格表0行): {','.join(full_stop)}"
+            res["calendar_note"] = (res["calendar_note"] + "；" + note) if res["calendar_note"] else note
     return res
 
 
@@ -136,6 +219,7 @@ def print_report(res):
     print("SNAPSHOTS_MAX=", res["snapshots_max"] or "NONE")
     tail = res["tail_gaps"]
     mid = res["mid_holes"]
+    full_stop = res["full_stop_gaps"]
     print("TAIL_GAPS=", ",".join(c for c, _ in tail) if tail else "NONE")
     print(
         "TAIL_GAP_DETAIL=",
@@ -145,8 +229,9 @@ def print_report(res):
         "MID_HOLES=",
         ";".join(f"{c}:{','.join(ds)}" for c, ds in sorted(mid.items())) if mid else "NONE",
     )
+    print("FULL_STOP_GAPS=", ",".join(full_stop) if full_stop else "NONE")
     print("CALENDAR_NOTE=", res["calendar_note"] or "(none)")
-    print(f"SUMMARY=tail={len(tail)} mid={len(mid)}")
+    print(f"SUMMARY=tail={len(tail)} mid={len(mid)} full_stop={len(full_stop)}")
 
 
 # ---------------------------------------------------------------- self-test
@@ -245,15 +330,39 @@ def _self_test():
     r6 = run_check(c6, CODES)
     check("empty_price_table", r6["market_last"] is None)
 
+    # 用例 7：第四判据——全源停摆交易日（价格表 0 行但交易日历有节点）
+    c7 = _mkdb()
+    for x in CODES:
+        _ins_price(c7, x, ["2026-10-20", "2026-10-21"])  # 数据到 10-21
+    _ins_snap(c7, ["2026-10-20", "2026-10-21"])
+    cal = ["2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"]  # 22/23 交易日但无价格
+    r7 = run_check(c7, CODES, trade_calendar=cal)
+    check("full_stop_detect", r7["full_stop_gaps"] == ["2026-10-22", "2026-10-23"],
+          f"full_stop={r7['full_stop_gaps']}")
+    # 非交易日（不在日历）不误报
+    cal2 = ["2026-10-20", "2026-10-21"]  # 10-22 不在日历
+    r7b = run_check(c7, CODES, trade_calendar=cal2)
+    check("full_stop_no_false_on_nontrading", r7b["full_stop_gaps"] == [],
+          f"full_stop={r7b['full_stop_gaps']}")
+    # 有覆盖的交易日不误报
+    r7c = run_check(c7, CODES, trade_calendar=cal)
+    check("full_stop_coverage_ok", "2026-10-20" not in r7c["full_stop_gaps"]
+          and "2026-10-21" not in r7c["full_stop_gaps"])
+    # 日历不可用（None）时第四判据跳过、不误报
+    r7d = run_check(c7, CODES, trade_calendar=None)
+    check("full_stop_none_calendar_skip", r7d["full_stop_gaps"] == [])
+
     print("SELF_TEST:", "ALL PASS" if ok_all else "HAS FAILURES")
     return 0 if ok_all else 1
 
 
 def main():
-    ap = argparse.ArgumentParser(description="ETF OHLCV 缺口巡检判据（market_last/tail/mid）")
+    ap = argparse.ArgumentParser(description="ETF OHLCV 缺口巡检判据（market_last/tail/mid/full_stop）")
     ap.add_argument("--codes", default=",".join(CODES), help="逗号分隔 6 位码，默认 canonical 23 只")
     ap.add_argument("--min-codes", type=int, default=2, help="判定交易日所需最少不同 code 数，默认 2")
-    ap.add_argument("--lookback-days", type=int, default=60, help="mid_holes 回溯日历天数，默认 60")
+    ap.add_argument("--lookback-days", type=int, default=60, help="mid_holes / 第四判据 回溯日历天数，默认 60")
+    ap.add_argument("--no-calendar", action="store_true",
+                   help="禁用第四判据（不全源停摆检测），离线/自测用")
     ap.add_argument("--self-test", action="store_true", help="在内置内存库上运行判据用例")
     args = ap.parse_args()
 
@@ -261,9 +370,10 @@ def main():
         sys.exit(_self_test())
 
     codes = [s.strip() for s in args.codes.split(",") if s.strip()]
+    trade_cal = None if args.no_calendar else load_trade_calendar()
     conn = sqlite3.connect(f"file:{DATABASE_PATH}?mode=ro", uri=True)
     try:
-        res = run_check(conn, codes, args.min_codes, args.lookback_days)
+        res = run_check(conn, codes, args.min_codes, args.lookback_days, trade_cal)
     except sqlite3.Error as e:
         print(f"ERROR=sqlite: {e}")
         sys.exit(2)
@@ -274,7 +384,7 @@ def main():
     if not res["market_last"] or not res["snapshots_max"]:
         # 快照表无数据或价格表无数据：调用方按异常分支处理，不执行兜底
         sys.exit(2)
-    sys.exit(1 if (res["tail_gaps"] or res["mid_holes"]) else 0)
+    sys.exit(1 if (res["tail_gaps"] or res["mid_holes"] or res["full_stop_gaps"]) else 0)
 
 
 if __name__ == "__main__":

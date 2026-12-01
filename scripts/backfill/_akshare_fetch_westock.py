@@ -83,6 +83,8 @@ def main():
     ap.add_argument("--start", default=START, help=f"起始日(含)，默认 {START}")
     ap.add_argument("--end", default=date.today().isoformat(),
                     help="截止日(含)，默认今天")
+    ap.add_argument("--outdir", default=OUTDIR,
+                    help=f"JSON 输出目录（默认 {OUTDIR}）；兜底隔离写入时传临时目录避免污染种子")
     ap.add_argument("--sleep", type=float, default=2.0, help="每只之间的间隔秒数，默认 2")
     ap.add_argument("--max-attempts", type=int, default=MAX_ATTEMPTS,
                     help=f"每码总尝试预算(跨轮分配)，默认 {MAX_ATTEMPTS}（原 8 次原地重试）")
@@ -147,7 +149,7 @@ def main():
                 continue
 
             out = {"ok": True, "data": {"nodes": nodes}}
-            path = os.path.join(OUTDIR, f"etf_westock_{code6}.json")
+            path = os.path.join(args.outdir, f"etf_westock_{code6}.json")
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump(out, fh, ensure_ascii=False)
             print(f"[OK] {sym} ({code6}): {len(nodes)} nodes, max={nodes[-1]['date']}")

@@ -306,8 +306,10 @@ def backfill_etf_price_history(conn, codes: Iterable[str], start: str = "2018010
       - 库中无数据的标的 → 从 start 起全量拉取。
     force=True 时忽略库中进度，按 start 全量重拉并覆盖（用于标签/口径变更后重刷）。
 
-    写入为 INSERT OR REPLACE，重复运行幂等。sources 依次尝试，第一个成功的源作为
-    该次补数的数据源——注：同一标的历史行可能来自不同源，source 列逐行记录实际来源。
+    写入语义（force=False，默认增量）：重叠日(date,code 已存在)只刷新 OHLCV 数值、
+    保留既有 source 标签（铁律：勿改已入库行 source 历史标签）；新行才写入 used 源。
+    force=True 重刷路径保留 INSERT OR REPLACE（覆盖含 source），用于标签/口径变更后全量重刷。
+    sources 依次尝试，第一个成功的源作为该次补数的数据源——source 列逐行记录实际来源。
 
     ⚠️ 默认 sources=("em","tx") **均为前复权(qfq)源**。**不得**把 "sina" 放回默认链路：
     `fund_etf_hist_sina` 无 adjust 参数、返回未复权价，写入后份额折算日会出现约 -50% 的假收益，
@@ -383,14 +385,41 @@ def backfill_etf_price_history(conn, codes: Iterable[str], start: str = "2018010
                 continue
             cur = conn.cursor()
             for _, r in df.iterrows():
-                cur.execute(
-                    """INSERT OR REPLACE INTO etf_price_history
-                       (date, code, open, high, low, close, volume, amount, adj_close, source)
-                       VALUES (?,?,?,?,?,?,?,?,?,?)""",
-                    (r["date"], r["code"], _f(r["open"]), _f(r["high"]), _f(r["low"]),
-                     _f(r["close"]), _f(r["volume"]), _f(r["amount"]),
-                     _f(r["adj_close"]), r["source"]),
-                )
+                _d, _c = r["date"], r["code"]
+                _row_vals = (_d, _c, _f(r["open"]), _f(r["high"]), _f(r["low"]),
+                             _f(r["close"]), _f(r["volume"]), _f(r["amount"]),
+                             _f(r["adj_close"]), r["source"])
+                if force:
+                    # force 重刷：覆盖（含 source），用于标签/口径变更后全量重刷
+                    cur.execute(
+                        """INSERT OR REPLACE INTO etf_price_history
+                           (date, code, open, high, low, close, volume, amount, adj_close, source)
+                           VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                        _row_vals,
+                    )
+                else:
+                    # 铁律：勿改已入库行 source 历史标签。重叠日(date,code 已存在)只刷新
+                    # OHLCV 数值、保留既有 source；新行才写入 used 源。em/tx 为 qfq、
+                    # 巡检 akshare_sina 为同源日线，数值相等，故仅 source 标签差异。
+                    _exist = cur.execute(
+                        "SELECT 1 FROM etf_price_history WHERE date=? AND code=?",
+                        (_d, _c),
+                    ).fetchone()
+                    if _exist:
+                        cur.execute(
+                            """UPDATE etf_price_history
+                               SET open=?, high=?, low=?, close=?, volume=?, amount=?, adj_close=?
+                               WHERE date=? AND code=?""",
+                            (_f(r["open"]), _f(r["high"]), _f(r["low"]), _f(r["close"]),
+                             _f(r["volume"]), _f(r["amount"]), _f(r["adj_close"]), _d, _c),
+                        )
+                    else:
+                        cur.execute(
+                            """INSERT INTO etf_price_history
+                               (date, code, open, high, low, close, volume, amount, adj_close, source)
+                               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                            _row_vals,
+                        )
             conn.commit()
             _clear_quarantine(conn, code)  # 成功即重置隔离计数
             total += len(df)
@@ -400,3 +429,85 @@ def backfill_etf_price_history(conn, codes: Iterable[str], start: str = "2018010
             continue
     return BackfillResult(rows=total, attempted=attempted,
                           failed=failed, quarantined=quarantined)
+
+
+def repair_from_sina(codes, start, end, log=logger.info, sleep=1.5, timeout=900):
+    """新鲜 sina 兜底（Plan A / 2026-11-13 落地）：em/tx 全失败时，用已验证的
+    akshare-Sina **前复权**路径补当日缺口，使 15:30 主分析当轮自愈，不再等次日 07:20 巡检。
+
+    ⚠️ 铁律护栏：本函数**绝不**走 `fetch_etf_ohlcv_sina`（该函数自注返回未复权价，写入会造
+       -50% 假收益，见 :84 注释）。仅复用 `scripts/backfill/_akshare_fetch_westock.py` +
+       `backfill_etf_price_history_westock.py --source akshare_sina` 这条经 07:20 巡检
+       数周验证、与 westock qfq 逐字节吻合的单一事实源路径（同源日线，数值相等，仅 source 标签差异）。
+
+    实现要点：
+      - 单码串行（防限频），不 batch 并行；
+      - 写入**隔离临时目录**（--outdir），不污染 07:20 巡检共享的 scripts/backfill/data/ 种子；
+      - 取数本身是交易日仲裁者：节假日/未上市自然无节点，不会误补；
+      - Sina 返回全历史，加宽窗口零成本（调用方可传较宽 start/end）。
+
+    Args:
+        codes: 6 位代码列表（如 ["159220","510300"]），与 etf_price_history.code 同口径。
+        start/end: 窗口（含），建议覆盖缺失日前后（默认调用方传 market_last-14d ~ 今日）。
+        log: 日志回调（默认 logger.info）。
+        sleep: 取数每只间隔秒数。
+        timeout: 单次子进程超时（秒）。
+
+    Returns:
+        (ok_codes, failed_codes, rows_written)
+        ok_codes     —— 经取数+回填实际写入的 6 位代码列表；
+        failed_codes —— 取数瞬时失败（SKIP）的 6 位代码列表（确定性 NODATA 不计入，因其本就无数据）；
+        rows_written —— 实际 upsert 行数（--safe 拒写不计入）。
+    """
+    import os as _os
+    import sys as _sys
+    import subprocess as _sp
+    import tempfile as _tf
+    import shutil as _sh
+    import re as _re
+
+    _ROOT = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))))
+    _fetch = _os.path.join(_ROOT, "scripts", "backfill", "_akshare_fetch_westock.py")
+    _backfill = _os.path.join(_ROOT, "scripts", "backfill", "backfill_etf_price_history_westock.py")
+    if not (_os.path.exists(_fetch) and _os.path.exists(_backfill)):
+        log("[SINA兜底] 脚本缺失，跳过: %s / %s", _fetch, _backfill)
+        return ([], list(codes), 0)
+
+    _syms = ",".join(_code6_to_symbol(c) for c in codes)
+    _tmp = _tf.mkdtemp(prefix="sina_repair_")
+    try:
+        _r1 = _sp.run([_sys.executable, _fetch, "--codes", _syms,
+                       "--start", start, "--end", end, "--sleep", str(sleep),
+                       "--outdir", _tmp],
+                      capture_output=True, text=True, timeout=timeout)
+        if _r1.returncode != 0:
+            log("[SINA兜底] 取数退出码 %s：%s", _r1.returncode, (_r1.stdout or "")[-400:])
+        _r2 = _sp.run([_sys.executable, _backfill, "--dir", _tmp,
+                       "--pattern", "etf_westock_*.json", "--verify",
+                       "--safe", "--source", "akshare_sina"],
+                      capture_output=True, text=True, timeout=timeout)
+        # 解析回填 stdout：'[OK] <code>: 写入 N 行（...）source=akshare_sina'
+        _ok, _rows = [], 0
+        for _line in (_r2.stdout or "").splitlines():
+            if _line.startswith("[OK]") and ": 写入" in _line:
+                _c = _line.split()[1].rstrip(":").strip()
+                _ok.append(_c)
+                _m = _re.search(r"写入\s+(\d+)\s+行", _line)
+                if _m:
+                    _rows += int(_m.group(1))
+        # 取数失败码（fetch '[SKIP] <sym>: ...'）：去 sh/sz 前缀还原 6 位码
+        _failed = []
+        for _line in (_r1.stdout or "").splitlines():
+            if _line.startswith("[SKIP]"):
+                try:
+                    _sym = _line.split()[1].strip()
+                    _failed.append(_sym[2:].rstrip(":"))
+                except Exception:
+                    pass
+        log("[SINA兜底] 写入 %s 行 / ok=%s failed=%s", _rows, _ok, _failed)
+        return (_ok, _failed, _rows)
+    except Exception as _e:  # noqa: BLE001
+        log("[SINA兜底] 异常: %s", _e)
+        return ([], list(codes), 0)
+    finally:
+        _sh.rmtree(_tmp, ignore_errors=True)

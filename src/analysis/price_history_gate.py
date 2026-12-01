@@ -333,6 +333,60 @@ def _repair(conn_str, gaps, log=logger.info):
         conn.close()
 
 
+def _repair_sina(conn_str, gaps, log=logger.info):
+    """Plan A（2026-11-13）：新鲜 sina 兜底。仅当 ETF_GAP_AUTOREPAIR=1 时由 check 入口调用。
+
+    复用已验证的 akshare-Sina **前复权**路径（price_history.repair_from_sina），
+    **绝不**走未复权的 fetch_etf_ohlcv_sina（写入会造 -50% 假收益）。
+
+    触发口径（避免 15:30 每日全量重拉）：
+      - 非系统性（per-code）缺口：直接自愈（em/tx 失败导致的单码缺口，含 warning 级单日缺口）；
+      - 系统性断崖仅当 severity=error（snapshot 领先 ≥2 交易日）才**全量补**——
+        正常 post-close 跑批只滞后 1 个交易日，故 ≥2 TD 滞后绝不可能是常态，可安全 blast；
+        1 TD 滞后（待回填）属常态，**不**触发全量补，避免每日重拉全表（全源停摆的整表 1 日缺口
+        仍由次日 07:20 巡检的 FULL_STOP_GAPS 判定兜底——那是它的设计职责，本闸门不动）。
+    """
+    try:
+        from src.analysis.predictor.price_history import repair_from_sina
+    except Exception as e:  # noqa: BLE001
+        log(f"[ETF缺口闸门] 无法导入 repair_from_sina: {e} —— 跳过 sina 兜底")
+        return 0
+    codes = {g["code"] for g in gaps if g["code"] != "(systemic)"}
+    # 系统性断崖（error 级，≥2 交易日滞后）：整表可能落后，按库内"最新日 < snapshot 最新日"补全全部活跃标的。
+    _sys_err = [g for g in gaps if g["code"] == "(systemic)" and g.get("severity") == "error"]
+    if _sys_err:
+        try:
+            _c = _connect(conn_str)
+            try:
+                _snap_max = _c.execute("SELECT MAX(date) FROM portfolio_snapshots").fetchone()[0]
+                if _snap_max:
+                    for (cc,) in _c.execute(
+                        "SELECT DISTINCT code FROM etf_price_history "
+                        "WHERE code NOT IN (SELECT code FROM etf_price_history WHERE date=?)",
+                        (_snap_max,)):
+                        codes.add(cc)
+            finally:
+                _c.close()
+        except sqlite3.Error as e:
+            log(f"[ETF缺口闸门] sina 兜底读库失败: {e}")
+    codes = sorted(codes)
+    if not codes:
+        return 0
+    _today = _dt.date.today()
+    _start = (_today - _dt.timedelta(days=14)).strftime("%Y-%m-%d")
+    _end = _today.strftime("%Y-%m-%d")
+    try:
+        _ok, _fail, _rows = repair_from_sina(codes, _start, _end, log=log)
+        if _ok:
+            log(f"[ETF缺口闸门] sina 兜底写入 {_rows} 行 / {len(_ok)} 只（source=akshare_sina）")
+        if _fail:
+            log(f"[ETF缺口闸门] sina 兜底仍有 {len(_fail)} 只取数失败: {_fail}")
+        return _rows
+    except Exception as e:  # noqa: BLE001
+        log(f"[ETF缺口闸门] sina 兜底异常: {e}")
+        return 0
+
+
 def check_etf_price_history_gaps(db_path, auto_repair=False, log=logger.info):
     """闸门主入口。只读检测；error 级写 alerts 表；可选自动回补。
 
@@ -376,7 +430,12 @@ def check_etf_price_history_gaps(db_path, auto_repair=False, log=logger.info):
 
     repaired = 0
     if auto_repair and errs:
-        repaired = _repair(conn_str=str(db_path), gaps=errs, log=log)
+        repaired += _repair(conn_str=str(db_path), gaps=errs, log=log)
+    # Plan A（2026-11-13）：em/tx 之外再接新鲜 sina 兜底。仅当 ETF_GAP_AUTOREPAIR=1 时，
+    # 对 error + warning（单日 trading-day 缺口）级缺口均尝试 sina 自愈，降单点依赖。
+    # 常态（无 per-code 缺口、仅 systemic 待回填）下 codes 经过滤为空、直接返回，不触发网络请求。
+    if auto_repair and os.environ.get("ETF_GAP_AUTOREPAIR") == "1" and (errs or warns):
+        repaired += _repair_sina(conn_str=str(db_path), gaps=(errs + warns), log=log)
 
     alert_level = "error" if errs else "warning"
     # error 级写 alerts 表（与 snapshot_gate 契约2 同构）；warning 不写、不降级。

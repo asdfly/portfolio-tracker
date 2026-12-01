@@ -22,7 +22,9 @@
   （--source 默认 westock_mcp；akshare-Sina 数据必须显式传 akshare_sina，见
    docs/westock_alt_source_evaluation_20261009.md 对「源标签造假」的判定。
    --pattern 传 "etf_westock_[0-9]*.json" 可排除 _latest 变体只处理 base 文件。
-   --safe：重叠日与 DB 不一致时拒写该码，防源侧脏数据覆盖；默认关闭=覆盖+warn。）
+   --safe：分歧重叠日逐日隔离（保留 DB 原值、不覆盖），同码新缺口日照常写入；
+   2026-11-21 起由「整码拒写」改为「逐日隔离」，根治单一历史分歧日挡住当日缺口。
+   默认关闭=覆盖+warn。）
 
 每支 ETF 的数据文件命名 etf_westock_<CODE6>.json，内容为 data_kline 兼容响应：
   {"ok":true,"data":{"nodes":[{"date","open","last","high","low","volume","amount"},...]}}
@@ -48,6 +50,33 @@ from config.settings import DATABASE_PATH  # noqa: E402
 
 SOURCE = "westock_mcp"
 _COLS = ["date", "code", "open", "high", "low", "close", "volume", "amount", "adj_close", "source"]
+
+# 异源分歧容差（2026-11-12 新增，阈值待丹哥拍板）：
+#  - 四价相对差 <= PRICE_REL_TOL(0.01%) 视为同值；
+#  - 成交量差 <= VOL_ABS_TOL(1 手) 或相对差 <= VOL_REL_TOL(0.5%) 视为同值。
+# 同值  ⇒ 跳过不覆盖、保留原 source（消除 CHURN 反复改写噪音）；
+# 超容差 ⇒ --safe 逐日隔离该重叠日（跳过分歧日、保留 DB 原值，单列告警），
+#          同码其余新缺口日照常写入（2026-11-21 倾向②，根治「补昨天、挡今天」）；
+#          非 --safe 则覆盖 + CHURN 告警。
+PRICE_REL_TOL = 1e-4    # 0.01%
+VOL_ABS_TOL = 1.0       # 1 手
+VOL_REL_TOL = 5e-3      # 0.5%
+
+
+def _within_tol(e_o, e_h, e_l, e_c, e_v, o, h, l, c, v):
+    """异源五行是否落在容差内（同值）。任一超容差即返回 False（分歧）。"""
+    for (a, b) in ((e_o, o), (e_h, h), (e_l, l), (e_c, c)):
+        denom = max(abs(a or 0), abs(b or 0))
+        if denom == 0:
+            if (a or 0) != (b or 0):
+                return False
+        elif abs((a or 0) - (b or 0)) / denom > PRICE_REL_TOL:
+            return False
+    vd = abs((e_v or 0) - (v or 0))
+    vmax = max(abs(e_v or 0), abs(v or 0))
+    if vd > VOL_ABS_TOL and (vmax == 0 or vd / vmax > VOL_REL_TOL):
+        return False
+    return True
 
 
 def _f(v):
@@ -87,7 +116,11 @@ def _market_last(conn, min_codes=2):
 
 
 def upsert_from_file(path, code, conn, verify=False, safe=False, source=SOURCE):
-    """读取一支 ETF 的 JSON，幂等 upsert 入 etf_price_history。返回写入行数（safe 拒写返回 0）。"""
+    """读取一支 ETF 的 JSON，幂等 upsert 入 etf_price_history。返回实际写入行数。
+
+    --safe：重叠日分歧超容差时仅隔离该日（保留 DB 原值/source），同码新缺口日照常写入，
+    不再整码拒写（2026-11-21 倾向②；根治 159220 历史分歧挡当日缺口的结构性残留）。
+    """
     with open(path, encoding="utf-8") as fh:
         j = json.load(fh)
     nodes = (j.get("data") or {}).get("nodes") or []
@@ -95,13 +128,13 @@ def upsert_from_file(path, code, conn, verify=False, safe=False, source=SOURCE):
         print(f"[WARN] {code}: 空数据，跳过")
         return 0
 
-    # verify/safe：upsert 前先抓现有重叠日，用于交叉校验（避免「写完即一致」的回环）
+    # verify/safe：upsert 前先抓现有重叠日的完整 OHLCV，用于交叉校验与容差判定
     pre = {}
     if verify or safe:
         for r in conn.execute(
-            "SELECT date,close,volume FROM etf_price_history WHERE code=?", (code,)
+            "SELECT date,open,high,low,close,volume FROM etf_price_history WHERE code=?", (code,)
         ).fetchall():
-            pre[r[0]] = (r[1], r[2])
+            pre[r[0]] = (r[1], r[2], r[3], r[4], r[5])
 
     rows = []
     for n in nodes:
@@ -137,23 +170,23 @@ def upsert_from_file(path, code, conn, verify=False, safe=False, source=SOURCE):
         print(f"[WARN] {code}: 无有效行（剔除盘中柱后），跳过")
         return 0
 
-    # 重叠日不一致清单（verify 报告 / safe 拒写共用）
+    # 重叠日分歧清单（verify 报告 / safe 逐日隔离共用）：超出容差即记为分歧。
+    # 记录按日期索引，供逐行 upsert 时「只跳过分歧日、不挡新缺口日」使用（倾向②）。
     mism = []
+    mismatch_dates = set()
     if pre:
         for (d, _c, _o, _h, _l, c, v, _a, _ac, _s) in rows:
             if d in pre:
-                pc, pv = pre[d]
-                close_diff = abs((pc or 0) - (c or 0))
-                vol_diff = abs((pv or 0) - (v or 0))
-                if close_diff > 1e-6 or vol_diff > 1:
-                    mism.append((d, pc, c, pv, v))
+                e_o, e_h, e_l, e_c, e_v = pre[d]
+                if not _within_tol(e_o, e_h, e_l, e_c, e_v, _o, _h, _l, c, v):
+                    mism.append((d, e_c, c, e_v, v))
+                    mismatch_dates.add(d)
 
     if safe and mism:
-        print(f"[SAFE][SKIP] {code}: {len(mism)} 行与现有 DB 重叠日不一致，--safe 模式下拒写"
-              f"（疑似源侧异常值；如确认应以本文件覆盖，去掉 --safe 重跑）:")
+        print(f"[SAFE][ISOLATE] {code}: 逐日隔离 {len(mism)} 个分歧重叠日"
+              f"（仅跳过这些日、保留 DB 原值；同码其余新缺口日照常写入）:")
         for m in mism[:5]:
             print(f"    {m[0]} db_close={m[1]} new_close={m[2]} db_vol={m[3]} new_vol={m[4]}")
-        return 0
 
     # 逐行条件 upsert：阻断多源 (date,code) 互刷 churn（PK 不含 source 的权宜缓解，
     # 根治需 schema 演进为 (date,code,source) 复合主键，见优化分析）
@@ -161,23 +194,26 @@ def upsert_from_file(path, code, conn, verify=False, safe=False, source=SOURCE):
     # - 异源且 OHLCV 一致 -> 跳过（保留原 source 标签，消除溯源噪音）
     # - 异源且 OHLCV 分歧 -> 覆盖（保新鲜）+ WARNING（数据质量分歧，需关注）
     skipped_same = 0
+    skipped_safe_divergent = 0
     overwritten_diff = 0
     for row in rows:
         d, _c, o, h, l, c, v, a, ac, src = row
+        # --safe 逐日隔离：分歧重叠日整行跳过（不 INSERT OR REPLACE、不改 source），
+        # 但同码新缺口日照常写入 —— 根治「一个历史分歧日挡住当日缺口」的结构性残留。
+        if safe and d in mismatch_dates:
+            skipped_safe_divergent += 1
+            continue
         exist = conn.execute(
             "SELECT source, open, high, low, close, volume, amount, adj_close "
             "FROM etf_price_history WHERE date=? AND code=?", (d, _c)
         ).fetchone()
         if exist and exist[0] != src:
             e_src, e_o, e_h, e_l, e_c, e_v, e_a, e_ac = exist
-            same = (abs((e_o or 0) - (o or 0)) < 1e-6 and abs((e_h or 0) - (h or 0)) < 1e-6
-                    and abs((e_l or 0) - (l or 0)) < 1e-6 and abs((e_c or 0) - (c or 0)) < 1e-6
-                    and abs((e_v or 0) - (v or 0)) < 1e-1)
-            if same:
+            if _within_tol(e_o, e_h, e_l, e_c, e_v, o, h, l, c, v):
                 skipped_same += 1
                 continue
             overwritten_diff += 1
-            print(f"[CHURN][WARN] {code} {d}: 异源({e_src}->{src})且 OHLCV 分歧，覆盖保新鲜")
+            print(f"[CHURN][WARN] {code} {d}: 异源({e_src}->{src})且 OHLCV 分歧超容差，覆盖保新鲜")
         conn.execute(
             """INSERT OR REPLACE INTO etf_price_history
                (date, code, open, high, low, close, volume, amount, adj_close, source)
@@ -188,17 +224,23 @@ def upsert_from_file(path, code, conn, verify=False, safe=False, source=SOURCE):
 
     if pre:
         if mism:
-            print(f"[VERIFY][WARN] {code}: {len(mism)} 行与现有 DB 重叠日不一致"
-                  f"（可能为陈旧/错误行，已用新数据覆盖）:")
+            if safe:
+                print(f"[VERIFY][WARN] {code}: {len(mism)} 行与现有 DB 重叠日不一致"
+                      f"（--safe 逐日隔离跳过，保留 DB 原值）:")
+            else:
+                print(f"[VERIFY][WARN] {code}: {len(mism)} 行与现有 DB 重叠日不一致"
+                      f"（可能为陈旧/错误行，已用新数据覆盖）:")
             for m in mism[:5]:
                 print(f"    {m[0]} db_close={m[1]} new_close={m[2]} db_vol={m[3]} new_vol={m[4]}")
         else:
             print(f"[VERIFY][OK] {code}: 重叠日与现有 DB 完全一致")
 
-    written = len(rows) - skipped_same
+    written = len(rows) - skipped_same - skipped_safe_divergent
     tail = ""
     if skipped_same:
         tail += f"；跳过 {skipped_same} 异源同值(保溯源)"
+    if skipped_safe_divergent:
+        tail += f"；隔离 {skipped_safe_divergent} 分歧日(保原值)"
     if overwritten_diff:
         tail += f"；覆盖 {overwritten_diff} 异源分歧(保新鲜)"
     print(f"[OK] {code}: 写入 {written} 行（{rows[0][0]}~{rows[-1][0]}）source={source}{tail}")
@@ -223,7 +265,8 @@ def main():
     p.add_argument("--pattern", default="etf_westock_*.json", help="文件名通配（默认 etf_westock_*.json）")
     p.add_argument("--verify", action="store_true", help="交叉校验重叠日 + 缺口回填校验")
     p.add_argument("--safe", action="store_true",
-                   help="重叠日与 DB 不一致时拒写该码（防源侧脏数据覆盖；默认关闭=覆盖+warn）")
+                   help="分歧重叠日逐日隔离（跳过该日、保留 DB 原值；同码新缺口日照常补入），"
+                        "防源侧脏数据覆盖；默认关闭=覆盖+warn")
     p.add_argument("--source", default=SOURCE,
                    help=f"写入 source 标签（默认 {SOURCE}；akshare-Sina 数据传 akshare_sina）")
     p.add_argument("--expect-max", default=None,
