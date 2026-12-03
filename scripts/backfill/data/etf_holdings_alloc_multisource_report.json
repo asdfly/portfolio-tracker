@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13 21:48:58",
+  "generated_at": "2026-12-02 21:42:29",
   "holdings_cross": [
     {
       "code": "510300",
@@ -803,51 +803,23 @@
     },
     {
       "code": "510300",
-      "stock_code": "601166",
-      "neodata": null,
-      "em": 1.28,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "510300",
       "stock_code": "600900",
       "neodata": null,
       "em": 1.33,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
-      "code": "510500",
-      "stock_code": "600988",
+      "code": "510300",
+      "stock_code": "601166",
       "neodata": null,
-      "em": 0.73,
+      "em": 1.28,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
       "code": "510500",
-      "stock_code": "002353",
+      "stock_code": "688525",
       "neodata": null,
-      "em": 0.6,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "510500",
-      "stock_code": "000426",
-      "neodata": null,
-      "em": 0.57,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "510500",
-      "stock_code": "600879",
-      "neodata": null,
-      "em": 0.59,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "510500",
-      "stock_code": "600487",
-      "neodata": null,
-      "em": 1.05,
+      "em": 0.69,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
@@ -866,58 +838,37 @@
     },
     {
       "code": "510500",
-      "stock_code": "688525",
+      "stock_code": "002353",
       "neodata": null,
-      "em": 0.69,
+      "em": 0.6,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
-      "code": "512100",
-      "stock_code": "002456",
+      "code": "510500",
+      "stock_code": "600487",
       "neodata": null,
-      "em": 0.33,
+      "em": 1.05,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
-      "code": "512100",
-      "stock_code": "601869",
+      "code": "510500",
+      "stock_code": "600988",
       "neodata": null,
-      "em": 0.43,
+      "em": 0.73,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
-      "code": "512100",
-      "stock_code": "300475",
+      "code": "510500",
+      "stock_code": "000426",
       "neodata": null,
-      "em": 0.48,
+      "em": 0.57,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
-      "code": "512100",
-      "stock_code": "688498",
+      "code": "510500",
+      "stock_code": "600879",
       "neodata": null,
-      "em": 0.7,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "512100",
-      "stock_code": "603308",
-      "neodata": null,
-      "em": 0.33,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "512100",
-      "stock_code": "600105",
-      "neodata": null,
-      "em": 0.37,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "512100",
-      "stock_code": "300548",
-      "neodata": null,
-      "em": 0.41,
+      "em": 0.59,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
@@ -929,9 +880,58 @@
     },
     {
       "code": "512100",
+      "stock_code": "300475",
+      "neodata": null,
+      "em": 0.48,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
+      "stock_code": "002456",
+      "neodata": null,
+      "em": 0.33,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
+      "stock_code": "300548",
+      "neodata": null,
+      "em": 0.41,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
       "stock_code": "300666",
       "neodata": null,
       "em": 0.34,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
+      "stock_code": "600105",
+      "neodata": null,
+      "em": 0.37,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
+      "stock_code": "601869",
+      "neodata": null,
+      "em": 0.43,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
+      "stock_code": "603308",
+      "neodata": null,
+      "em": 0.33,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "512100",
+      "stock_code": "688498",
+      "neodata": null,
+      "em": 0.7,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
@@ -957,13 +957,6 @@
     },
     {
       "code": "159949",
-      "stock_code": "300760",
-      "neodata": null,
-      "em": 2.31,
-      "class": "退出持仓(EM有, neodata无)"
-    },
-    {
-      "code": "159949",
       "stock_code": "300124",
       "neodata": null,
       "em": 3.04,
@@ -974,6 +967,13 @@
       "stock_code": "300014",
       "neodata": null,
       "em": 1.9,
+      "class": "退出持仓(EM有, neodata无)"
+    },
+    {
+      "code": "159949",
+      "stock_code": "300760",
+      "neodata": null,
+      "em": 2.31,
       "class": "退出持仓(EM有, neodata无)"
     },
     {
@@ -996,45 +996,45 @@
       "code": "510300",
       "industry": "制造业",
       "neodata": 61.43,
-      "em": 55.21,
-      "em_report_date": "2026-03-31",
-      "delta": 6.22,
+      "em": 55.59,
+      "em_report_date": "2026-09-30",
+      "delta": 5.84,
       "class": "时效漂移"
     },
     {
       "code": "510300",
       "industry": "金融业",
       "neodata": 16.84,
-      "em": 20.98,
-      "em_report_date": "2026-03-31",
-      "delta": -4.14,
+      "em": 20.57,
+      "em_report_date": "2026-09-30",
+      "delta": -3.73,
       "class": "时效漂移"
     },
     {
       "code": "510300",
       "industry": "信息传输、软件和信息技术服务业",
       "neodata": 5.14,
-      "em": 4.13,
-      "em_report_date": "2026-03-31",
-      "delta": 1.01,
+      "em": 4.85,
+      "em_report_date": "2026-09-30",
+      "delta": 0.29,
       "class": "基本持平"
     },
     {
       "code": "510300",
       "industry": "采矿业",
       "neodata": 4.03,
-      "em": 6.27,
-      "em_report_date": "2026-03-31",
-      "delta": -2.24,
+      "em": 5.46,
+      "em_report_date": "2026-09-30",
+      "delta": -1.43,
       "class": "基本持平"
     },
     {
       "code": "510300",
       "industry": "电力、热力、燃气及水生产和供应业",
       "neodata": 2.39,
-      "em": 2.97,
-      "em_report_date": "2026-03-31",
-      "delta": -0.58,
+      "em": 2.92,
+      "em_report_date": "2026-09-30",
+      "delta": -0.53,
       "class": "基本持平"
     },
     {
@@ -1050,45 +1050,45 @@
       "code": "510500",
       "industry": "制造业",
       "neodata": 71.66,
-      "em": 66.21,
-      "em_report_date": "2026-03-31",
-      "delta": 5.45,
+      "em": 67.91,
+      "em_report_date": "2026-09-30",
+      "delta": 3.75,
       "class": "时效漂移"
     },
     {
       "code": "510500",
       "industry": "信息传输、软件和信息技术服务业",
       "neodata": 6.18,
-      "em": 7.61,
-      "em_report_date": "2026-03-31",
-      "delta": -1.43,
+      "em": 6.74,
+      "em_report_date": "2026-09-30",
+      "delta": -0.56,
       "class": "基本持平"
     },
     {
       "code": "510500",
       "industry": "金融业",
       "neodata": 5.18,
-      "em": 6.47,
-      "em_report_date": "2026-03-31",
-      "delta": -1.29,
+      "em": 6.12,
+      "em_report_date": "2026-09-30",
+      "delta": -0.94,
       "class": "基本持平"
     },
     {
       "code": "510500",
       "industry": "采矿业",
       "neodata": 2.91,
-      "em": 4.4,
-      "em_report_date": "2026-03-31",
-      "delta": -1.49,
+      "em": 3.94,
+      "em_report_date": "2026-09-30",
+      "delta": -1.03,
       "class": "基本持平"
     },
     {
       "code": "510500",
       "industry": "电力、热力、燃气及水生产和供应业",
       "neodata": 2.29,
-      "em": 3.02,
-      "em_report_date": "2026-03-31",
-      "delta": -0.73,
+      "em": 2.62,
+      "em_report_date": "2026-09-30",
+      "delta": -0.33,
       "class": "基本持平"
     },
     {
@@ -1104,45 +1104,45 @@
       "code": "512100",
       "industry": "制造业",
       "neodata": 68.56,
-      "em": 65.17,
-      "em_report_date": "2026-03-31",
-      "delta": 3.39,
+      "em": 65.07,
+      "em_report_date": "2026-09-30",
+      "delta": 3.49,
       "class": "时效漂移"
     },
     {
       "code": "512100",
       "industry": "信息传输、软件和信息技术服务业",
       "neodata": 9.26,
-      "em": 10.44,
-      "em_report_date": "2026-03-31",
-      "delta": -1.18,
+      "em": 9.5,
+      "em_report_date": "2026-09-30",
+      "delta": -0.24,
       "class": "基本持平"
     },
     {
       "code": "512100",
       "industry": "电力、热力、燃气及水生产和供应业",
       "neodata": 2.44,
-      "em": 2.79,
-      "em_report_date": "2026-03-31",
-      "delta": -0.35,
+      "em": 2.61,
+      "em_report_date": "2026-09-30",
+      "delta": -0.17,
       "class": "基本持平"
     },
     {
       "code": "512100",
       "industry": "采矿业",
       "neodata": 2.26,
-      "em": 3.02,
-      "em_report_date": "2026-03-31",
-      "delta": -0.76,
+      "em": 2.59,
+      "em_report_date": "2026-09-30",
+      "delta": -0.33,
       "class": "基本持平"
     },
     {
       "code": "512100",
       "industry": "金融业",
       "neodata": 2.06,
-      "em": 2.42,
-      "em_report_date": "2026-03-31",
-      "delta": -0.36,
+      "em": 2.61,
+      "em_report_date": "2026-09-30",
+      "delta": -0.55,
       "class": "基本持平"
     },
     {
@@ -1158,36 +1158,36 @@
       "code": "588000",
       "industry": "制造业",
       "neodata": 78.43,
-      "em": 76.18,
-      "em_report_date": "2026-03-31",
-      "delta": 2.25,
+      "em": 78.33,
+      "em_report_date": "2026-09-30",
+      "delta": 0.1,
       "class": "基本持平"
     },
     {
       "code": "588000",
       "industry": "信息传输、软件和信息技术服务业",
       "neodata": 20.69,
-      "em": 23.39,
-      "em_report_date": "2026-03-31",
-      "delta": -2.7,
+      "em": 20.61,
+      "em_report_date": "2026-09-30",
+      "delta": 0.08,
       "class": "基本持平"
     },
     {
       "code": "512810",
       "industry": "制造业",
       "neodata": 95.81,
-      "em": 95.39,
-      "em_report_date": "2026-03-31",
-      "delta": 0.42,
+      "em": 95.65,
+      "em_report_date": "2026-09-30",
+      "delta": 0.16,
       "class": "基本持平"
     },
     {
       "code": "512810",
       "industry": "信息传输、软件和信息技术服务业",
       "neodata": 3.86,
-      "em": 4.06,
-      "em_report_date": "2026-03-31",
-      "delta": -0.2,
+      "em": 3.6,
+      "em_report_date": "2026-09-30",
+      "delta": 0.26,
       "class": "基本持平"
     },
     {
@@ -1195,7 +1195,7 @@
       "industry": "交通运输、仓储和邮政业",
       "neodata": 0.0,
       "em": 0.0,
-      "em_report_date": "2026-03-31",
+      "em_report_date": "2026-06-30",
       "delta": 0.0,
       "class": "基本持平"
     },
@@ -1203,36 +1203,36 @@
       "code": "512010",
       "industry": "制造业",
       "neodata": 63.01,
-      "em": 67.64,
-      "em_report_date": "2026-03-31",
-      "delta": -4.63,
+      "em": 57.58,
+      "em_report_date": "2026-09-30",
+      "delta": 5.43,
       "class": "时效漂移"
     },
     {
       "code": "512010",
       "industry": "科学研究和技术服务业",
       "neodata": 29.2,
-      "em": 24.49,
-      "em_report_date": "2026-03-31",
-      "delta": 4.71,
+      "em": 35.44,
+      "em_report_date": "2026-09-30",
+      "delta": -6.24,
       "class": "时效漂移"
     },
     {
       "code": "512010",
       "industry": "批发和零售业",
       "neodata": 3.96,
-      "em": 4.09,
-      "em_report_date": "2026-03-31",
-      "delta": -0.13,
+      "em": 3.62,
+      "em_report_date": "2026-09-30",
+      "delta": 0.34,
       "class": "基本持平"
     },
     {
       "code": "512010",
       "industry": "卫生和社会工作",
       "neodata": 3.65,
-      "em": 3.63,
-      "em_report_date": "2026-03-31",
-      "delta": 0.02,
+      "em": 3.18,
+      "em_report_date": "2026-09-30",
+      "delta": 0.47,
       "class": "基本持平"
     },
     {
@@ -1240,7 +1240,7 @@
       "industry": "电力、热力、燃气及水生产和供应业",
       "neodata": 0.01,
       "em": 0.0,
-      "em_report_date": "2026-06-30",
+      "em_report_date": "2026-09-30",
       "delta": 0.01,
       "class": "基本持平"
     },
@@ -1257,45 +1257,45 @@
       "code": "159949",
       "industry": "制造业",
       "neodata": 87.49,
-      "em": 82.74,
-      "em_report_date": "2026-03-31",
-      "delta": 4.75,
-      "class": "时效漂移"
+      "em": 85.18,
+      "em_report_date": "2026-09-30",
+      "delta": 2.31,
+      "class": "基本持平"
     },
     {
       "code": "159949",
       "industry": "金融业",
       "neodata": 5.79,
-      "em": 7.85,
-      "em_report_date": "2026-03-31",
-      "delta": -2.06,
+      "em": 7.14,
+      "em_report_date": "2026-09-30",
+      "delta": -1.35,
       "class": "基本持平"
     },
     {
       "code": "159949",
       "industry": "信息传输、软件和信息技术服务业",
       "neodata": 3.15,
-      "em": 5.16,
-      "em_report_date": "2026-03-31",
-      "delta": -2.01,
+      "em": 4.05,
+      "em_report_date": "2026-09-30",
+      "delta": -0.9,
       "class": "基本持平"
     },
     {
       "code": "159949",
       "industry": "批发和零售业",
       "neodata": 1.6,
-      "em": 1.6,
-      "em_report_date": "2026-06-30",
-      "delta": 0.0,
+      "em": 1.17,
+      "em_report_date": "2026-09-30",
+      "delta": 0.43,
       "class": "基本持平"
     },
     {
       "code": "159949",
       "industry": "租赁和商务服务业",
       "neodata": 0.78,
-      "em": 1.22,
-      "em_report_date": "2026-03-31",
-      "delta": -0.44,
+      "em": 1.01,
+      "em_report_date": "2026-09-30",
+      "delta": -0.23,
       "class": "基本持平"
     },
     {
@@ -1311,27 +1311,27 @@
       "code": "159992",
       "industry": "制造业",
       "neodata": 76.34,
-      "em": 77.38,
-      "em_report_date": "2026-03-31",
-      "delta": -1.04,
-      "class": "基本持平"
+      "em": 71.87,
+      "em_report_date": "2026-09-30",
+      "delta": 4.47,
+      "class": "时效漂移"
     },
     {
       "code": "159992",
       "industry": "科学研究和技术服务业",
       "neodata": 20.18,
-      "em": 18.7,
-      "em_report_date": "2026-03-31",
-      "delta": 1.48,
-      "class": "基本持平"
+      "em": 24.99,
+      "em_report_date": "2026-09-30",
+      "delta": -4.81,
+      "class": "时效漂移"
     },
     {
       "code": "159992",
       "industry": "批发和零售业",
       "neodata": 2.55,
-      "em": 3.03,
-      "em_report_date": "2026-03-31",
-      "delta": -0.48,
+      "em": 2.31,
+      "em_report_date": "2026-09-30",
+      "delta": 0.24,
       "class": "基本持平"
     }
   ],
@@ -1348,7 +1348,7 @@
       "neodata_rows": 38,
       "matched_to_em": 33,
       "em_missing_filled": 5,
-      "significant_timeliness_drift": 7,
+      "significant_timeliness_drift": 8,
       "threshold_pct": 3.0
     },
     "interpretation": "neodata 为最新可得快照，EM 为 Q1 2026 陈旧披露；权重漂移主要由时效性驱动，非数据错误。"

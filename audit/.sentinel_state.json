@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-10-14 06:01:03",
-  "total_html": 115,
-  "MATCH": 65,
-  "DIFFER": 46,
+  "checked_at": "2026-12-03 07:03:07",
+  "total_html": 146,
+  "MATCH": 95,
+  "DIFFER": 47,
   "NO_DB_ROW": 4,
   "NO_HEADER": 0,
-  "prev_DIFFER": 46,
+  "prev_DIFFER": 47,
   "alert": false
 }

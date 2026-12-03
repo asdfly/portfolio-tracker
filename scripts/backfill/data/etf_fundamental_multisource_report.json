@@ -1,905 +1,905 @@
 {
-  "generated_at": "2026-10-13 21:48:58",
+  "generated_at": "2026-12-02 21:42:25",
   "price_cross_check": [
     {
-      "code": "510300",
-      "date": "2026-09-24",
-      "neodata": 4.515,
+      "code": "159300",
+      "date": "2026-10-21",
+      "neodata": 4.49,
       "westock": null,
-      "em_last": 4.345,
-      "em_to_neo_chg_pct": 3.913
+      "em_last": 4.311,
+      "em_to_neo_chg_pct": 4.152
+    },
+    {
+      "code": "159300",
+      "date": "2026-10-20",
+      "neodata": 4.523,
+      "westock": null,
+      "em_last": 4.311,
+      "em_to_neo_chg_pct": 4.918
+    },
+    {
+      "code": "159300",
+      "date": "2026-10-19",
+      "neodata": 4.557,
+      "westock": null,
+      "em_last": 4.311,
+      "em_to_neo_chg_pct": 5.706
+    },
+    {
+      "code": "159300",
+      "date": "2026-10-16",
+      "neodata": 4.553,
+      "westock": null,
+      "em_last": 4.311,
+      "em_to_neo_chg_pct": 5.614
+    },
+    {
+      "code": "159300",
+      "date": "2026-10-15",
+      "neodata": 4.558,
+      "westock": null,
+      "em_last": 4.311,
+      "em_to_neo_chg_pct": 5.73
     },
     {
       "code": "510300",
-      "date": "2026-09-23",
-      "neodata": 4.59,
+      "date": "2026-10-21",
+      "neodata": 4.185,
       "westock": null,
-      "em_last": 4.345,
-      "em_to_neo_chg_pct": 5.639
+      "em_last": 4.018,
+      "em_to_neo_chg_pct": 4.156
     },
     {
       "code": "510300",
-      "date": "2026-09-22",
-      "neodata": 4.613,
+      "date": "2026-10-20",
+      "neodata": 4.22,
       "westock": null,
-      "em_last": 4.345,
-      "em_to_neo_chg_pct": 6.168
+      "em_last": 4.018,
+      "em_to_neo_chg_pct": 5.027
     },
     {
       "code": "510300",
-      "date": "2026-09-28",
-      "neodata": 4.417,
+      "date": "2026-10-19",
+      "neodata": 4.24,
       "westock": null,
-      "em_last": 4.345,
-      "em_to_neo_chg_pct": 1.657
+      "em_last": 4.018,
+      "em_to_neo_chg_pct": 5.525
     },
     {
       "code": "510300",
-      "date": "2026-09-29",
-      "neodata": 4.416,
+      "date": "2026-10-16",
+      "neodata": 4.236,
       "westock": null,
-      "em_last": 4.345,
-      "em_to_neo_chg_pct": 1.634
+      "em_last": 4.018,
+      "em_to_neo_chg_pct": 5.426
+    },
+    {
+      "code": "510300",
+      "date": "2026-10-15",
+      "neodata": 4.242,
+      "westock": null,
+      "em_last": 4.018,
+      "em_to_neo_chg_pct": 5.575
     },
     {
       "code": "159220",
-      "date": "2026-09-24",
-      "neodata": 0.573,
+      "date": "2026-10-21",
+      "neodata": 0.568,
       "westock": null,
-      "em_last": 0.581,
-      "em_to_neo_chg_pct": -1.377
+      "em_last": 0.574,
+      "em_to_neo_chg_pct": -1.045
     },
     {
       "code": "159220",
-      "date": "2026-09-23",
-      "neodata": 0.57,
+      "date": "2026-10-20",
+      "neodata": 0.572,
       "westock": null,
-      "em_last": 0.581,
-      "em_to_neo_chg_pct": -1.893
+      "em_last": 0.574,
+      "em_to_neo_chg_pct": -0.348
     },
     {
       "code": "159220",
-      "date": "2026-09-22",
-      "neodata": 0.571,
+      "date": "2026-10-19",
+      "neodata": 0.579,
       "westock": null,
-      "em_last": 0.581,
-      "em_to_neo_chg_pct": -1.721
+      "em_last": 0.574,
+      "em_to_neo_chg_pct": 0.871
     },
     {
       "code": "159220",
-      "date": "2026-09-28",
+      "date": "2026-10-16",
       "neodata": 0.578,
       "westock": null,
-      "em_last": 0.581,
-      "em_to_neo_chg_pct": -0.516
+      "em_last": 0.574,
+      "em_to_neo_chg_pct": 0.697
     },
     {
       "code": "159220",
-      "date": "2026-09-29",
-      "neodata": 0.576,
+      "date": "2026-10-15",
+      "neodata": 0.577,
       "westock": null,
-      "em_last": 0.581,
-      "em_to_neo_chg_pct": -0.861
+      "em_last": 0.574,
+      "em_to_neo_chg_pct": 0.523
     },
     {
       "code": "159267",
-      "date": "2026-09-24",
-      "neodata": 0.85,
+      "date": "2026-10-21",
+      "neodata": 0.836,
       "westock": null,
-      "em_last": 0.824,
-      "em_to_neo_chg_pct": 3.155
+      "em_last": 0.672,
+      "em_to_neo_chg_pct": 24.405
     },
     {
       "code": "159267",
-      "date": "2026-09-23",
-      "neodata": 0.864,
+      "date": "2026-10-20",
+      "neodata": 0.838,
       "westock": null,
-      "em_last": 0.824,
-      "em_to_neo_chg_pct": 4.854
+      "em_last": 0.672,
+      "em_to_neo_chg_pct": 24.702
     },
     {
       "code": "159267",
-      "date": "2026-09-22",
-      "neodata": 0.877,
-      "westock": null,
-      "em_last": 0.824,
-      "em_to_neo_chg_pct": 6.432
-    },
-    {
-      "code": "159267",
-      "date": "2026-09-28",
-      "neodata": 0.83,
-      "westock": null,
-      "em_last": 0.824,
-      "em_to_neo_chg_pct": 0.728
-    },
-    {
-      "code": "159267",
-      "date": "2026-09-29",
-      "neodata": 0.827,
-      "westock": null,
-      "em_last": 0.824,
-      "em_to_neo_chg_pct": 0.364
-    },
-    {
-      "code": "159650",
-      "date": "2026-09-24",
-      "neodata": 108.124,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "159650",
-      "date": "2026-09-23",
-      "neodata": 108.1,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "159650",
-      "date": "2026-09-22",
-      "neodata": 108.11,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "159650",
-      "date": "2026-09-28",
-      "neodata": 108.121,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "159650",
-      "date": "2026-09-29",
-      "neodata": 108.169,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "159732",
-      "date": "2026-09-24",
-      "neodata": 1.335,
-      "westock": null,
-      "em_last": null
-    },
-    {
-      "code": "159732",
-      "date": "2026-09-23",
-      "neodata": 1.382,
-      "westock": null,
-      "em_last": null
-    },
-    {
-      "code": "159732",
-      "date": "2026-09-22",
-      "neodata": 1.385,
-      "westock": null,
-      "em_last": null
-    },
-    {
-      "code": "159732",
-      "date": "2026-09-28",
-      "neodata": 1.275,
-      "westock": null,
-      "em_last": null
-    },
-    {
-      "code": "159732",
-      "date": "2026-09-29",
-      "neodata": 1.283,
-      "westock": null,
-      "em_last": null
-    },
-    {
-      "code": "159770",
-      "date": "2026-09-24",
-      "neodata": 0.951,
-      "westock": null,
-      "em_last": 0.867,
-      "em_to_neo_chg_pct": 9.689
-    },
-    {
-      "code": "159770",
-      "date": "2026-09-23",
-      "neodata": 0.962,
-      "westock": null,
-      "em_last": 0.867,
-      "em_to_neo_chg_pct": 10.957
-    },
-    {
-      "code": "159770",
-      "date": "2026-09-22",
-      "neodata": 0.97,
-      "westock": null,
-      "em_last": 0.867,
-      "em_to_neo_chg_pct": 11.88
-    },
-    {
-      "code": "159770",
-      "date": "2026-09-28",
-      "neodata": 0.929,
-      "westock": null,
-      "em_last": 0.867,
-      "em_to_neo_chg_pct": 7.151
-    },
-    {
-      "code": "159770",
-      "date": "2026-09-29",
-      "neodata": 0.932,
-      "westock": null,
-      "em_last": 0.867,
-      "em_to_neo_chg_pct": 7.497
-    },
-    {
-      "code": "159796",
-      "date": "2026-09-24",
-      "neodata": 0.77,
-      "westock": null,
-      "em_last": 0.738,
-      "em_to_neo_chg_pct": 4.336
-    },
-    {
-      "code": "159796",
-      "date": "2026-09-23",
-      "neodata": 0.786,
-      "westock": null,
-      "em_last": 0.738,
-      "em_to_neo_chg_pct": 6.504
-    },
-    {
-      "code": "159796",
-      "date": "2026-09-22",
-      "neodata": 0.791,
-      "westock": null,
-      "em_last": 0.738,
-      "em_to_neo_chg_pct": 7.182
-    },
-    {
-      "code": "159796",
-      "date": "2026-09-28",
-      "neodata": 0.748,
-      "westock": null,
-      "em_last": 0.738,
-      "em_to_neo_chg_pct": 1.355
-    },
-    {
-      "code": "159796",
-      "date": "2026-09-29",
-      "neodata": 0.758,
-      "westock": null,
-      "em_last": 0.738,
-      "em_to_neo_chg_pct": 2.71
-    },
-    {
-      "code": "159819",
-      "date": "2026-09-24",
-      "neodata": 1.762,
-      "westock": null,
-      "em_last": 1.551,
-      "em_to_neo_chg_pct": 13.604
-    },
-    {
-      "code": "159819",
-      "date": "2026-09-23",
-      "neodata": 1.795,
-      "westock": null,
-      "em_last": 1.551,
-      "em_to_neo_chg_pct": 15.732
-    },
-    {
-      "code": "159819",
-      "date": "2026-09-22",
-      "neodata": 1.809,
-      "westock": null,
-      "em_last": 1.551,
-      "em_to_neo_chg_pct": 16.634
-    },
-    {
-      "code": "159819",
-      "date": "2026-09-28",
-      "neodata": 1.681,
-      "westock": null,
-      "em_last": 1.551,
-      "em_to_neo_chg_pct": 8.382
-    },
-    {
-      "code": "159819",
-      "date": "2026-09-29",
-      "neodata": 1.685,
-      "westock": null,
-      "em_last": 1.551,
-      "em_to_neo_chg_pct": 8.64
-    },
-    {
-      "code": "159949",
-      "date": "2026-09-24",
-      "neodata": 1.539,
-      "westock": null,
-      "em_last": 1.375,
-      "em_to_neo_chg_pct": 11.927
-    },
-    {
-      "code": "159949",
-      "date": "2026-09-23",
-      "neodata": 1.58,
-      "westock": null,
-      "em_last": 1.375,
-      "em_to_neo_chg_pct": 14.909
-    },
-    {
-      "code": "159949",
-      "date": "2026-09-22",
-      "neodata": 1.592,
-      "westock": null,
-      "em_last": 1.375,
-      "em_to_neo_chg_pct": 15.782
-    },
-    {
-      "code": "159949",
-      "date": "2026-09-28",
-      "neodata": 1.46,
-      "westock": null,
-      "em_last": 1.375,
-      "em_to_neo_chg_pct": 6.182
-    },
-    {
-      "code": "159949",
-      "date": "2026-09-29",
-      "neodata": 1.462,
-      "westock": null,
-      "em_last": 1.375,
-      "em_to_neo_chg_pct": 6.327
-    },
-    {
-      "code": "159992",
-      "date": "2026-09-24",
+      "date": "2026-10-19",
       "neodata": 0.841,
       "westock": null,
-      "em_last": 0.82,
-      "em_to_neo_chg_pct": 2.561
+      "em_last": 0.672,
+      "em_to_neo_chg_pct": 25.149
+    },
+    {
+      "code": "159267",
+      "date": "2026-10-16",
+      "neodata": 0.825,
+      "westock": null,
+      "em_last": 0.672,
+      "em_to_neo_chg_pct": 22.768
+    },
+    {
+      "code": "159267",
+      "date": "2026-10-15",
+      "neodata": 0.798,
+      "westock": null,
+      "em_last": 0.672,
+      "em_to_neo_chg_pct": 18.75
+    },
+    {
+      "code": "159650",
+      "date": "2026-10-21",
+      "neodata": 108.273,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "159650",
+      "date": "2026-10-20",
+      "neodata": 108.266,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "159650",
+      "date": "2026-10-19",
+      "neodata": 108.248,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "159650",
+      "date": "2026-10-16",
+      "neodata": 108.225,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "159650",
+      "date": "2026-10-15",
+      "neodata": 108.202,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "159732",
+      "date": "2026-10-21",
+      "neodata": 1.11,
+      "westock": null,
+      "em_last": null
+    },
+    {
+      "code": "159732",
+      "date": "2026-10-20",
+      "neodata": 1.1,
+      "westock": null,
+      "em_last": null
+    },
+    {
+      "code": "159732",
+      "date": "2026-10-19",
+      "neodata": 1.073,
+      "westock": null,
+      "em_last": null
+    },
+    {
+      "code": "159732",
+      "date": "2026-10-16",
+      "neodata": 1.073,
+      "westock": null,
+      "em_last": null
+    },
+    {
+      "code": "159732",
+      "date": "2026-10-15",
+      "neodata": 1.074,
+      "westock": null,
+      "em_last": null
+    },
+    {
+      "code": "159770",
+      "date": "2026-10-21",
+      "neodata": 0.868,
+      "westock": null,
+      "em_last": 0.794,
+      "em_to_neo_chg_pct": 9.32
+    },
+    {
+      "code": "159770",
+      "date": "2026-10-20",
+      "neodata": 0.875,
+      "westock": null,
+      "em_last": 0.794,
+      "em_to_neo_chg_pct": 10.202
+    },
+    {
+      "code": "159770",
+      "date": "2026-10-19",
+      "neodata": 0.847,
+      "westock": null,
+      "em_last": 0.794,
+      "em_to_neo_chg_pct": 6.675
+    },
+    {
+      "code": "159770",
+      "date": "2026-10-16",
+      "neodata": 0.824,
+      "westock": null,
+      "em_last": 0.794,
+      "em_to_neo_chg_pct": 3.778
+    },
+    {
+      "code": "159770",
+      "date": "2026-10-15",
+      "neodata": 0.816,
+      "westock": null,
+      "em_last": 0.794,
+      "em_to_neo_chg_pct": 2.771
+    },
+    {
+      "code": "159796",
+      "date": "2026-10-21",
+      "neodata": 0.663,
+      "westock": null,
+      "em_last": 0.612,
+      "em_to_neo_chg_pct": 8.333
+    },
+    {
+      "code": "159796",
+      "date": "2026-10-20",
+      "neodata": 0.692,
+      "westock": null,
+      "em_last": 0.612,
+      "em_to_neo_chg_pct": 13.072
+    },
+    {
+      "code": "159796",
+      "date": "2026-10-19",
+      "neodata": 0.691,
+      "westock": null,
+      "em_last": 0.612,
+      "em_to_neo_chg_pct": 12.908
+    },
+    {
+      "code": "159796",
+      "date": "2026-10-16",
+      "neodata": 0.696,
+      "westock": null,
+      "em_last": 0.612,
+      "em_to_neo_chg_pct": 13.725
+    },
+    {
+      "code": "159796",
+      "date": "2026-10-15",
+      "neodata": 0.701,
+      "westock": null,
+      "em_last": 0.612,
+      "em_to_neo_chg_pct": 14.542
+    },
+    {
+      "code": "159819",
+      "date": "2026-10-21",
+      "neodata": 1.486,
+      "westock": null,
+      "em_last": 1.241,
+      "em_to_neo_chg_pct": 19.742
+    },
+    {
+      "code": "159819",
+      "date": "2026-10-20",
+      "neodata": 1.475,
+      "westock": null,
+      "em_last": 1.241,
+      "em_to_neo_chg_pct": 18.856
+    },
+    {
+      "code": "159819",
+      "date": "2026-10-19",
+      "neodata": 1.454,
+      "westock": null,
+      "em_last": 1.241,
+      "em_to_neo_chg_pct": 17.164
+    },
+    {
+      "code": "159819",
+      "date": "2026-10-16",
+      "neodata": 1.447,
+      "westock": null,
+      "em_last": 1.241,
+      "em_to_neo_chg_pct": 16.6
+    },
+    {
+      "code": "159819",
+      "date": "2026-10-15",
+      "neodata": 1.445,
+      "westock": null,
+      "em_last": 1.241,
+      "em_to_neo_chg_pct": 16.438
+    },
+    {
+      "code": "159949",
+      "date": "2026-10-21",
+      "neodata": 1.236,
+      "westock": null,
+      "em_last": 0.989,
+      "em_to_neo_chg_pct": 24.975
+    },
+    {
+      "code": "159949",
+      "date": "2026-10-20",
+      "neodata": 1.26,
+      "westock": null,
+      "em_last": 0.989,
+      "em_to_neo_chg_pct": 27.401
+    },
+    {
+      "code": "159949",
+      "date": "2026-10-19",
+      "neodata": 1.272,
+      "westock": null,
+      "em_last": 0.989,
+      "em_to_neo_chg_pct": 28.615
+    },
+    {
+      "code": "159949",
+      "date": "2026-10-16",
+      "neodata": 1.285,
+      "westock": null,
+      "em_last": 0.989,
+      "em_to_neo_chg_pct": 29.929
+    },
+    {
+      "code": "159949",
+      "date": "2026-10-15",
+      "neodata": 1.293,
+      "westock": null,
+      "em_last": 0.989,
+      "em_to_neo_chg_pct": 30.738
     },
     {
       "code": "159992",
-      "date": "2026-09-23",
-      "neodata": 0.87,
+      "date": "2026-10-21",
+      "neodata": 0.815,
       "westock": null,
-      "em_last": 0.82,
-      "em_to_neo_chg_pct": 6.098
+      "em_last": 0.75,
+      "em_to_neo_chg_pct": 8.667
     },
     {
       "code": "159992",
-      "date": "2026-09-22",
-      "neodata": 0.867,
+      "date": "2026-10-20",
+      "neodata": 0.815,
       "westock": null,
-      "em_last": 0.82,
-      "em_to_neo_chg_pct": 5.732
+      "em_last": 0.75,
+      "em_to_neo_chg_pct": 8.667
     },
     {
       "code": "159992",
-      "date": "2026-09-28",
-      "neodata": 0.845,
+      "date": "2026-10-19",
+      "neodata": 0.804,
       "westock": null,
-      "em_last": 0.82,
-      "em_to_neo_chg_pct": 3.049
+      "em_last": 0.75,
+      "em_to_neo_chg_pct": 7.2
     },
     {
       "code": "159992",
-      "date": "2026-09-29",
-      "neodata": 0.844,
+      "date": "2026-10-16",
+      "neodata": 0.796,
       "westock": null,
-      "em_last": 0.82,
-      "em_to_neo_chg_pct": 2.927
+      "em_last": 0.75,
+      "em_to_neo_chg_pct": 6.133
+    },
+    {
+      "code": "159992",
+      "date": "2026-10-15",
+      "neodata": 0.81,
+      "westock": null,
+      "em_last": 0.75,
+      "em_to_neo_chg_pct": 8.0
     },
     {
       "code": "510500",
-      "date": "2026-09-24",
-      "neodata": 7.65,
+      "date": "2026-10-21",
+      "neodata": 6.864,
       "westock": null,
-      "em_last": 7.109,
-      "em_to_neo_chg_pct": 7.61
+      "em_last": 6.053,
+      "em_to_neo_chg_pct": 13.398
     },
     {
       "code": "510500",
-      "date": "2026-09-23",
-      "neodata": 7.818,
+      "date": "2026-10-20",
+      "neodata": 6.871,
       "westock": null,
-      "em_last": 7.109,
-      "em_to_neo_chg_pct": 9.973
+      "em_last": 6.053,
+      "em_to_neo_chg_pct": 13.514
     },
     {
       "code": "510500",
-      "date": "2026-09-22",
-      "neodata": 7.85,
+      "date": "2026-10-19",
+      "neodata": 6.83,
       "westock": null,
-      "em_last": 7.109,
-      "em_to_neo_chg_pct": 10.423
+      "em_last": 6.053,
+      "em_to_neo_chg_pct": 12.837
     },
     {
       "code": "510500",
-      "date": "2026-09-28",
-      "neodata": 7.44,
+      "date": "2026-10-16",
+      "neodata": 6.809,
       "westock": null,
-      "em_last": 7.109,
-      "em_to_neo_chg_pct": 4.656
+      "em_last": 6.053,
+      "em_to_neo_chg_pct": 12.49
     },
     {
       "code": "510500",
-      "date": "2026-09-29",
-      "neodata": 7.476,
+      "date": "2026-10-15",
+      "neodata": 6.802,
       "westock": null,
-      "em_last": 7.109,
-      "em_to_neo_chg_pct": 5.162
+      "em_last": 6.053,
+      "em_to_neo_chg_pct": 12.374
     },
     {
       "code": "511380",
-      "date": "2026-09-24",
-      "neodata": 13.123,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "511380",
-      "date": "2026-09-23",
-      "neodata": 13.269,
-      "westock": null,
-      "em_last": 0.0
-    },
-    {
-      "code": "511380",
-      "date": "2026-09-22",
-      "neodata": 13.332,
+      "date": "2026-10-21",
+      "neodata": 12.608,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511380",
-      "date": "2026-09-28",
-      "neodata": 13.038,
+      "date": "2026-10-20",
+      "neodata": 12.667,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511380",
-      "date": "2026-09-29",
-      "neodata": 13.084,
+      "date": "2026-10-19",
+      "neodata": 12.582,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "511380",
+      "date": "2026-10-16",
+      "neodata": 12.473,
+      "westock": null,
+      "em_last": 0.0
+    },
+    {
+      "code": "511380",
+      "date": "2026-10-15",
+      "neodata": 12.399,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511520",
-      "date": "2026-09-24",
-      "neodata": 118.75,
+      "date": "2026-10-21",
+      "neodata": 119.858,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511520",
-      "date": "2026-09-23",
-      "neodata": 118.699,
+      "date": "2026-10-20",
+      "neodata": 119.831,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511520",
-      "date": "2026-09-22",
-      "neodata": 118.696,
+      "date": "2026-10-19",
+      "neodata": 119.422,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511520",
-      "date": "2026-09-28",
-      "neodata": 118.754,
+      "date": "2026-10-16",
+      "neodata": 119.54,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "511520",
-      "date": "2026-09-29",
-      "neodata": 118.86,
+      "date": "2026-10-15",
+      "neodata": 119.304,
       "westock": null,
       "em_last": 0.0
     },
     {
       "code": "512010",
-      "date": "2026-09-24",
-      "neodata": 0.375,
-      "westock": null,
-      "em_last": 0.376,
-      "em_to_neo_chg_pct": -0.266
-    },
-    {
-      "code": "512010",
-      "date": "2026-09-23",
-      "neodata": 0.384,
-      "westock": null,
-      "em_last": 0.376,
-      "em_to_neo_chg_pct": 2.128
-    },
-    {
-      "code": "512010",
-      "date": "2026-09-22",
-      "neodata": 0.384,
-      "westock": null,
-      "em_last": 0.376,
-      "em_to_neo_chg_pct": 2.128
-    },
-    {
-      "code": "512010",
-      "date": "2026-09-28",
+      "date": "2026-10-21",
       "neodata": 0.376,
       "westock": null,
-      "em_last": 0.376,
-      "em_to_neo_chg_pct": 0.0
+      "em_last": 0.374,
+      "em_to_neo_chg_pct": 0.535
     },
     {
       "code": "512010",
-      "date": "2026-09-29",
+      "date": "2026-10-20",
       "neodata": 0.377,
       "westock": null,
-      "em_last": 0.376,
-      "em_to_neo_chg_pct": 0.266
+      "em_last": 0.374,
+      "em_to_neo_chg_pct": 0.802
+    },
+    {
+      "code": "512010",
+      "date": "2026-10-19",
+      "neodata": 0.373,
+      "westock": null,
+      "em_last": 0.374,
+      "em_to_neo_chg_pct": -0.267
+    },
+    {
+      "code": "512010",
+      "date": "2026-10-16",
+      "neodata": 0.367,
+      "westock": null,
+      "em_last": 0.374,
+      "em_to_neo_chg_pct": -1.872
+    },
+    {
+      "code": "512010",
+      "date": "2026-10-15",
+      "neodata": 0.377,
+      "westock": null,
+      "em_last": 0.374,
+      "em_to_neo_chg_pct": 0.802
     },
     {
       "code": "512100",
-      "date": "2026-09-24",
-      "neodata": 3.079,
+      "date": "2026-10-21",
+      "neodata": 2.749,
       "westock": null,
-      "em_last": 2.852,
-      "em_to_neo_chg_pct": 7.959
+      "em_last": 2.3,
+      "em_to_neo_chg_pct": 19.522
     },
     {
       "code": "512100",
-      "date": "2026-09-23",
-      "neodata": 3.146,
+      "date": "2026-10-20",
+      "neodata": 2.752,
       "westock": null,
-      "em_last": 2.852,
-      "em_to_neo_chg_pct": 10.309
+      "em_last": 2.3,
+      "em_to_neo_chg_pct": 19.652
     },
     {
       "code": "512100",
-      "date": "2026-09-22",
-      "neodata": 3.148,
+      "date": "2026-10-19",
+      "neodata": 2.722,
       "westock": null,
-      "em_last": 2.852,
-      "em_to_neo_chg_pct": 10.379
+      "em_last": 2.3,
+      "em_to_neo_chg_pct": 18.348
     },
     {
       "code": "512100",
-      "date": "2026-09-28",
-      "neodata": 2.968,
+      "date": "2026-10-16",
+      "neodata": 2.719,
       "westock": null,
-      "em_last": 2.852,
-      "em_to_neo_chg_pct": 4.067
+      "em_last": 2.3,
+      "em_to_neo_chg_pct": 18.217
     },
     {
       "code": "512100",
-      "date": "2026-09-29",
-      "neodata": 2.98,
+      "date": "2026-10-15",
+      "neodata": 2.705,
       "westock": null,
-      "em_last": 2.852,
-      "em_to_neo_chg_pct": 4.488
+      "em_last": 2.3,
+      "em_to_neo_chg_pct": 17.609
     },
     {
       "code": "512810",
-      "date": "2026-09-24",
-      "neodata": 0.656,
+      "date": "2026-10-21",
+      "neodata": 0.618,
       "westock": null,
-      "em_last": 0.629,
-      "em_to_neo_chg_pct": 4.293
+      "em_last": 0.52,
+      "em_to_neo_chg_pct": 18.846
     },
     {
       "code": "512810",
-      "date": "2026-09-23",
-      "neodata": 0.668,
+      "date": "2026-10-20",
+      "neodata": 0.621,
       "westock": null,
-      "em_last": 0.629,
-      "em_to_neo_chg_pct": 6.2
+      "em_last": 0.52,
+      "em_to_neo_chg_pct": 19.423
     },
     {
       "code": "512810",
-      "date": "2026-09-22",
-      "neodata": 0.677,
+      "date": "2026-10-19",
+      "neodata": 0.623,
       "westock": null,
-      "em_last": 0.629,
-      "em_to_neo_chg_pct": 7.631
+      "em_last": 0.52,
+      "em_to_neo_chg_pct": 19.808
     },
     {
       "code": "512810",
-      "date": "2026-09-28",
-      "neodata": 0.639,
+      "date": "2026-10-16",
+      "neodata": 0.615,
       "westock": null,
-      "em_last": 0.629,
-      "em_to_neo_chg_pct": 1.59
+      "em_last": 0.52,
+      "em_to_neo_chg_pct": 18.269
     },
     {
       "code": "512810",
-      "date": "2026-09-29",
-      "neodata": 0.64,
+      "date": "2026-10-15",
+      "neodata": 0.6,
       "westock": null,
-      "em_last": 0.629,
-      "em_to_neo_chg_pct": 1.749
+      "em_last": 0.52,
+      "em_to_neo_chg_pct": 15.385
     },
     {
       "code": "515010",
-      "date": "2026-09-24",
-      "neodata": 1.204,
-      "westock": null,
-      "em_last": 1.193,
-      "em_to_neo_chg_pct": 0.922
-    },
-    {
-      "code": "515010",
-      "date": "2026-09-23",
-      "neodata": 1.226,
-      "westock": null,
-      "em_last": 1.193,
-      "em_to_neo_chg_pct": 2.766
-    },
-    {
-      "code": "515010",
-      "date": "2026-09-22",
-      "neodata": 1.232,
-      "westock": null,
-      "em_last": 1.193,
-      "em_to_neo_chg_pct": 3.269
-    },
-    {
-      "code": "515010",
-      "date": "2026-09-28",
-      "neodata": 1.179,
-      "westock": null,
-      "em_last": 1.193,
-      "em_to_neo_chg_pct": -1.174
-    },
-    {
-      "code": "515010",
-      "date": "2026-09-29",
-      "neodata": 1.179,
-      "westock": null,
-      "em_last": 1.193,
-      "em_to_neo_chg_pct": -1.174
-    },
-    {
-      "code": "515120",
-      "date": "2026-09-24",
-      "neodata": 0.63,
-      "westock": null,
-      "em_last": 0.614,
-      "em_to_neo_chg_pct": 2.606
-    },
-    {
-      "code": "515120",
-      "date": "2026-09-23",
-      "neodata": 0.651,
-      "westock": null,
-      "em_last": 0.614,
-      "em_to_neo_chg_pct": 6.026
-    },
-    {
-      "code": "515120",
-      "date": "2026-09-22",
-      "neodata": 0.65,
-      "westock": null,
-      "em_last": 0.614,
-      "em_to_neo_chg_pct": 5.863
-    },
-    {
-      "code": "515120",
-      "date": "2026-09-28",
-      "neodata": 0.628,
-      "westock": null,
-      "em_last": 0.614,
-      "em_to_neo_chg_pct": 2.28
-    },
-    {
-      "code": "515120",
-      "date": "2026-09-29",
-      "neodata": 0.632,
-      "westock": null,
-      "em_last": 0.614,
-      "em_to_neo_chg_pct": 2.932
-    },
-    {
-      "code": "516160",
-      "date": "2026-09-24",
-      "neodata": 2.265,
-      "westock": null,
-      "em_last": 2.172,
-      "em_to_neo_chg_pct": 4.282
-    },
-    {
-      "code": "516160",
-      "date": "2026-09-23",
-      "neodata": 2.315,
-      "westock": null,
-      "em_last": 2.172,
-      "em_to_neo_chg_pct": 6.584
-    },
-    {
-      "code": "516160",
-      "date": "2026-09-22",
-      "neodata": 2.334,
-      "westock": null,
-      "em_last": 2.172,
-      "em_to_neo_chg_pct": 7.459
-    },
-    {
-      "code": "516160",
-      "date": "2026-09-28",
-      "neodata": 2.202,
-      "westock": null,
-      "em_last": 2.172,
-      "em_to_neo_chg_pct": 1.381
-    },
-    {
-      "code": "516160",
-      "date": "2026-09-29",
-      "neodata": 2.224,
-      "westock": null,
-      "em_last": 2.172,
-      "em_to_neo_chg_pct": 2.394
-    },
-    {
-      "code": "561910",
-      "date": "2026-09-24",
-      "neodata": 0.659,
-      "westock": null,
-      "em_last": 0.628,
-      "em_to_neo_chg_pct": 4.936
-    },
-    {
-      "code": "561910",
-      "date": "2026-09-23",
-      "neodata": 0.673,
-      "westock": null,
-      "em_last": 0.628,
-      "em_to_neo_chg_pct": 7.166
-    },
-    {
-      "code": "561910",
-      "date": "2026-09-22",
-      "neodata": 0.676,
-      "westock": null,
-      "em_last": 0.628,
-      "em_to_neo_chg_pct": 7.643
-    },
-    {
-      "code": "561910",
-      "date": "2026-09-28",
-      "neodata": 0.639,
-      "westock": null,
-      "em_last": 0.628,
-      "em_to_neo_chg_pct": 1.752
-    },
-    {
-      "code": "561910",
-      "date": "2026-09-29",
-      "neodata": 0.649,
-      "westock": null,
-      "em_last": 0.628,
-      "em_to_neo_chg_pct": 3.344
-    },
-    {
-      "code": "563020",
-      "date": "2026-09-24",
-      "neodata": 1.164,
-      "westock": null,
-      "em_last": 1.204,
-      "em_to_neo_chg_pct": -3.322
-    },
-    {
-      "code": "563020",
-      "date": "2026-09-23",
-      "neodata": 1.161,
-      "westock": null,
-      "em_last": 1.204,
-      "em_to_neo_chg_pct": -3.571
-    },
-    {
-      "code": "563020",
-      "date": "2026-09-22",
-      "neodata": 1.168,
-      "westock": null,
-      "em_last": 1.204,
-      "em_to_neo_chg_pct": -2.99
-    },
-    {
-      "code": "563020",
-      "date": "2026-09-28",
+      "date": "2026-10-21",
       "neodata": 1.158,
       "westock": null,
-      "em_last": 1.204,
-      "em_to_neo_chg_pct": -3.821
+      "em_last": 1.131,
+      "em_to_neo_chg_pct": 2.387
+    },
+    {
+      "code": "515010",
+      "date": "2026-10-20",
+      "neodata": 1.17,
+      "westock": null,
+      "em_last": 1.131,
+      "em_to_neo_chg_pct": 3.448
+    },
+    {
+      "code": "515010",
+      "date": "2026-10-19",
+      "neodata": 1.189,
+      "westock": null,
+      "em_last": 1.131,
+      "em_to_neo_chg_pct": 5.128
+    },
+    {
+      "code": "515010",
+      "date": "2026-10-16",
+      "neodata": 1.186,
+      "westock": null,
+      "em_last": 1.131,
+      "em_to_neo_chg_pct": 4.863
+    },
+    {
+      "code": "515010",
+      "date": "2026-10-15",
+      "neodata": 1.197,
+      "westock": null,
+      "em_last": 1.131,
+      "em_to_neo_chg_pct": 5.836
+    },
+    {
+      "code": "515120",
+      "date": "2026-10-21",
+      "neodata": 0.611,
+      "westock": null,
+      "em_last": 0.562,
+      "em_to_neo_chg_pct": 8.719
+    },
+    {
+      "code": "515120",
+      "date": "2026-10-20",
+      "neodata": 0.611,
+      "westock": null,
+      "em_last": 0.562,
+      "em_to_neo_chg_pct": 8.719
+    },
+    {
+      "code": "515120",
+      "date": "2026-10-19",
+      "neodata": 0.603,
+      "westock": null,
+      "em_last": 0.562,
+      "em_to_neo_chg_pct": 7.295
+    },
+    {
+      "code": "515120",
+      "date": "2026-10-16",
+      "neodata": 0.595,
+      "westock": null,
+      "em_last": 0.562,
+      "em_to_neo_chg_pct": 5.872
+    },
+    {
+      "code": "515120",
+      "date": "2026-10-15",
+      "neodata": 0.606,
+      "westock": null,
+      "em_last": 0.562,
+      "em_to_neo_chg_pct": 7.829
+    },
+    {
+      "code": "516160",
+      "date": "2026-10-21",
+      "neodata": 1.984,
+      "westock": null,
+      "em_last": 1.825,
+      "em_to_neo_chg_pct": 8.712
+    },
+    {
+      "code": "516160",
+      "date": "2026-10-20",
+      "neodata": 2.041,
+      "westock": null,
+      "em_last": 1.825,
+      "em_to_neo_chg_pct": 11.836
+    },
+    {
+      "code": "516160",
+      "date": "2026-10-19",
+      "neodata": 2.058,
+      "westock": null,
+      "em_last": 1.825,
+      "em_to_neo_chg_pct": 12.767
+    },
+    {
+      "code": "516160",
+      "date": "2026-10-16",
+      "neodata": 2.064,
+      "westock": null,
+      "em_last": 1.825,
+      "em_to_neo_chg_pct": 13.096
+    },
+    {
+      "code": "516160",
+      "date": "2026-10-15",
+      "neodata": 2.07,
+      "westock": null,
+      "em_last": 1.825,
+      "em_to_neo_chg_pct": 13.425
+    },
+    {
+      "code": "561910",
+      "date": "2026-10-21",
+      "neodata": 0.567,
+      "westock": null,
+      "em_last": 0.523,
+      "em_to_neo_chg_pct": 8.413
+    },
+    {
+      "code": "561910",
+      "date": "2026-10-20",
+      "neodata": 0.59,
+      "westock": null,
+      "em_last": 0.523,
+      "em_to_neo_chg_pct": 12.811
+    },
+    {
+      "code": "561910",
+      "date": "2026-10-19",
+      "neodata": 0.592,
+      "westock": null,
+      "em_last": 0.523,
+      "em_to_neo_chg_pct": 13.193
+    },
+    {
+      "code": "561910",
+      "date": "2026-10-16",
+      "neodata": 0.595,
+      "westock": null,
+      "em_last": 0.523,
+      "em_to_neo_chg_pct": 13.767
+    },
+    {
+      "code": "561910",
+      "date": "2026-10-15",
+      "neodata": 0.6,
+      "westock": null,
+      "em_last": 0.523,
+      "em_to_neo_chg_pct": 14.723
     },
     {
       "code": "563020",
-      "date": "2026-09-29",
-      "neodata": 1.16,
+      "date": "2026-10-21",
+      "neodata": 1.193,
       "westock": null,
-      "em_last": 1.204,
-      "em_to_neo_chg_pct": -3.654
+      "em_last": 1.246,
+      "em_to_neo_chg_pct": -4.254
+    },
+    {
+      "code": "563020",
+      "date": "2026-10-20",
+      "neodata": 1.203,
+      "westock": null,
+      "em_last": 1.246,
+      "em_to_neo_chg_pct": -3.451
+    },
+    {
+      "code": "563020",
+      "date": "2026-10-19",
+      "neodata": 1.218,
+      "westock": null,
+      "em_last": 1.246,
+      "em_to_neo_chg_pct": -2.247
+    },
+    {
+      "code": "563020",
+      "date": "2026-10-16",
+      "neodata": 1.2,
+      "westock": null,
+      "em_last": 1.246,
+      "em_to_neo_chg_pct": -3.692
+    },
+    {
+      "code": "563020",
+      "date": "2026-10-15",
+      "neodata": 1.198,
+      "westock": null,
+      "em_last": 1.246,
+      "em_to_neo_chg_pct": -3.852
     },
     {
       "code": "588000",
-      "date": "2026-09-24",
-      "neodata": 1.713,
+      "date": "2026-10-21",
+      "neodata": 1.418,
       "westock": null,
-      "em_last": 1.507,
-      "em_to_neo_chg_pct": 13.67
+      "em_last": 1.3,
+      "em_to_neo_chg_pct": 9.077
     },
     {
       "code": "588000",
-      "date": "2026-09-23",
-      "neodata": 1.755,
+      "date": "2026-10-20",
+      "neodata": 1.417,
       "westock": null,
-      "em_last": 1.507,
-      "em_to_neo_chg_pct": 16.457
+      "em_last": 1.3,
+      "em_to_neo_chg_pct": 9.0
     },
     {
       "code": "588000",
-      "date": "2026-09-22",
-      "neodata": 1.758,
+      "date": "2026-10-19",
+      "neodata": 1.405,
       "westock": null,
-      "em_last": 1.507,
-      "em_to_neo_chg_pct": 16.656
+      "em_last": 1.3,
+      "em_to_neo_chg_pct": 8.077
     },
     {
       "code": "588000",
-      "date": "2026-09-28",
-      "neodata": 1.643,
+      "date": "2026-10-16",
+      "neodata": 1.43,
       "westock": null,
-      "em_last": 1.507,
-      "em_to_neo_chg_pct": 9.025
+      "em_last": 1.3,
+      "em_to_neo_chg_pct": 10.0
     },
     {
       "code": "588000",
-      "date": "2026-09-29",
-      "neodata": 1.657,
+      "date": "2026-10-15",
+      "neodata": 1.438,
       "westock": null,
-      "em_last": 1.507,
-      "em_to_neo_chg_pct": 9.954
-    },
-    {
-      "code": "159300",
-      "date": "2026-09-22",
-      "neodata": 4.95,
-      "westock": null,
-      "em_last": 4.66,
-      "em_to_neo_chg_pct": 6.223
-    },
-    {
-      "code": "159300",
-      "date": "2026-09-23",
-      "neodata": 4.922,
-      "westock": null,
-      "em_last": 4.66,
-      "em_to_neo_chg_pct": 5.622
-    },
-    {
-      "code": "159300",
-      "date": "2026-09-24",
-      "neodata": 4.846,
-      "westock": null,
-      "em_last": 4.66,
-      "em_to_neo_chg_pct": 3.991
-    },
-    {
-      "code": "159300",
-      "date": "2026-09-28",
-      "neodata": 4.736,
-      "westock": null,
-      "em_last": 4.66,
-      "em_to_neo_chg_pct": 1.631
-    },
-    {
-      "code": "159300",
-      "date": "2026-09-29",
-      "neodata": 4.737,
-      "westock": null,
-      "em_last": 4.66,
-      "em_to_neo_chg_pct": 1.652
+      "em_last": 1.3,
+      "em_to_neo_chg_pct": 10.615
     }
   ],
   "em_continuity": [],

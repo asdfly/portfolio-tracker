@@ -1,59 +1,114 @@
 {
   "source": "neodata_mcp",
-  "generated_note": "固化自 neodata fund_quote 日K 实测响应",
+  "generated_note": "固化自 neodata fund_quote 日K 实时响应 (2026-10-15~2026-10-21)",
   "etfs": {
+    "159300": {
+      "name": "沪深300ETF富国",
+      "records": [
+        {
+          "date": "2026-10-21",
+          "price": 4.49,
+          "open": 4.525,
+          "high": 4.535,
+          "low": 4.472,
+          "volume": 12243200.0,
+          "amount": 55113509.0,
+          "turnover_rate": 2.46
+        },
+        {
+          "date": "2026-10-20",
+          "price": 4.523,
+          "open": 4.523,
+          "high": 4.556,
+          "low": 4.489,
+          "volume": 18037000.0,
+          "amount": 81476038.0,
+          "turnover_rate": 3.63
+        },
+        {
+          "date": "2026-10-19",
+          "price": 4.557,
+          "open": 4.549,
+          "high": 4.575,
+          "low": 4.521,
+          "volume": 17115000.0,
+          "amount": 77929396.0,
+          "turnover_rate": 3.49
+        },
+        {
+          "date": "2026-10-16",
+          "price": 4.553,
+          "open": 4.595,
+          "high": 4.598,
+          "low": 4.505,
+          "volume": 23685100.0,
+          "amount": 108061701.0,
+          "turnover_rate": 4.92
+        },
+        {
+          "date": "2026-10-15",
+          "price": 4.558,
+          "open": 4.54,
+          "high": 4.558,
+          "low": 4.489,
+          "volume": 85553700.0,
+          "amount": 386801668.0,
+          "turnover_rate": 20.94
+        }
+      ]
+    },
     "510300": {
       "name": "沪深300ETF华泰柏瑞",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 4.515,
-          "open": 4.578,
-          "high": 4.579,
-          "low": 4.512,
-          "volume": 710251900.0,
-          "amount": 3220888135.0,
-          "turnover_rate": 2.97
+          "date": "2026-10-21",
+          "price": 4.185,
+          "open": 4.234,
+          "high": 4.237,
+          "low": 4.17,
+          "volume": 1415339300.0,
+          "amount": 5943185942.0,
+          "turnover_rate": 4.69
         },
         {
-          "date": "2026-09-23",
-          "price": 4.59,
-          "open": 4.62,
-          "high": 4.621,
-          "low": 4.586,
-          "volume": 636457500.0,
-          "amount": 2928541597.0,
-          "turnover_rate": 2.65
+          "date": "2026-10-20",
+          "price": 4.22,
+          "open": 4.229,
+          "high": 4.25,
+          "low": 4.186,
+          "volume": 1057740300.0,
+          "amount": 4460249485.0,
+          "turnover_rate": 3.6
         },
         {
-          "date": "2026-09-22",
-          "price": 4.613,
-          "open": 4.636,
-          "high": 4.658,
-          "low": 4.612,
-          "volume": 644587400.0,
-          "amount": 2987237086.0,
-          "turnover_rate": 2.72
+          "date": "2026-10-19",
+          "price": 4.24,
+          "open": 4.224,
+          "high": 4.267,
+          "low": 4.22,
+          "volume": 1210564800.0,
+          "amount": 5137102820.0,
+          "turnover_rate": 4.15
         },
         {
-          "date": "2026-09-28",
-          "price": 4.417,
-          "open": 4.499,
-          "high": 4.503,
-          "low": 4.397,
-          "volume": 986408900.0,
-          "amount": 4373095288.0,
-          "turnover_rate": 4.08
+          "date": "2026-10-16",
+          "price": 4.236,
+          "open": 4.255,
+          "high": 4.282,
+          "low": 4.2,
+          "volume": 3799508500.0,
+          "amount": 16092791436.0,
+          "turnover_rate": 13.31
         },
         {
-          "date": "2026-09-29",
-          "price": 4.416,
-          "open": 4.399,
-          "high": 4.431,
-          "low": 4.398,
-          "volume": 468501400.0,
-          "amount": 2066922312.0,
-          "turnover_rate": 1.94
+          "date": "2026-10-15",
+          "price": 4.242,
+          "open": 4.245,
+          "high": 4.25,
+          "low": 4.187,
+          "volume": 1578769500.0,
+          "amount": 6664780823.0,
+          "turnover_rate": 6.19
         }
       ]
     },
@@ -61,54 +116,54 @@
       "name": "港股通红利低波ETF华宝",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.573,
-          "open": 0.57,
-          "high": 0.573,
+          "date": "2026-10-21",
+          "price": 0.568,
+          "open": 0.573,
+          "high": 0.576,
           "low": 0.568,
-          "volume": 17825000.0,
-          "amount": 10182792.0,
-          "turnover_rate": 4.25
+          "volume": 20516500.0,
+          "amount": 11697779.0,
+          "turnover_rate": 5.01
         },
         {
-          "date": "2026-09-23",
-          "price": 0.57,
-          "open": 0.57,
-          "high": 0.573,
-          "low": 0.568,
-          "volume": 22135200.0,
-          "amount": 12631977.0,
-          "turnover_rate": 5.25
+          "date": "2026-10-20",
+          "price": 0.572,
+          "open": 0.581,
+          "high": 0.581,
+          "low": 0.572,
+          "volume": 21971100.0,
+          "amount": 12621627.0,
+          "turnover_rate": 5.36
         },
         {
-          "date": "2026-09-22",
-          "price": 0.571,
-          "open": 0.574,
-          "high": 0.575,
-          "low": 0.568,
-          "volume": 15709000.0,
-          "amount": 8952407.0,
-          "turnover_rate": 3.73
+          "date": "2026-10-19",
+          "price": 0.579,
+          "open": 0.578,
+          "high": 0.583,
+          "low": 0.577,
+          "volume": 22326600.0,
+          "amount": 12960035.0,
+          "turnover_rate": 5.45
         },
         {
-          "date": "2026-09-28",
+          "date": "2026-10-16",
           "price": 0.578,
-          "open": 0.571,
-          "high": 0.579,
-          "low": 0.57,
-          "volume": 22365300.0,
-          "amount": 12878877.0,
-          "turnover_rate": 5.33
+          "open": 0.58,
+          "high": 0.583,
+          "low": 0.577,
+          "volume": 27164700.0,
+          "amount": 15761994.0,
+          "turnover_rate": 6.63
         },
         {
-          "date": "2026-09-29",
-          "price": 0.576,
-          "open": 0.577,
-          "high": 0.577,
-          "low": 0.573,
-          "volume": 18706800.0,
-          "amount": 10758087.0,
-          "turnover_rate": 4.48
+          "date": "2026-10-15",
+          "price": 0.577,
+          "open": 0.586,
+          "high": 0.588,
+          "low": 0.575,
+          "volume": 43693200.0,
+          "amount": 25231584.0,
+          "turnover_rate": 10.67
         }
       ]
     },
@@ -116,54 +171,54 @@
       "name": "航天ETF华安",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.85,
-          "open": 0.86,
-          "high": 0.865,
-          "low": 0.847,
-          "volume": 106646300.0,
-          "amount": 91150499.0,
-          "turnover_rate": 4.3
-        },
-        {
-          "date": "2026-09-23",
-          "price": 0.864,
-          "open": 0.875,
-          "high": 0.876,
-          "low": 0.86,
-          "volume": 87197300.0,
-          "amount": 75452489.0,
-          "turnover_rate": 3.52
-        },
-        {
-          "date": "2026-09-22",
-          "price": 0.877,
-          "open": 0.887,
-          "high": 0.889,
-          "low": 0.872,
-          "volume": 96424000.0,
-          "amount": 84558319.0,
-          "turnover_rate": 3.91
-        },
-        {
-          "date": "2026-09-28",
-          "price": 0.83,
-          "open": 0.845,
+          "date": "2026-10-21",
+          "price": 0.836,
+          "open": 0.838,
           "high": 0.85,
-          "low": 0.824,
-          "volume": 105169200.0,
-          "amount": 87741293.0,
-          "turnover_rate": 4.24
+          "low": 0.833,
+          "volume": 87462100.0,
+          "amount": 73610340.0,
+          "turnover_rate": 3.55
         },
         {
-          "date": "2026-09-29",
-          "price": 0.827,
-          "open": 0.826,
-          "high": 0.832,
+          "date": "2026-10-20",
+          "price": 0.838,
+          "open": 0.834,
+          "high": 0.842,
+          "low": 0.823,
+          "volume": 105799100.0,
+          "amount": 88098367.0,
+          "turnover_rate": 4.28
+        },
+        {
+          "date": "2026-10-19",
+          "price": 0.841,
+          "open": 0.823,
+          "high": 0.844,
           "low": 0.817,
-          "volume": 96416500.0,
-          "amount": 79416202.0,
-          "turnover_rate": 3.89
+          "volume": 124586600.0,
+          "amount": 103664640.0,
+          "turnover_rate": 4.99
+        },
+        {
+          "date": "2026-10-16",
+          "price": 0.825,
+          "open": 0.805,
+          "high": 0.845,
+          "low": 0.803,
+          "volume": 133557300.0,
+          "amount": 110180015.0,
+          "turnover_rate": 5.35
+        },
+        {
+          "date": "2026-10-15",
+          "price": 0.798,
+          "open": 0.806,
+          "high": 0.818,
+          "low": 0.793,
+          "volume": 109405200.0,
+          "amount": 88101354.0,
+          "turnover_rate": 4.39
         }
       ]
     },
@@ -171,54 +226,54 @@
       "name": "国开债ETF博时",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 108.124,
-          "open": 108.113,
-          "high": 108.13,
-          "low": 108.11,
-          "volume": 2960000.0,
-          "amount": 320039369.0,
-          "turnover_rate": 5.88
+          "date": "2026-10-21",
+          "price": 108.273,
+          "open": 108.268,
+          "high": 108.273,
+          "low": 108.262,
+          "volume": 274400.0,
+          "amount": 29708222.0,
+          "turnover_rate": 0.57
         },
         {
-          "date": "2026-09-23",
-          "price": 108.1,
-          "open": 108.15,
-          "high": 108.15,
-          "low": 108.098,
-          "volume": 379300.0,
-          "amount": 41003881.0,
-          "turnover_rate": 0.75
+          "date": "2026-10-20",
+          "price": 108.266,
+          "open": 108.252,
+          "high": 108.272,
+          "low": 108.252,
+          "volume": 585300.0,
+          "amount": 63366421.0,
+          "turnover_rate": 1.21
         },
         {
-          "date": "2026-09-22",
-          "price": 108.11,
-          "open": 108.11,
-          "high": 108.11,
-          "low": 108.103,
-          "volume": 1018900.0,
-          "amount": 110149307.0,
-          "turnover_rate": 2.05
+          "date": "2026-10-19",
+          "price": 108.248,
+          "open": 108.236,
+          "high": 108.252,
+          "low": 108.236,
+          "volume": 3219800.0,
+          "amount": 348523402.0,
+          "turnover_rate": 6.66
         },
         {
-          "date": "2026-09-28",
-          "price": 108.121,
-          "open": 108.124,
-          "high": 108.145,
-          "low": 108.115,
-          "volume": 1305300.0,
-          "amount": 141134931.0,
-          "turnover_rate": 2.51
+          "date": "2026-10-16",
+          "price": 108.225,
+          "open": 108.206,
+          "high": 108.242,
+          "low": 108.206,
+          "volume": 1240000.0,
+          "amount": 134192075.0,
+          "turnover_rate": 2.58
         },
         {
-          "date": "2026-09-29",
-          "price": 108.169,
-          "open": 108.123,
-          "high": 108.173,
-          "low": 108.123,
-          "volume": 11662100.0,
-          "amount": 1261477229.0,
-          "turnover_rate": 22.5
+          "date": "2026-10-15",
+          "price": 108.202,
+          "open": 108.193,
+          "high": 108.203,
+          "low": 108.193,
+          "volume": 9152600.0,
+          "amount": 990319729.0,
+          "turnover_rate": 18.95
         }
       ]
     },
@@ -226,54 +281,54 @@
       "name": "消费电子ETF华夏",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 1.335,
-          "open": 1.367,
-          "high": 1.37,
-          "low": 1.335,
-          "volume": 163103800.0,
-          "amount": 220198672.0,
-          "turnover_rate": 7.03
+          "date": "2026-10-21",
+          "price": 1.11,
+          "open": 1.105,
+          "high": 1.125,
+          "low": 1.104,
+          "volume": 204510200.0,
+          "amount": 227811725.0,
+          "turnover_rate": 10.02
         },
         {
-          "date": "2026-09-23",
-          "price": 1.382,
-          "open": 1.389,
-          "high": 1.399,
-          "low": 1.376,
-          "volume": 179196900.0,
-          "amount": 248085290.0,
-          "turnover_rate": 7.68
+          "date": "2026-10-20",
+          "price": 1.1,
+          "open": 1.062,
+          "high": 1.113,
+          "low": 1.061,
+          "volume": 255393600.0,
+          "amount": 278040960.0,
+          "turnover_rate": 12.52
         },
         {
-          "date": "2026-09-22",
-          "price": 1.385,
-          "open": 1.393,
-          "high": 1.414,
-          "low": 1.379,
-          "volume": 204870200.0,
-          "amount": 286677572.0,
-          "turnover_rate": 8.83
+          "date": "2026-10-19",
+          "price": 1.073,
+          "open": 1.06,
+          "high": 1.08,
+          "low": 1.042,
+          "volume": 261400200.0,
+          "amount": 278042656.0,
+          "turnover_rate": 12.96
         },
         {
-          "date": "2026-09-28",
-          "price": 1.275,
-          "open": 1.327,
-          "high": 1.335,
-          "low": 1.269,
-          "volume": 283627200.0,
-          "amount": 366733129.0,
-          "turnover_rate": 12.24
+          "date": "2026-10-16",
+          "price": 1.073,
+          "open": 1.094,
+          "high": 1.096,
+          "low": 1.06,
+          "volume": 166078200.0,
+          "amount": 179805212.0,
+          "turnover_rate": 8.21
         },
         {
-          "date": "2026-09-29",
-          "price": 1.283,
-          "open": 1.262,
-          "high": 1.289,
-          "low": 1.262,
-          "volume": 252679700.0,
-          "amount": 322401723.0,
-          "turnover_rate": 11.07
+          "date": "2026-10-15",
+          "price": 1.074,
+          "open": 1.065,
+          "high": 1.089,
+          "low": 1.059,
+          "volume": 271957400.0,
+          "amount": 292177966.0,
+          "turnover_rate": 13.06
         }
       ]
     },
@@ -281,54 +336,54 @@
       "name": "机器人ETF天弘",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.951,
-          "open": 0.961,
-          "high": 0.971,
-          "low": 0.951,
-          "volume": 78834400.0,
-          "amount": 75721481.0,
-          "turnover_rate": 1.3
+          "date": "2026-10-21",
+          "price": 0.868,
+          "open": 0.873,
+          "high": 0.878,
+          "low": 0.866,
+          "volume": 86981400.0,
+          "amount": 75852479.0,
+          "turnover_rate": 1.43
         },
         {
-          "date": "2026-09-23",
-          "price": 0.962,
-          "open": 0.97,
-          "high": 0.971,
-          "low": 0.96,
-          "volume": 60486400.0,
-          "amount": 58329519.0,
-          "turnover_rate": 1.0
+          "date": "2026-10-20",
+          "price": 0.875,
+          "open": 0.841,
+          "high": 0.882,
+          "low": 0.839,
+          "volume": 190946800.0,
+          "amount": 165196378.0,
+          "turnover_rate": 3.12
         },
         {
-          "date": "2026-09-22",
-          "price": 0.97,
-          "open": 0.975,
-          "high": 0.983,
-          "low": 0.966,
-          "volume": 90785500.0,
-          "amount": 88535628.0,
-          "turnover_rate": 1.5
+          "date": "2026-10-19",
+          "price": 0.847,
+          "open": 0.816,
+          "high": 0.851,
+          "low": 0.81,
+          "volume": 140463000.0,
+          "amount": 116796485.0,
+          "turnover_rate": 2.29
         },
         {
-          "date": "2026-09-28",
-          "price": 0.929,
-          "open": 0.951,
-          "high": 0.955,
-          "low": 0.924,
-          "volume": 113575000.0,
-          "amount": 106105121.0,
-          "turnover_rate": 1.87
+          "date": "2026-10-16",
+          "price": 0.824,
+          "open": 0.825,
+          "high": 0.84,
+          "low": 0.816,
+          "volume": 161860200.0,
+          "amount": 134054488.0,
+          "turnover_rate": 2.61
         },
         {
-          "date": "2026-09-29",
-          "price": 0.932,
-          "open": 0.925,
-          "high": 0.937,
-          "low": 0.919,
-          "volume": 67524200.0,
-          "amount": 62684818.0,
-          "turnover_rate": 1.1
+          "date": "2026-10-15",
+          "price": 0.816,
+          "open": 0.826,
+          "high": 0.831,
+          "low": 0.811,
+          "volume": 122477900.0,
+          "amount": 100543310.0,
+          "turnover_rate": 1.98
         }
       ]
     },
@@ -336,54 +391,54 @@
       "name": "电池ETF汇添富",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.77,
-          "open": 0.783,
-          "high": 0.786,
-          "low": 0.769,
-          "volume": 252271000.0,
-          "amount": 195444632.0,
-          "turnover_rate": 4.27
+          "date": "2026-10-21",
+          "price": 0.663,
+          "open": 0.688,
+          "high": 0.689,
+          "low": 0.659,
+          "volume": 591499200.0,
+          "amount": 394799934.0,
+          "turnover_rate": 10.19
         },
         {
-          "date": "2026-09-23",
-          "price": 0.786,
-          "open": 0.79,
-          "high": 0.79,
-          "low": 0.783,
-          "volume": 217948700.0,
-          "amount": 171321202.0,
-          "turnover_rate": 3.63
+          "date": "2026-10-20",
+          "price": 0.692,
+          "open": 0.688,
+          "high": 0.701,
+          "low": 0.685,
+          "volume": 285495100.0,
+          "amount": 197075697.0,
+          "turnover_rate": 4.92
         },
         {
-          "date": "2026-09-22",
-          "price": 0.791,
-          "open": 0.792,
-          "high": 0.801,
-          "low": 0.788,
-          "volume": 281485000.0,
-          "amount": 223543856.0,
-          "turnover_rate": 4.72
+          "date": "2026-10-19",
+          "price": 0.691,
+          "open": 0.689,
+          "high": 0.697,
+          "low": 0.683,
+          "volume": 189586600.0,
+          "amount": 130750642.0,
+          "turnover_rate": 3.24
         },
         {
-          "date": "2026-09-28",
-          "price": 0.748,
-          "open": 0.766,
-          "high": 0.768,
-          "low": 0.743,
-          "volume": 244248500.0,
-          "amount": 183349576.0,
-          "turnover_rate": 4.2
+          "date": "2026-10-16",
+          "price": 0.696,
+          "open": 0.706,
+          "high": 0.71,
+          "low": 0.689,
+          "volume": 364801800.0,
+          "amount": 254888812.0,
+          "turnover_rate": 6.05
         },
         {
-          "date": "2026-09-29",
-          "price": 0.758,
-          "open": 0.747,
-          "high": 0.762,
-          "low": 0.743,
-          "volume": 196651300.0,
-          "amount": 148801688.0,
-          "turnover_rate": 3.41
+          "date": "2026-10-15",
+          "price": 0.701,
+          "open": 0.695,
+          "high": 0.703,
+          "low": 0.687,
+          "volume": 346743800.0,
+          "amount": 241138465.0,
+          "turnover_rate": 5.65
         }
       ]
     },
@@ -391,54 +446,54 @@
       "name": "人工智能ETF易方达",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 1.762,
-          "open": 1.786,
-          "high": 1.793,
-          "low": 1.76,
-          "volume": 158139600.0,
-          "amount": 281137756.0,
-          "turnover_rate": 1.33
+          "date": "2026-10-21",
+          "price": 1.486,
+          "open": 1.49,
+          "high": 1.51,
+          "low": 1.478,
+          "volume": 190227300.0,
+          "amount": 284251850.0,
+          "turnover_rate": 1.57
         },
         {
-          "date": "2026-09-23",
-          "price": 1.795,
-          "open": 1.812,
-          "high": 1.816,
-          "low": 1.793,
-          "volume": 162663700.0,
-          "amount": 292934634.0,
-          "turnover_rate": 1.37
+          "date": "2026-10-20",
+          "price": 1.475,
+          "open": 1.451,
+          "high": 1.49,
+          "low": 1.434,
+          "volume": 187873700.0,
+          "amount": 275014868.0,
+          "turnover_rate": 1.55
         },
         {
-          "date": "2026-09-22",
-          "price": 1.809,
-          "open": 1.83,
-          "high": 1.845,
-          "low": 1.802,
-          "volume": 297132600.0,
-          "amount": 542356058.0,
-          "turnover_rate": 2.48
+          "date": "2026-10-19",
+          "price": 1.454,
+          "open": 1.437,
+          "high": 1.464,
+          "low": 1.429,
+          "volume": 206698500.0,
+          "amount": 299779182.0,
+          "turnover_rate": 1.7
         },
         {
-          "date": "2026-09-28",
-          "price": 1.681,
-          "open": 1.751,
-          "high": 1.755,
-          "low": 1.674,
-          "volume": 287371300.0,
-          "amount": 487535775.0,
-          "turnover_rate": 2.42
+          "date": "2026-10-16",
+          "price": 1.447,
+          "open": 1.464,
+          "high": 1.477,
+          "low": 1.433,
+          "volume": 259147000.0,
+          "amount": 378570634.0,
+          "turnover_rate": 2.13
         },
         {
-          "date": "2026-09-29",
-          "price": 1.685,
-          "open": 1.666,
-          "high": 1.692,
-          "low": 1.666,
-          "volume": 535605000.0,
-          "amount": 901761869.0,
-          "turnover_rate": 4.48
+          "date": "2026-10-15",
+          "price": 1.445,
+          "open": 1.45,
+          "high": 1.465,
+          "low": 1.424,
+          "volume": 321424200.0,
+          "amount": 464350245.0,
+          "turnover_rate": 2.62
         }
       ]
     },
@@ -446,54 +501,54 @@
       "name": "创业板50ETF华安",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 1.539,
-          "open": 1.572,
-          "high": 1.576,
-          "low": 1.536,
-          "volume": 822489800.0,
-          "amount": 1277911604.0,
-          "turnover_rate": 5.22
+          "date": "2026-10-21",
+          "price": 1.236,
+          "open": 1.265,
+          "high": 1.273,
+          "low": 1.231,
+          "volume": 1736688800.0,
+          "amount": 2170498012.0,
+          "turnover_rate": 9.52
         },
         {
-          "date": "2026-09-23",
-          "price": 1.58,
-          "open": 1.594,
-          "high": 1.6,
-          "low": 1.577,
-          "volume": 586390900.0,
-          "amount": 928890501.0,
-          "turnover_rate": 3.72
+          "date": "2026-10-20",
+          "price": 1.26,
+          "open": 1.26,
+          "high": 1.288,
+          "low": 1.246,
+          "volume": 1457539700.0,
+          "amount": 1840611059.0,
+          "turnover_rate": 8.07
         },
         {
-          "date": "2026-09-22",
-          "price": 1.592,
-          "open": 1.614,
-          "high": 1.63,
-          "low": 1.585,
-          "volume": 970572700.0,
-          "amount": 1562490528.0,
-          "turnover_rate": 6.12
+          "date": "2026-10-19",
+          "price": 1.272,
+          "open": 1.278,
+          "high": 1.285,
+          "low": 1.255,
+          "volume": 1457498300.0,
+          "amount": 1852836077.0,
+          "turnover_rate": 8.19
         },
         {
-          "date": "2026-09-28",
-          "price": 1.46,
-          "open": 1.522,
-          "high": 1.525,
-          "low": 1.453,
-          "volume": 1464119400.0,
-          "amount": 2163177380.0,
-          "turnover_rate": 9.24
+          "date": "2026-10-16",
+          "price": 1.285,
+          "open": 1.309,
+          "high": 1.313,
+          "low": 1.272,
+          "volume": 1647747900.0,
+          "amount": 2127996212.0,
+          "turnover_rate": 9.23
         },
         {
-          "date": "2026-09-29",
-          "price": 1.462,
-          "open": 1.452,
-          "high": 1.469,
-          "low": 1.451,
-          "volume": 705267900.0,
-          "amount": 1030754676.0,
-          "turnover_rate": 4.32
+          "date": "2026-10-15",
+          "price": 1.293,
+          "open": 1.3,
+          "high": 1.307,
+          "low": 1.273,
+          "volume": 2249532400.0,
+          "amount": 2899573341.0,
+          "turnover_rate": 13.13
         }
       ]
     },
@@ -501,54 +556,54 @@
       "name": "创新药ETF银华",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.841,
-          "open": 0.863,
-          "high": 0.869,
-          "low": 0.84,
-          "volume": 857086900.0,
-          "amount": 728922252.0,
-          "turnover_rate": 4.51
+          "date": "2026-10-21",
+          "price": 0.815,
+          "open": 0.824,
+          "high": 0.829,
+          "low": 0.813,
+          "volume": 516443600.0,
+          "amount": 423548317.0,
+          "turnover_rate": 2.7
         },
         {
-          "date": "2026-09-23",
-          "price": 0.87,
-          "open": 0.867,
-          "high": 0.878,
-          "low": 0.864,
-          "volume": 587135200.0,
-          "amount": 511624356.0,
-          "turnover_rate": 3.07
+          "date": "2026-10-20",
+          "price": 0.815,
+          "open": 0.801,
+          "high": 0.819,
+          "low": 0.796,
+          "volume": 666151300.0,
+          "amount": 539355487.0,
+          "turnover_rate": 3.45
         },
         {
-          "date": "2026-09-22",
-          "price": 0.867,
-          "open": 0.867,
-          "high": 0.879,
-          "low": 0.86,
-          "volume": 795125600.0,
-          "amount": 689723558.0,
-          "turnover_rate": 4.15
+          "date": "2026-10-19",
+          "price": 0.804,
+          "open": 0.792,
+          "high": 0.812,
+          "low": 0.787,
+          "volume": 729552000.0,
+          "amount": 581442364.0,
+          "turnover_rate": 3.75
         },
         {
-          "date": "2026-09-28",
-          "price": 0.845,
-          "open": 0.843,
-          "high": 0.85,
-          "low": 0.835,
-          "volume": 670282200.0,
-          "amount": 564372232.0,
-          "turnover_rate": 3.49
+          "date": "2026-10-16",
+          "price": 0.796,
+          "open": 0.818,
+          "high": 0.838,
+          "low": 0.785,
+          "volume": 1192040500.0,
+          "amount": 972201803.0,
+          "turnover_rate": 6.18
         },
         {
-          "date": "2026-09-29",
-          "price": 0.844,
-          "open": 0.84,
-          "high": 0.863,
-          "low": 0.837,
-          "volume": 809979100.0,
-          "amount": 686976827.0,
-          "turnover_rate": 4.24
+          "date": "2026-10-15",
+          "price": 0.81,
+          "open": 0.802,
+          "high": 0.822,
+          "low": 0.8,
+          "volume": 738679100.0,
+          "amount": 599810033.0,
+          "turnover_rate": 3.84
         }
       ]
     },
@@ -556,54 +611,54 @@
       "name": "中证500ETF南方",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 7.65,
-          "open": 7.797,
-          "high": 7.807,
-          "low": 7.65,
-          "volume": 409361400.0,
-          "amount": 3155163193.0,
-          "turnover_rate": 7.46
+          "date": "2026-10-21",
+          "price": 6.864,
+          "open": 6.933,
+          "high": 6.983,
+          "low": 6.853,
+          "volume": 429085200.0,
+          "amount": 2966387190.0,
+          "turnover_rate": 7.03
         },
         {
-          "date": "2026-09-23",
-          "price": 7.818,
-          "open": 7.866,
-          "high": 7.875,
-          "low": 7.809,
-          "volume": 332707400.0,
-          "amount": 2607706388.0,
-          "turnover_rate": 5.77
+          "date": "2026-10-20",
+          "price": 6.871,
+          "open": 6.786,
+          "high": 6.947,
+          "low": 6.77,
+          "volume": 598239200.0,
+          "amount": 4098548421.0,
+          "turnover_rate": 9.79
         },
         {
-          "date": "2026-09-22",
-          "price": 7.85,
-          "open": 7.936,
-          "high": 7.96,
-          "low": 7.843,
-          "volume": 329170500.0,
-          "amount": 2601280160.0,
-          "turnover_rate": 5.76
+          "date": "2026-10-19",
+          "price": 6.83,
+          "open": 6.78,
+          "high": 6.89,
+          "low": 6.731,
+          "volume": 785130800.0,
+          "amount": 5352300718.0,
+          "turnover_rate": 12.3
         },
         {
-          "date": "2026-09-28",
-          "price": 7.44,
-          "open": 7.623,
-          "high": 7.64,
-          "low": 7.391,
-          "volume": 278663000.0,
-          "amount": 2080704738.0,
-          "turnover_rate": 5.05
+          "date": "2026-10-16",
+          "price": 6.809,
+          "open": 6.88,
+          "high": 6.95,
+          "low": 6.752,
+          "volume": 492356500.0,
+          "amount": 3383569201.0,
+          "turnover_rate": 8.53
         },
         {
-          "date": "2026-09-29",
-          "price": 7.476,
-          "open": 7.42,
-          "high": 7.51,
-          "low": 7.416,
-          "volume": 253801200.0,
-          "amount": 1892823972.0,
-          "turnover_rate": 4.52
+          "date": "2026-10-15",
+          "price": 6.802,
+          "open": 6.88,
+          "high": 6.911,
+          "low": 6.755,
+          "volume": 462000600.0,
+          "amount": 3158806851.0,
+          "turnover_rate": 8.16
         }
       ]
     },
@@ -611,54 +666,54 @@
       "name": "可转债ETF博时",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 13.123,
-          "open": 13.249,
-          "high": 13.272,
-          "low": 13.119,
-          "volume": 404957200.0,
-          "amount": 5332090199.0,
-          "turnover_rate": 8.74
+          "date": "2026-10-21",
+          "price": 12.608,
+          "open": 12.66,
+          "high": 12.74,
+          "low": 12.601,
+          "volume": 557716700.0,
+          "amount": 7072764068.0,
+          "turnover_rate": 12.0
         },
         {
-          "date": "2026-09-23",
-          "price": 13.269,
-          "open": 13.351,
-          "high": 13.352,
-          "low": 13.262,
-          "volume": 350984400.0,
-          "amount": 4670031066.0,
-          "turnover_rate": 7.58
+          "date": "2026-10-20",
+          "price": 12.667,
+          "open": 12.55,
+          "high": 12.71,
+          "low": 12.524,
+          "volume": 575802200.0,
+          "amount": 7271368954.0,
+          "turnover_rate": 12.47
         },
         {
-          "date": "2026-09-22",
-          "price": 13.332,
-          "open": 13.446,
-          "high": 13.469,
-          "low": 13.31,
-          "volume": 380685500.0,
-          "amount": 5098371216.0,
-          "turnover_rate": 8.19
+          "date": "2026-10-19",
+          "price": 12.582,
+          "open": 12.43,
+          "high": 12.613,
+          "low": 12.428,
+          "volume": 626055900.0,
+          "amount": 7847547497.0,
+          "turnover_rate": 13.65
         },
         {
-          "date": "2026-09-28",
-          "price": 13.038,
-          "open": 13.101,
-          "high": 13.119,
-          "low": 13.024,
-          "volume": 475737600.0,
-          "amount": 6216851497.0,
-          "turnover_rate": 10.25
+          "date": "2026-10-16",
+          "price": 12.473,
+          "open": 12.464,
+          "high": 12.605,
+          "low": 12.38,
+          "volume": 777949400.0,
+          "amount": 9714707218.0,
+          "turnover_rate": 17.01
         },
         {
-          "date": "2026-09-29",
-          "price": 13.084,
-          "open": 13.015,
-          "high": 13.088,
-          "low": 12.991,
-          "volume": 475117500.0,
-          "amount": 6194183766.0,
-          "turnover_rate": 10.24
+          "date": "2026-10-15",
+          "price": 12.399,
+          "open": 12.55,
+          "high": 12.586,
+          "low": 12.353,
+          "volume": 856593500.0,
+          "amount": 10669722356.0,
+          "turnover_rate": 18.62
         }
       ]
     },
@@ -666,54 +721,54 @@
       "name": "政金债ETF富国",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 118.75,
-          "open": 118.745,
-          "high": 118.78,
-          "low": 118.728,
-          "volume": 21437900.0,
-          "amount": 2545745729.0,
-          "turnover_rate": 5.32
+          "date": "2026-10-21",
+          "price": 119.858,
+          "open": 119.68,
+          "high": 119.899,
+          "low": 119.68,
+          "volume": 10575700.0,
+          "amount": 1266933403.0,
+          "turnover_rate": 2.59
         },
         {
-          "date": "2026-09-23",
-          "price": 118.699,
-          "open": 118.706,
-          "high": 118.726,
-          "low": 118.681,
-          "volume": 11276400.0,
-          "amount": 1338546354.0,
-          "turnover_rate": 2.8
+          "date": "2026-10-20",
+          "price": 119.831,
+          "open": 119.558,
+          "high": 120.037,
+          "low": 119.545,
+          "volume": 16694500.0,
+          "amount": 1999647288.0,
+          "turnover_rate": 4.1
         },
         {
-          "date": "2026-09-22",
-          "price": 118.696,
-          "open": 118.652,
-          "high": 118.727,
-          "low": 118.652,
-          "volume": 12841300.0,
-          "amount": 1523993784.0,
-          "turnover_rate": 3.19
+          "date": "2026-10-19",
+          "price": 119.422,
+          "open": 119.428,
+          "high": 119.537,
+          "low": 119.334,
+          "volume": 10174400.0,
+          "amount": 1214982004.0,
+          "turnover_rate": 2.51
         },
         {
-          "date": "2026-09-28",
-          "price": 118.754,
-          "open": 118.788,
-          "high": 118.803,
-          "low": 118.71,
-          "volume": 8989600.0,
-          "amount": 1067513723.0,
-          "turnover_rate": 2.23
+          "date": "2026-10-16",
+          "price": 119.54,
+          "open": 119.23,
+          "high": 119.54,
+          "low": 119.212,
+          "volume": 15749300.0,
+          "amount": 1878914575.0,
+          "turnover_rate": 3.89
         },
         {
-          "date": "2026-09-29",
-          "price": 118.86,
-          "open": 118.748,
-          "high": 118.873,
-          "low": 118.743,
-          "volume": 8370300.0,
-          "amount": 994622939.0,
-          "turnover_rate": 2.08
+          "date": "2026-10-15",
+          "price": 119.304,
+          "open": 119.311,
+          "high": 119.35,
+          "low": 119.29,
+          "volume": 13940000.0,
+          "amount": 1663288780.0,
+          "turnover_rate": 3.45
         }
       ]
     },
@@ -721,54 +776,54 @@
       "name": "医药ETF易方达",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.375,
-          "open": 0.383,
-          "high": 0.384,
-          "low": 0.375,
-          "volume": 1055009700.0,
-          "amount": 398673646.0,
-          "turnover_rate": 2.69
-        },
-        {
-          "date": "2026-09-23",
-          "price": 0.384,
-          "open": 0.385,
-          "high": 0.388,
-          "low": 0.383,
-          "volume": 663692400.0,
-          "amount": 255228987.0,
-          "turnover_rate": 1.69
-        },
-        {
-          "date": "2026-09-22",
-          "price": 0.384,
-          "open": 0.386,
-          "high": 0.389,
-          "low": 0.383,
-          "volume": 835708600.0,
-          "amount": 321693492.0,
-          "turnover_rate": 2.13
-        },
-        {
-          "date": "2026-09-28",
+          "date": "2026-10-21",
           "price": 0.376,
-          "open": 0.376,
-          "high": 0.379,
-          "low": 0.373,
-          "volume": 789020700.0,
-          "amount": 296355042.0,
-          "turnover_rate": 2.01
+          "open": 0.381,
+          "high": 0.381,
+          "low": 0.374,
+          "volume": 761189200.0,
+          "amount": 286833025.0,
+          "turnover_rate": 1.98
         },
         {
-          "date": "2026-09-29",
+          "date": "2026-10-20",
           "price": 0.377,
-          "open": 0.375,
-          "high": 0.384,
-          "low": 0.373,
-          "volume": 860659200.0,
-          "amount": 325357633.0,
-          "turnover_rate": 2.2
+          "open": 0.371,
+          "high": 0.377,
+          "low": 0.369,
+          "volume": 699650800.0,
+          "amount": 261650732.0,
+          "turnover_rate": 1.82
+        },
+        {
+          "date": "2026-10-19",
+          "price": 0.373,
+          "open": 0.367,
+          "high": 0.375,
+          "low": 0.364,
+          "volume": 1170506700.0,
+          "amount": 434130886.0,
+          "turnover_rate": 3.03
+        },
+        {
+          "date": "2026-10-16",
+          "price": 0.367,
+          "open": 0.379,
+          "high": 0.386,
+          "low": 0.361,
+          "volume": 1547651400.0,
+          "amount": 578834452.0,
+          "turnover_rate": 3.99
+        },
+        {
+          "date": "2026-10-15",
+          "price": 0.377,
+          "open": 0.371,
+          "high": 0.379,
+          "low": 0.37,
+          "volume": 944317200.0,
+          "amount": 354124597.0,
+          "turnover_rate": 2.45
         }
       ]
     },
@@ -776,54 +831,54 @@
       "name": "中证1000ETF南方",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 3.079,
-          "open": 3.131,
-          "high": 3.144,
-          "low": 3.073,
-          "volume": 784393000.0,
-          "amount": 2433624358.0,
-          "turnover_rate": 12.16
+          "date": "2026-10-21",
+          "price": 2.749,
+          "open": 2.768,
+          "high": 2.8,
+          "low": 2.749,
+          "volume": 1111780100.0,
+          "amount": 3081763130.0,
+          "turnover_rate": 13.15
         },
         {
-          "date": "2026-09-23",
-          "price": 3.146,
-          "open": 3.159,
-          "high": 3.161,
-          "low": 3.142,
-          "volume": 677720800.0,
-          "amount": 2134483459.0,
-          "turnover_rate": 10.47
+          "date": "2026-10-20",
+          "price": 2.752,
+          "open": 2.709,
+          "high": 2.775,
+          "low": 2.698,
+          "volume": 1479765800.0,
+          "amount": 4050419580.0,
+          "turnover_rate": 17.76
         },
         {
-          "date": "2026-09-22",
-          "price": 3.148,
-          "open": 3.18,
-          "high": 3.193,
-          "low": 3.143,
-          "volume": 763759900.0,
-          "amount": 2419287473.0,
-          "turnover_rate": 11.68
+          "date": "2026-10-19",
+          "price": 2.722,
+          "open": 2.701,
+          "high": 2.746,
+          "low": 2.677,
+          "volume": 1368772100.0,
+          "amount": 3707445132.0,
+          "turnover_rate": 15.52
         },
         {
-          "date": "2026-09-28",
-          "price": 2.968,
-          "open": 3.075,
-          "high": 3.077,
-          "low": 2.943,
-          "volume": 1111818600.0,
-          "amount": 3318451629.0,
-          "turnover_rate": 15.79
+          "date": "2026-10-16",
+          "price": 2.719,
+          "open": 2.74,
+          "high": 2.782,
+          "low": 2.697,
+          "volume": 1298834000.0,
+          "amount": 3562754108.0,
+          "turnover_rate": 16.07
         },
         {
-          "date": "2026-09-29",
-          "price": 2.98,
-          "open": 2.96,
-          "high": 2.993,
-          "low": 2.951,
-          "volume": 894047100.0,
-          "amount": 2656025486.0,
-          "turnover_rate": 12.82
+          "date": "2026-10-15",
+          "price": 2.705,
+          "open": 2.744,
+          "high": 2.769,
+          "low": 2.702,
+          "volume": 1215315400.0,
+          "amount": 3325130108.0,
+          "turnover_rate": 15.3
         }
       ]
     },
@@ -831,54 +886,54 @@
       "name": "军工ETF华宝",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.656,
-          "open": 0.668,
-          "high": 0.669,
-          "low": 0.656,
-          "volume": 36797700.0,
-          "amount": 24297043.0,
-          "turnover_rate": 3.83
+          "date": "2026-10-21",
+          "price": 0.618,
+          "open": 0.625,
+          "high": 0.628,
+          "low": 0.615,
+          "volume": 48844200.0,
+          "amount": 30381116.0,
+          "turnover_rate": 4.59
         },
         {
-          "date": "2026-09-23",
-          "price": 0.668,
-          "open": 0.678,
-          "high": 0.679,
-          "low": 0.667,
-          "volume": 25855300.0,
-          "amount": 17312146.0,
-          "turnover_rate": 2.69
+          "date": "2026-10-20",
+          "price": 0.621,
+          "open": 0.62,
+          "high": 0.624,
+          "low": 0.611,
+          "volume": 52128300.0,
+          "amount": 32147173.0,
+          "turnover_rate": 4.91
         },
         {
-          "date": "2026-09-22",
-          "price": 0.677,
-          "open": 0.684,
-          "high": 0.688,
-          "low": 0.675,
-          "volume": 42205000.0,
-          "amount": 28683515.0,
-          "turnover_rate": 4.41
+          "date": "2026-10-19",
+          "price": 0.623,
+          "open": 0.609,
+          "high": 0.625,
+          "low": 0.609,
+          "volume": 47138600.0,
+          "amount": 29143288.0,
+          "turnover_rate": 4.4
         },
         {
-          "date": "2026-09-28",
-          "price": 0.639,
-          "open": 0.656,
-          "high": 0.656,
-          "low": 0.635,
-          "volume": 47998500.0,
-          "amount": 30806434.0,
-          "turnover_rate": 4.97
+          "date": "2026-10-16",
+          "price": 0.615,
+          "open": 0.602,
+          "high": 0.627,
+          "low": 0.602,
+          "volume": 66261400.0,
+          "amount": 40697634.0,
+          "turnover_rate": 6.18
         },
         {
-          "date": "2026-09-29",
-          "price": 0.64,
-          "open": 0.637,
-          "high": 0.642,
-          "low": 0.633,
-          "volume": 33287600.0,
-          "amount": 21206179.0,
-          "turnover_rate": 3.41
+          "date": "2026-10-15",
+          "price": 0.6,
+          "open": 0.614,
+          "high": 0.615,
+          "low": 0.595,
+          "volume": 76928500.0,
+          "amount": 46502801.0,
+          "turnover_rate": 7.17
         }
       ]
     },
@@ -886,54 +941,54 @@
       "name": "证券ETF华夏",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 1.204,
-          "open": 1.226,
-          "high": 1.231,
-          "low": 1.201,
-          "volume": 31788300.0,
-          "amount": 38425106.0,
-          "turnover_rate": 1.52
+          "date": "2026-10-21",
+          "price": 1.158,
+          "open": 1.17,
+          "high": 1.176,
+          "low": 1.154,
+          "volume": 32061200.0,
+          "amount": 37325045.0,
+          "turnover_rate": 1.53
         },
         {
-          "date": "2026-09-23",
-          "price": 1.226,
-          "open": 1.232,
-          "high": 1.235,
-          "low": 1.224,
-          "volume": 22345100.0,
-          "amount": 27448462.0,
-          "turnover_rate": 1.07
+          "date": "2026-10-20",
+          "price": 1.17,
+          "open": 1.189,
+          "high": 1.191,
+          "low": 1.163,
+          "volume": 35132100.0,
+          "amount": 41211550.0,
+          "turnover_rate": 1.68
         },
         {
-          "date": "2026-09-22",
-          "price": 1.232,
-          "open": 1.232,
-          "high": 1.241,
-          "low": 1.23,
-          "volume": 39769100.0,
-          "amount": 49073942.0,
-          "turnover_rate": 1.91
-        },
-        {
-          "date": "2026-09-28",
-          "price": 1.179,
-          "open": 1.205,
-          "high": 1.205,
-          "low": 1.177,
-          "volume": 37675300.0,
-          "amount": 44675100.0,
-          "turnover_rate": 1.8
-        },
-        {
-          "date": "2026-09-29",
-          "price": 1.179,
-          "open": 1.18,
-          "high": 1.186,
+          "date": "2026-10-19",
+          "price": 1.189,
+          "open": 1.179,
+          "high": 1.194,
           "low": 1.179,
-          "volume": 28998800.0,
-          "amount": 34315622.0,
-          "turnover_rate": 1.38
+          "volume": 33156900.0,
+          "amount": 39433506.0,
+          "turnover_rate": 1.59
+        },
+        {
+          "date": "2026-10-16",
+          "price": 1.186,
+          "open": 1.197,
+          "high": 1.2,
+          "low": 1.174,
+          "volume": 43333800.0,
+          "amount": 51624680.0,
+          "turnover_rate": 2.08
+        },
+        {
+          "date": "2026-10-15",
+          "price": 1.197,
+          "open": 1.186,
+          "high": 1.201,
+          "low": 1.177,
+          "volume": 43986200.0,
+          "amount": 52289729.0,
+          "turnover_rate": 2.1
         }
       ]
     },
@@ -941,54 +996,54 @@
       "name": "创新药ETF广发",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.63,
-          "open": 0.647,
-          "high": 0.651,
-          "low": 0.629,
-          "volume": 715120100.0,
-          "amount": 455532363.0,
-          "turnover_rate": 4.21
+          "date": "2026-10-21",
+          "price": 0.611,
+          "open": 0.616,
+          "high": 0.62,
+          "low": 0.608,
+          "volume": 377077300.0,
+          "amount": 231569176.0,
+          "turnover_rate": 2.26
         },
         {
-          "date": "2026-09-23",
-          "price": 0.651,
-          "open": 0.65,
-          "high": 0.658,
-          "low": 0.647,
-          "volume": 599483900.0,
-          "amount": 391207773.0,
-          "turnover_rate": 3.56
+          "date": "2026-10-20",
+          "price": 0.611,
+          "open": 0.6,
+          "high": 0.613,
+          "low": 0.596,
+          "volume": 544088800.0,
+          "amount": 328891715.0,
+          "turnover_rate": 3.26
         },
         {
-          "date": "2026-09-22",
-          "price": 0.65,
-          "open": 0.653,
-          "high": 0.659,
-          "low": 0.644,
-          "volume": 651110800.0,
-          "amount": 423322364.0,
-          "turnover_rate": 3.85
+          "date": "2026-10-19",
+          "price": 0.603,
+          "open": 0.593,
+          "high": 0.608,
+          "low": 0.588,
+          "volume": 673932300.0,
+          "amount": 402493333.0,
+          "turnover_rate": 4.0
         },
         {
-          "date": "2026-09-28",
-          "price": 0.628,
-          "open": 0.631,
-          "high": 0.637,
-          "low": 0.625,
-          "volume": 521719000.0,
-          "amount": 328794799.0,
-          "turnover_rate": 3.08
+          "date": "2026-10-16",
+          "price": 0.595,
+          "open": 0.612,
+          "high": 0.627,
+          "low": 0.587,
+          "volume": 1028332900.0,
+          "amount": 626720199.0,
+          "turnover_rate": 6.08
         },
         {
-          "date": "2026-09-29",
-          "price": 0.632,
-          "open": 0.628,
-          "high": 0.646,
-          "low": 0.627,
-          "volume": 787916100.0,
-          "amount": 501326890.0,
-          "turnover_rate": 4.62
+          "date": "2026-10-15",
+          "price": 0.606,
+          "open": 0.6,
+          "high": 0.616,
+          "low": 0.598,
+          "volume": 634655200.0,
+          "amount": 385873391.0,
+          "turnover_rate": 3.73
         }
       ]
     },
@@ -996,54 +1051,54 @@
       "name": "新能源ETF南方",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 2.265,
-          "open": 2.309,
-          "high": 2.311,
-          "low": 2.264,
-          "volume": 46850000.0,
-          "amount": 106909675.0,
-          "turnover_rate": 3.0
-        },
-        {
-          "date": "2026-09-23",
-          "price": 2.315,
-          "open": 2.334,
-          "high": 2.334,
-          "low": 2.311,
-          "volume": 38368600.0,
-          "amount": 88945286.0,
-          "turnover_rate": 2.46
-        },
-        {
-          "date": "2026-09-22",
-          "price": 2.334,
-          "open": 2.343,
-          "high": 2.361,
-          "low": 2.329,
-          "volume": 76054200.0,
-          "amount": 178505132.0,
-          "turnover_rate": 4.86
-        },
-        {
-          "date": "2026-09-28",
-          "price": 2.202,
-          "open": 2.255,
-          "high": 2.264,
-          "low": 2.191,
-          "volume": 55986700.0,
-          "amount": 124208080.0,
+          "date": "2026-10-21",
+          "price": 1.984,
+          "open": 2.038,
+          "high": 2.038,
+          "low": 1.977,
+          "volume": 53305100.0,
+          "amount": 106778250.0,
           "turnover_rate": 3.56
         },
         {
-          "date": "2026-09-29",
-          "price": 2.224,
-          "open": 2.198,
-          "high": 2.232,
-          "low": 2.198,
-          "volume": 46213200.0,
-          "amount": 102636275.0,
-          "turnover_rate": 2.94
+          "date": "2026-10-20",
+          "price": 2.041,
+          "open": 2.049,
+          "high": 2.065,
+          "low": 2.023,
+          "volume": 44945700.0,
+          "amount": 91727134.0,
+          "turnover_rate": 3.0
+        },
+        {
+          "date": "2026-10-19",
+          "price": 2.058,
+          "open": 2.045,
+          "high": 2.068,
+          "low": 2.038,
+          "volume": 46042900.0,
+          "amount": 94511794.0,
+          "turnover_rate": 3.07
+        },
+        {
+          "date": "2026-10-16",
+          "price": 2.064,
+          "open": 2.087,
+          "high": 2.095,
+          "low": 2.046,
+          "volume": 53463500.0,
+          "amount": 110867352.0,
+          "turnover_rate": 3.57
+        },
+        {
+          "date": "2026-10-15",
+          "price": 2.07,
+          "open": 2.079,
+          "high": 2.084,
+          "low": 2.041,
+          "volume": 96966700.0,
+          "amount": 200349409.0,
+          "turnover_rate": 6.45
         }
       ]
     },
@@ -1051,54 +1106,54 @@
       "name": "电池ETF招商",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 0.659,
-          "open": 0.67,
-          "high": 0.672,
-          "low": 0.658,
-          "volume": 142123600.0,
-          "amount": 94069855.0,
-          "turnover_rate": 2.99
+          "date": "2026-10-21",
+          "price": 0.567,
+          "open": 0.59,
+          "high": 0.59,
+          "low": 0.564,
+          "volume": 132293500.0,
+          "amount": 76062436.0,
+          "turnover_rate": 2.73
         },
         {
-          "date": "2026-09-23",
-          "price": 0.673,
-          "open": 0.675,
-          "high": 0.677,
-          "low": 0.67,
-          "volume": 76643000.0,
-          "amount": 51552067.0,
-          "turnover_rate": 1.6
+          "date": "2026-10-20",
+          "price": 0.59,
+          "open": 0.591,
+          "high": 0.599,
+          "low": 0.585,
+          "volume": 97342000.0,
+          "amount": 57488517.0,
+          "turnover_rate": 2.02
         },
         {
-          "date": "2026-09-22",
-          "price": 0.676,
-          "open": 0.678,
-          "high": 0.685,
-          "low": 0.675,
-          "volume": 106370200.0,
-          "amount": 72350289.0,
-          "turnover_rate": 2.22
+          "date": "2026-10-19",
+          "price": 0.592,
+          "open": 0.588,
+          "high": 0.596,
+          "low": 0.584,
+          "volume": 180611500.0,
+          "amount": 106865696.0,
+          "turnover_rate": 3.73
         },
         {
-          "date": "2026-09-28",
-          "price": 0.639,
-          "open": 0.654,
-          "high": 0.658,
-          "low": 0.636,
-          "volume": 107732700.0,
-          "amount": 69394709.0,
-          "turnover_rate": 2.27
+          "date": "2026-10-16",
+          "price": 0.595,
+          "open": 0.603,
+          "high": 0.607,
+          "low": 0.589,
+          "volume": 167524600.0,
+          "amount": 99952317.0,
+          "turnover_rate": 3.41
         },
         {
-          "date": "2026-09-29",
-          "price": 0.649,
-          "open": 0.639,
-          "high": 0.652,
-          "low": 0.638,
-          "volume": 150456900.0,
-          "amount": 97429250.0,
-          "turnover_rate": 3.16
+          "date": "2026-10-15",
+          "price": 0.6,
+          "open": 0.593,
+          "high": 0.602,
+          "low": 0.588,
+          "volume": 150747500.0,
+          "amount": 89797079.0,
+          "turnover_rate": 3.04
         }
       ]
     },
@@ -1106,54 +1161,54 @@
       "name": "红利低波ETF易方达",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 1.164,
-          "open": 1.161,
-          "high": 1.167,
-          "low": 1.159,
-          "volume": 192316000.0,
-          "amount": 223886438.0,
-          "turnover_rate": 1.83
+          "date": "2026-10-21",
+          "price": 1.193,
+          "open": 1.203,
+          "high": 1.203,
+          "low": 1.19,
+          "volume": 239444900.0,
+          "amount": 285731392.0,
+          "turnover_rate": 2.3
         },
         {
-          "date": "2026-09-23",
-          "price": 1.161,
-          "open": 1.165,
-          "high": 1.166,
-          "low": 1.159,
-          "volume": 164877600.0,
-          "amount": 191466172.0,
-          "turnover_rate": 1.58
+          "date": "2026-10-20",
+          "price": 1.203,
+          "open": 1.215,
+          "high": 1.22,
+          "low": 1.197,
+          "volume": 374086700.0,
+          "amount": 450568696.0,
+          "turnover_rate": 3.6
         },
         {
-          "date": "2026-09-22",
-          "price": 1.168,
-          "open": 1.16,
-          "high": 1.168,
-          "low": 1.159,
-          "volume": 190757500.0,
-          "amount": 221971965.0,
-          "turnover_rate": 1.83
+          "date": "2026-10-19",
+          "price": 1.218,
+          "open": 1.199,
+          "high": 1.22,
+          "low": 1.195,
+          "volume": 350115100.0,
+          "amount": 424788949.0,
+          "turnover_rate": 3.37
         },
         {
-          "date": "2026-09-28",
-          "price": 1.158,
-          "open": 1.164,
-          "high": 1.166,
-          "low": 1.156,
-          "volume": 216876500.0,
-          "amount": 251645049.0,
-          "turnover_rate": 2.07
+          "date": "2026-10-16",
+          "price": 1.2,
+          "open": 1.195,
+          "high": 1.207,
+          "low": 1.192,
+          "volume": 297059400.0,
+          "amount": 356270182.0,
+          "turnover_rate": 2.86
         },
         {
-          "date": "2026-09-29",
-          "price": 1.16,
-          "open": 1.158,
-          "high": 1.162,
-          "low": 1.155,
-          "volume": 205939900.0,
-          "amount": 238689269.0,
-          "turnover_rate": 1.95
+          "date": "2026-10-15",
+          "price": 1.198,
+          "open": 1.21,
+          "high": 1.21,
+          "low": 1.186,
+          "volume": 314693600.0,
+          "amount": 376299519.0,
+          "turnover_rate": 3.05
         }
       ]
     },
@@ -1161,109 +1216,54 @@
       "name": "科创50ETF华夏",
       "records": [
         {
-          "date": "2026-09-24",
-          "price": 1.713,
-          "open": 1.745,
-          "high": 1.747,
-          "low": 1.712,
-          "volume": 3133943100.0,
-          "amount": 5420006463.0,
-          "turnover_rate": 5.69
+          "date": "2026-10-21",
+          "price": 1.418,
+          "open": 1.433,
+          "high": 1.447,
+          "low": 1.41,
+          "volume": 5123332300.0,
+          "amount": 7321319088.0,
+          "turnover_rate": 6.85
         },
         {
-          "date": "2026-09-23",
-          "price": 1.755,
-          "open": 1.764,
-          "high": 1.77,
-          "low": 1.749,
-          "volume": 2480424800.0,
-          "amount": 4361901809.0,
-          "turnover_rate": 4.57
+          "date": "2026-10-20",
+          "price": 1.417,
+          "open": 1.398,
+          "high": 1.431,
+          "low": 1.383,
+          "volume": 7440915400.0,
+          "amount": 10486298587.0,
+          "turnover_rate": 10.09
         },
         {
-          "date": "2026-09-22",
-          "price": 1.758,
-          "open": 1.79,
-          "high": 1.802,
-          "low": 1.748,
-          "volume": 4449571300.0,
-          "amount": 7922340749.0,
-          "turnover_rate": 8.18
+          "date": "2026-10-19",
+          "price": 1.405,
+          "open": 1.422,
+          "high": 1.433,
+          "low": 1.398,
+          "volume": 5351446900.0,
+          "amount": 7560447900.0,
+          "turnover_rate": 7.47
         },
         {
-          "date": "2026-09-28",
-          "price": 1.643,
-          "open": 1.702,
-          "high": 1.705,
-          "low": 1.636,
-          "volume": 4567502400.0,
-          "amount": 7578263060.0,
-          "turnover_rate": 8.1
+          "date": "2026-10-16",
+          "price": 1.43,
+          "open": 1.453,
+          "high": 1.468,
+          "low": 1.416,
+          "volume": 6184851700.0,
+          "amount": 8936653036.0,
+          "turnover_rate": 8.81
         },
         {
-          "date": "2026-09-29",
-          "price": 1.657,
-          "open": 1.642,
-          "high": 1.665,
-          "low": 1.636,
-          "volume": 3647807900.0,
-          "amount": 6021782656.0,
-          "turnover_rate": 6.45
-        }
-      ]
-    },
-    "159300": {
-      "name": "沪深300ETF富国",
-      "records": [
-        {
-          "date": "2026-09-22",
-          "price": 4.95,
-          "open": 4.957,
-          "high": 4.99,
-          "low": 4.944,
-          "volume": 7054400.0,
-          "amount": 35062044.0,
-          "turnover_rate": 2.06
-        },
-        {
-          "date": "2026-09-23",
-          "price": 4.922,
-          "open": 4.959,
-          "high": 4.959,
-          "low": 4.919,
-          "volume": 4843400.0,
-          "amount": 23902181.0,
-          "turnover_rate": 1.41
-        },
-        {
-          "date": "2026-09-24",
-          "price": 4.846,
-          "open": 4.903,
-          "high": 4.919,
-          "low": 4.838,
-          "volume": 13491700.0,
-          "amount": 65627093.0,
-          "turnover_rate": 3.93
-        },
-        {
-          "date": "2026-09-28",
-          "price": 4.736,
-          "open": 4.836,
-          "high": 4.836,
-          "low": 4.715,
-          "volume": 15277500.0,
-          "amount": 72673646.0,
-          "turnover_rate": 4.48
-        },
-        {
-          "date": "2026-09-29",
-          "price": 4.737,
-          "open": 4.744,
-          "high": 4.748,
-          "low": 4.717,
-          "volume": 37746900.0,
-          "amount": 178869333.0,
-          "turnover_rate": 10.84
+          "date": "2026-10-15",
+          "price": 1.438,
+          "open": 1.41,
+          "high": 1.446,
+          "low": 1.402,
+          "volume": 9865903600.0,
+          "amount": 14045525013.0,
+          "turnover_rate": 14.18
         }
       ]
     }

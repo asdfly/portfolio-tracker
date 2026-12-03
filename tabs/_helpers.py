@@ -527,12 +527,36 @@ def _render_peer_comparison(code, sector, fund_df):
         return
 
     from config.settings import ETF_CATEGORIES
+    from data_loader import normalize_etf_fundamental_numeric
+
+    # 防御：etf_fundamental 某日整列 NULL 时，read_sql 会把 REAL 列推断成 object(None)，
+    # nlargest / sort_values 等按 dtype 分派的方法会抛 TypeError。统一收敛为 float64。
+    # 二次调用是幂等的，也覆盖调用方直接构造 DataFrame 的场景。
+    fund_df = normalize_etf_fundamental_numeric(fund_df)
 
     peer_codes = [c for c, info in ETF_CATEGORIES.items() if info.get("sector") == sector]
     peer_df = fund_df[fund_df["code"].astype(str).isin(peer_codes)].copy()
     if peer_df.empty:
         st.info("该行业暂无同类ETF数据")
         return
+
+    # 显式标记整列缺失的指标：表中显示为空，不得被误读为真实 0 值。
+    _metric_cols = [
+        ("折价率", "discount_rate"),
+        ("资金净流入", "main_net_inflow"),
+        ("换手率", "turnover_rate"),
+        ("量比", "volume_ratio"),
+        ("规模", "total_mv"),
+    ]
+    missing_metrics = [
+        label for label, col in _metric_cols
+        if col not in peer_df.columns or peer_df[col].notna().sum() == 0
+    ]
+    if missing_metrics:
+        st.warning(
+            "当日 ETF 基本面快照未采到：" + "、".join(missing_metrics)
+            + "（字段整列为 NULL）。表中显示为空而非 0，相关排序与雷达图可能不可用。"
+        )
 
     sort_col = st.selectbox(
         "排序指标",
@@ -562,18 +586,35 @@ def _render_peer_comparison(code, sector, fund_df):
     st.dataframe(display_df, width="stretch", height=min(200 + len(display_df) * 28, 400),
                  hide_index=True)
 
-    if len(peer_df) >= 2:
+    # 规模整列缺失时不画雷达图：全 NaN 的 top5 没有信息量，画成 0 值会误导。
+    if len(peer_df) >= 2 and peer_df["total_mv"].notna().sum() > 0:
         top5 = peer_df.nlargest(min(5, len(peer_df)), "total_mv")
         categories_radar = ["折价率(归一化)", "换手率", "量比", "资金流入", "规模"]
         fig = go.Figure()
         colors = ["#1a5276", "#e74c3c", "#2980b9", "#27ae60", "#e67e22"]
+        mv_max = peer_df["total_mv"].max()
+
+        def _finite(v):
+            """缺失/非数值 -> NaN，交给 plotly 断线；不把缺失伪装成 0 或哨兵值。"""
+            try:
+                f = float(v)
+            except (TypeError, ValueError):
+                return np.nan
+            return f if np.isfinite(f) else np.nan
+
         for i, (_, r) in enumerate(top5.iterrows()):
+            d_rate = _finite(r.get("discount_rate"))
+            t_rate = _finite(r.get("turnover_rate"))
+            v_ratio = _finite(r.get("volume_ratio"))
+            inflow = _finite(r.get("main_net_inflow"))
+            t_mv = _finite(r.get("total_mv"))
             vals = [
-                max(0, (r.get("discount_rate", 0) + 2) / 4),
-                min(r.get("turnover_rate", 0) / 15, 1),
-                min(r.get("volume_ratio", 1) / 5, 1),
-                min(max((r.get("main_net_inflow", 0) / 1e4 + 5000) / 10000, 0), 1),
-                min(r.get("total_mv", 0) / peer_df["total_mv"].max(), 1) if peer_df["total_mv"].max() > 0 else 0.5,
+                max(0.0, min((d_rate + 2) / 4, 1.0)) if np.isfinite(d_rate) else np.nan,
+                min(t_rate / 15, 1.0) if np.isfinite(t_rate) else np.nan,
+                min(v_ratio / 5, 1.0) if np.isfinite(v_ratio) else np.nan,
+                min(max((inflow / 1e4 + 5000) / 10000, 0.0), 1.0) if np.isfinite(inflow) else np.nan,
+                min(t_mv / mv_max, 1.0)
+                if np.isfinite(t_mv) and np.isfinite(mv_max) and mv_max > 0 else np.nan,
             ]
             is_current = str(r["code"]) == str(code)
             fig.add_trace(go.Scatterpolar(
@@ -593,6 +634,8 @@ def _render_peer_comparison(code, sector, fund_df):
             height=350,
         )
         st.plotly_chart(fig, width="stretch")
+    elif len(peer_df) >= 2:
+        st.info("规模(total_mv)数据整列缺失，跳过规模对比雷达图（画成 0 值会误导）。")
 
 
 def _render_signal_score_panel(code, technical_df):

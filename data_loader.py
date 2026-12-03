@@ -1313,13 +1313,59 @@ def _load_tech_signals(_codes, _full=False):
 
 # ==================== ETF基本面数据加载 ====================
 
+# etf_fundamental 中声明为 REAL 的列。SQLite 是动态类型：当某日整列为 NULL 时，
+# pd.read_sql_query 会把该列推断为 object(None)，导致 nlargest / idxmax 等按 dtype
+# 分派的方法抛 "Column 'xxx' has dtype object, cannot use method 'nlargest'"。
+# 2026-11-30 快照即为此形态：23 行、10 个 REAL 列整列 NULL，仅 price/volume/amount 有值。
+# 此处在读取边界统一收敛为 float64，缺失以 NaN 显式表达，不填 0（不把"没采到"伪装成 0）。
+ETF_FUNDAMENTAL_NUMERIC_COLS = (
+    "price", "iopv", "discount_rate", "change_pct", "volume", "amount",
+    "turnover_rate", "volume_ratio", "main_net_inflow", "main_net_inflow_pct",
+    "super_large_net_inflow", "super_large_net_pct",
+    "large_net_inflow", "large_net_pct",
+    "shares", "float_mv", "total_mv",
+    "pe1", "pe2", "div_yield1", "div_yield2",
+)
+
+
+def normalize_etf_fundamental_numeric(df: pd.DataFrame) -> pd.DataFrame:
+    """把 etf_fundamental 的数值列统一为 float64。
+
+    - 已是数值 dtype：直接转 float64（值不变）。
+    - object 列（整列 NULL 或混入脏字符串）：``pd.to_numeric(errors="coerce")``。
+    - 无法解析的**非 NULL** 值记 warning 后置 NaN，不静默丢弃、不填 0。
+    - 文本列（code / name / date / index_code 等）原样保留。
+
+    供所有 etf_fundamental 消费者复用，包括直接构造 DataFrame 的面板。
+    """
+    if df is None or df.empty:
+        return df
+    out = df.copy()
+    for col in ETF_FUNDAMENTAL_NUMERIC_COLS:
+        if col not in out.columns:
+            continue
+        series = out[col]
+        if pd.api.types.is_numeric_dtype(series):
+            out[col] = series.astype("float64")
+            continue
+        nonnull_before = int(series.notna().sum())
+        out[col] = pd.to_numeric(series, errors="coerce").astype("float64")
+        lost = nonnull_before - int(out[col].notna().sum())
+        if lost > 0:
+            logger.warning(
+                "etf_fundamental.%s: %d 个非 NULL 值无法解析为数值，已置 NaN（不填 0）",
+                col, lost,
+            )
+    return out
+
+
 def load_etf_fundamental(date_str: str = None) -> pd.DataFrame:
     """加载指定日期的ETF基本面快照(行情+估值)。
-    
+
     Args:
         date_str: 日期 YYYY-MM-DD, 默认最新
     Returns:
-        DataFrame with code as index
+        DataFrame；所有 REAL 列保证为 float64，缺失为 NaN（不会是 object(None)）。
     """
     conn = get_db_connection()
     try:
@@ -1329,9 +1375,10 @@ def load_etf_fundamental(date_str: str = None) -> pd.DataFrame:
             date_str = latest["d"].iloc[0] if not latest.empty and pd.notna(latest["d"].iloc[0]) else None
             if not date_str:
                 return pd.DataFrame()
-        return pd.read_sql_query(
-            "SELECT * FROM etf_fundamental WHERE date=? ORDER BY code", 
+        df = pd.read_sql_query(
+            "SELECT * FROM etf_fundamental WHERE date=? ORDER BY code",
             conn, params=[date_str])
+        return normalize_etf_fundamental_numeric(df)
     finally:
         conn.close()
 
