@@ -153,10 +153,24 @@ def render_seasonality():
     best_month = stats["avg_return"].idxmax()
     worst_month = stats["avg_return"].idxmin()
     best_prob_month = stats["up_prob"].idxmax()
+
+    # 红涨绿跌（A股惯例）：delta 必须以 +/- 开头，Streamlit 才能按符号着色。
+    # 配合 delta_color="inverse"：正收益→红、负收益→绿，与热力图/柱状图配色一致。
+    # 注意：原写法 f"平均 {x:.2f}%" 不以符号开头，Streamlit 无法判向，故摘要区无颜色。
+    best_ret = stats["avg_return"].iloc[best_month - 1] * 100
+    worst_ret = stats["avg_return"].iloc[worst_month - 1] * 100
+
+    def _ret_with_sign(v: float) -> str:
+        return f"{v:+.2f}%" if pd.notna(v) else "—"
+
+    def _inverse(v: float) -> str:
+        return "inverse" if pd.notna(v) else "off"
+
     s1, s2, s3 = st.columns(3)
     s1.metric("最强月份", MONTH_LABELS[best_month - 1],
-              f"平均 {stats['avg_return'].iloc[best_month - 1] * 100:.2f}%")
+              _ret_with_sign(best_ret), delta_color=_inverse(best_ret))
     s2.metric("最弱月份", MONTH_LABELS[worst_month - 1],
-              f"平均 {stats['avg_return'].iloc[worst_month - 1] * 100:.2f}%")
+              _ret_with_sign(worst_ret), delta_color=_inverse(worst_ret))
+    # 上涨概率是概率值（非涨跌方向），保持中性不着色。
     s3.metric("上涨概率最高", MONTH_LABELS[best_prob_month - 1],
-              f"{stats['up_prob'].iloc[best_prob_month - 1]:.0f}%")
+              f"{stats['up_prob'].iloc[best_prob_month - 1]:.0f}%", delta_color="off")
