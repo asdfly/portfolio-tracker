@@ -3,7 +3,9 @@
 数据源：
 - 上海金基准价（spot_golden_benchmark_sge）：人民币计价，日频
 - 全球黄金ETF总价值（macro_cons_gold）：美元计价，日频，作为国际金价代理
-- 外汇投机情绪（macro_fx_sentiment）：XAUUSD + USDX 多空比，可选加载
+- 外汇投机情绪（macro_fx_sentiment）：XAUUSD + USDX 多空比
+  已改为 DB 优先（market_sentiment 表 FX_XAUUSD_SENTIMENT / FX_USDX_SENTIMENT），
+  由 scripts/collect_fx_sentiment.py 每日并发落库；金十仅保留近约1个月历史。
 """
 
 from components.ui import render_chart, render_empty_state
@@ -19,36 +21,95 @@ from plotly.subplots import make_subplots
 from .gold_utils import fetch_sge_benchmark, fetch_global_etf_holdings
 
 
-@st.cache_data(ttl=CACHE_TTL['long'], show_spinner=False)
-def fetch_fx_sentiment_daily(start_date="20250601", end_date=""):
-    """获取金十外汇投机情绪日频数据（XAUUSD + USDX）
+FX_CODE_XAU = "FX_XAUUSD_SENTIMENT"
+FX_CODE_USDX = "FX_USDX_SENTIMENT"
 
-    macro_fx_sentiment 只支持单日查询，逐日采集后取每日均值。
+
+def load_fx_sentiment_from_db():
+    """从 market_sentiment 长表读外汇投机情绪，透视成宽表。
+
+    返回列 date / xauusd_sentiment / usdx_sentiment；无数据返回空 DataFrame。
+    纯 DB 读取（无缓存、无网络），便于单元测试与渲染层复用。
     """
-    import akshare as ak
-    if not end_date:
-        end_date = pd.Timestamp.now().strftime("%Y%m%d")
-    start_dt = pd.Timestamp(start_date)
-    end_dt = pd.Timestamp(end_date)
-    dates = pd.date_range(start=start_dt, end=end_dt, freq="B")
-    records = []
-    for d in dates:
-        ds = d.strftime("%Y%m%d")
-        try:
-            df = ak.macro_fx_sentiment(start_date=ds, end_date=ds)
-            if df is not None and not df.empty:
-                row = {"date": d}
-                if "XAUUSD" in df.columns:
-                    row["xauusd_sentiment"] = df["XAUUSD"].mean()
-                if "USDX" in df.columns:
-                    row["usdx_sentiment"] = df["USDX"].mean()
-                records.append(row)
-        except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError) as e:
-            logger.debug(f"FX record parse skipped: {e}")
-            continue
-    if not records:
+    try:
+        from data_loader import get_db_connection
+        conn = get_db_connection()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"FX 情绪库连接失败: {e}")
         return pd.DataFrame()
-    return pd.DataFrame(records)
+    try:
+        df = pd.read_sql_query(
+            "SELECT date, indicator_code, value FROM market_sentiment "
+            "WHERE indicator_code IN (?, ?) ORDER BY date",
+            conn, params=(FX_CODE_XAU, FX_CODE_USDX),
+        )
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"FX 情绪读库失败: {e}")
+        return pd.DataFrame()
+    finally:
+        conn.close()
+    if df.empty:
+        return pd.DataFrame()
+    wide = df.pivot_table(index="date", columns="indicator_code", values="value", aggfunc="last")
+    wide = wide.reset_index()
+    wide = wide.rename(columns={FX_CODE_XAU: "xauusd_sentiment", FX_CODE_USDX: "usdx_sentiment"})
+    for c in ("xauusd_sentiment", "usdx_sentiment"):
+        if c not in wide.columns:
+            wide[c] = np.nan
+    wide["date"] = pd.to_datetime(wide["date"], errors="coerce")
+    return wide[["date", "xauusd_sentiment", "usdx_sentiment"]].dropna(subset=["date"]).sort_values("date").reset_index(drop=True)
+
+
+@st.cache_data(ttl=CACHE_TTL['long'], show_spinner=False)
+def fetch_fx_sentiment_daily(start_date="", end_date=""):
+    """获取外汇投机情绪日频数据（XAUUSD + USDX），DB 优先 + 近月窗口回退。
+
+    历史原因：金十 API 已限制「只保留最近约一个月」，原实现从 2025-06 起
+    逐日串行请求约 397 次、94.5% 被 status:403 拒绝且异常被静默吞掉。
+    现改为：
+      1) 优先读 market_sentiment 表（由 scripts/collect_fx_sentiment.py 每日落库）；
+      2) 库内无数据时，回退到近 30 天的并发采集（方案 C+A），并显式记录失败数。
+    start_date/end_date 参数保留兼容旧调用，DB 优先路径下忽略。
+    """
+    # 1) DB 优先：有落库数据直接返回，一次采集长期复用
+    db_df = load_fx_sentiment_from_db()
+    if not db_df.empty:
+        logger.info(f"FX 情绪读库命中 {len(db_df)} 行")
+        return db_df
+
+    # 2) 回退：近月窗口并发采集（不再从 2025-06 起跑 390 次）
+    try:
+        from scripts.collect_fx_sentiment import collect, _trade_dates, _to_records, pd_ts
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"FX 情绪回退采集模块不可用: {e}")
+        return pd.DataFrame()
+    dates = _trade_dates(30)
+    ok, fail = collect(dates, workers=4)
+    if fail:
+        reasons = {}
+        for f in fail:
+            reasons[f.get("error", "?")] = reasons.get(f.get("error", "?"), 0) + 1
+        logger.warning(f"FX 情绪回退采集失败 {len(fail)}/{len(dates)} 天: {reasons}")
+    if not ok:
+        logger.warning("FX 情绪回退采集无有效数据")
+        return pd.DataFrame()
+    # 回退采集结果也顺手落库（幂等），让下次直接走 DB 优先路径
+    try:
+        from src.data_sources.macro_daily import save_market_sentiment
+        from data_loader import get_db_connection
+        conn = get_db_connection()
+        save_market_sentiment(conn, _to_records(ok))
+        conn.close()
+    except Exception as e:  # noqa: BLE001
+        logger.debug(f"FX 情绪回退落库跳过: {e}")
+    rows = []
+    for r in ok:
+        rows.append({
+            "date": pd.Timestamp(pd_ts(r["date"])),
+            "xauusd_sentiment": r.get("xauusd"),
+            "usdx_sentiment": r.get("usdx"),
+        })
+    return pd.DataFrame(rows).dropna(subset=["xauusd_sentiment"]).sort_values("date").reset_index(drop=True)
 
 
 def _render_intl_cards(df_etf, df_sge, df_sentiment):
@@ -266,50 +327,6 @@ def _render_sentiment_analysis(df_sentiment):
 
 
 
-def _render_sentiment_analysis(df_sentiment):
-    """XAUUSD / USDX 投机情绪分析"""
-    if render_empty_state(df_sentiment, "暂无外汇投机情绪数据"): return
-    if "xauusd_sentiment" not in df_sentiment.columns:
-        st.info("投机情绪数据缺少XAUUSD字段")
-        return
-    recent = df_sentiment.tail(90).copy()
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=recent["date"], y=recent["xauusd_sentiment"],
-        mode="lines+markers", name="XAUUSD 多空比",
-        line=dict(color="#facc15", width=2), marker=dict(size=3),
-        hovertemplate="%{x|%Y-%m-%d}<br>XAUUSD: %{y:.1f}<extra></extra>",
-    ))
-    fig.add_hline(y=50, line_dash="dash", line_color="#8b949e", annotation_text="中性 50")
-    fig.add_hline(y=60, line_dash="dot", line_color="#ef4444", annotation_text="偏多 60")
-    fig.add_hline(y=40, line_dash="dot", line_color="#22c55e", annotation_text="偏空 40")
-    fig.update_layout(
-        title="XAUUSD 投机情绪（多空比）",
-        height=300, template="plotly_dark",
-        margin=dict(l=50, r=50, t=40, b=30),
-        xaxis=dict(rangeslider=dict(visible=False)),
-        yaxis=dict(range=[30, 70]),
-    )
-    render_chart(fig)
-    if "usdx_sentiment" in df_sentiment.columns:
-        fig2 = go.Figure()
-        fig2.add_trace(go.Scatter(
-            x=recent["date"], y=recent["usdx_sentiment"],
-            mode="lines+markers", name="USDX 多空比",
-            line=dict(color="#a78bfa", width=2), marker=dict(size=3),
-            hovertemplate="%{x|%Y-%m-%d}<br>USDX: %{y:.1f}<extra></extra>",
-        ))
-        fig2.add_hline(y=50, line_dash="dash", line_color="#8b949e", annotation_text="中性 50")
-        fig2.update_layout(
-            title="美元指数（USDX）投机情绪",
-            height=250, template="plotly_dark",
-            margin=dict(l=50, r=50, t=40, b=30),
-            xaxis=dict(rangeslider=dict(visible=False)),
-            yaxis=dict(range=[30, 70]),
-        )
-        render_chart(fig2)
-
-
 def render_international_comparison():
     """国际金价对比分析主入口"""
 
@@ -329,11 +346,29 @@ def render_international_comparison():
     if df_sge is None:
         with st.spinner("加载上海金基准价..."):
             df_sge = fetch_sge_benchmark()
-    load_sentiment = st.checkbox("加载投机情绪数据（较慢）", value=False, key="intl_load_sentiment")
-    df_sentiment = pd.DataFrame()
-    if load_sentiment:
-        with st.spinner("正在采集外汇投机情绪数据（约需30秒）..."):
-            df_sentiment = fetch_fx_sentiment_daily(start_date="20250601")
+    # 情绪数据改为 DB 优先（每日由 scripts/collect_fx_sentiment.py 落库），读取很快。
+    # 「联网重采」仅在需要刷新最近约1个月窗口时手动触发，成功落库后清缓存重读。
+    refresh_sentiment = st.checkbox("联网重采投机情绪数据（近30天）", value=False, key="intl_refresh_sentiment")
+    if refresh_sentiment:
+        with st.spinner("正在并发重采外汇投机情绪数据..."):
+            try:
+                from scripts.collect_fx_sentiment import collect, _trade_dates, _to_records
+                from src.data_sources.macro_daily import save_market_sentiment
+                from data_loader import get_db_connection
+                ok, fail = collect(_trade_dates(30), workers=4)
+                if ok:
+                    conn = get_db_connection()
+                    written = save_market_sentiment(conn, _to_records(ok))
+                    conn.close()
+                    fetch_fx_sentiment_daily.clear()
+                    st.caption(f"情绪数据已重采落库 {written} 条（成功 {len(ok)} 天）"
+                               + (f"；失败 {len(fail)} 天（金十仅保留近约1个月）" if fail else ""))
+                else:
+                    st.warning(f"情绪数据重采无有效数据（失败 {len(fail)} 天），将显示库内已有数据")
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"情绪数据重采异常: {e}")
+                st.warning(f"情绪数据重采失败：{type(e).__name__}，将显示库内已有数据")
+    df_sentiment = fetch_fx_sentiment_daily()
     _render_intl_cards(df_etf, df_sge, df_sentiment)
     st.markdown("---")
     cl, cr = st.columns(2)
@@ -355,5 +390,7 @@ def render_international_comparison():
             "- 溢价 = 上海金基准价 - 推算国际金价 * 中位数隐含汇率\n\n"
             "**局限说明：**\n"
             "- 国际金价为推算值，非直接行情，可能与LBMA金价存在偏差\n"
-            "- 投机情绪数据来源：金十数据 macro_fx_sentiment（需逐日采集，较慢）"
+            "- 投机情绪数据来源：金十数据 macro_fx_sentiment，由脚本每日并发采集落库至 "
+            "market_sentiment（FX_XAUUSD_SENTIMENT / FX_USDX_SENTIMENT）；"
+            "金十仅保留近约1个月历史，需逐日累积，勾选「联网重采」可刷新近30天窗口"
         )
