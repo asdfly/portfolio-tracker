@@ -13,6 +13,32 @@ from .gold_utils import fetch_sge_hist, calc_monthly_returns, base_layout
 
 MONTH_LABELS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"]
 
+# 上游 ak.spot_hist_sge 现网实测约 10 年（2016-12 起），「15年」档无数据支撑。
+UPSTREAM_MAX_YEARS = 10
+
+
+def data_sufficiency_notice(actual_years: int, n_samples: int, selected_years: int,
+                            upstream_max_years: int = UPSTREAM_MAX_YEARS):
+    """数据充足性提示。返回告警文案；数据充足则返回 None。
+
+    纯函数，便于单元测试，不依赖 streamlit 运行时。
+    selected_years: 0 表示「全部」，不做充足性校验。
+    """
+    if selected_years <= 0:
+        return None
+    if selected_years > upstream_max_years:
+        return (
+            f"数据不足：所选「{selected_years}年」超过上游 SGE 历史约 "
+            f"{upstream_max_years} 年的上限，实际最多只能分析约 {upstream_max_years} 年。"
+        )
+    if actual_years < selected_years:
+        return (
+            f"数据不足：所选「{selected_years}年」，但库内实际仅 {actual_years} 个年份 / "
+            f"{n_samples} 个月度收益样本（每月平均 {n_samples / max(actual_years * 12, 1):.1f} 个）。"
+            f"当前已使用全部可用数据，结论仅供参考，不足以支撑季节性推断。"
+        )
+    return None
+
 
 def render_seasonality():
 
@@ -47,9 +73,21 @@ def render_seasonality():
 
     year_map = {"5年": 5, "10年": 10, "15年": 15, "全部": 0}
     min_y = year_map.get(min_years, 0)
+
+    # 数据充足性告警：过滤前用全量数据评估，避免静默用不足 2 年的数据冒充 5/10 年分析
+    actual_years = int(monthly["year"].nunique())
+    notice = data_sufficiency_notice(actual_years, len(monthly), min_y)
+    if notice:
+        st.warning(notice)
+    if min_y == 15:
+        st.caption(f"注：上游 SGE 历史约 {UPSTREAM_MAX_YEARS} 年，「15年」档通常无法被满足。")
+
     if min_y > 0:
         latest_year = monthly["year"].max()
         monthly = monthly[monthly["year"] >= latest_year - min_y + 1]
+        if monthly.empty:
+            st.warning("所选年数范围内没有可用数据，已停止渲染。")
+            return
 
     pivot = monthly.pivot_table(index="year", columns="month", values="monthly_return")
     pivot = pivot.reindex(columns=range(1, 13))
