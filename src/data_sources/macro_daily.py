@@ -344,6 +344,68 @@ def fetch_pledge_profile(days: int = 8) -> list:
         logger.warning(f"股权质押数据采集失败: {e}")
     return records
 
+
+def fetch_fx_sentiment(days: int = 30, workers: int = 4) -> list:
+    """外汇投机情绪（XAUUSD/USDX 多空比），每日近月窗口并发采集。
+
+    金十 API（ak.macro_fx_sentiment）现已限制「只保留最近约一个月」，
+    故只请求近 days 天的工作日；单日接口仅支持单日查询，用线程池并发加速。
+    成功值写 market_sentiment 长表（FX_XAUUSD_SENTIMENT / FX_USDX_SENTIMENT），
+    逐日累积即可突破上游限窗。失败日显式登记计数，不静默吞异常。
+
+    返回可直接传给 save_market_sentiment 的 records 列表。
+    """
+    import akshare as ak
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    end = pd.Timestamp.now().normalize()
+    start = end - pd.Timedelta(days=days - 1)
+    date_strs = [d.strftime("%Y%m%d") for d in pd.bdate_range(start=start, end=end)]
+
+    def _one(ds):
+        try:
+            df = ak.macro_fx_sentiment(start_date=ds, end_date=ds)
+            if df is None or df.empty:
+                return ds, None, "empty"
+            out = {}
+            for col, key in (("XAUUSD", "xauusd"), ("USDX", "usdx")):
+                if col in df.columns:
+                    v = pd.to_numeric(df[col], errors="coerce").mean()
+                    if pd.notna(v):
+                        out[key] = round(float(v), 4)
+            return (ds, out, None) if out else (ds, None, "no_xauusd_usdx")
+        except Exception as e:  # noqa: BLE001 - 逐日隔离，登记失败
+            return ds, None, f"{type(e).__name__}: {str(e)[:60]}"
+
+    records = []
+    ok_n = fail_n = 0
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(_one, ds): ds for ds in date_strs}
+        for fut in as_completed(futs):
+            try:
+                ds, vals, err = fut.result()
+            except Exception as e:  # noqa: BLE001
+                fail_n += 1
+                continue
+            if err or not vals:
+                fail_n += 1
+                logger.debug(f"FX情绪 {ds} 跳过: {err}")
+                continue
+            ok_n += 1
+            d = f"{ds[:4]}-{ds[4:6]}-{ds[6:]}"
+            for key, code, name in (
+                ("xauusd", "FX_XAUUSD_SENTIMENT", "XAUUSD投机情绪多空比"),
+                ("usdx", "FX_USDX_SENTIMENT", "USDX投机情绪多空比"),
+            ):
+                if key in vals:
+                    records.append({
+                        "date": d, "indicator_code": code, "name": name,
+                        "value": vals[key], "change_value": None, "change_pct": None,
+                        "source": "JIN10_FX_SENTIMENT",
+                    })
+    logger.info(f"FX情绪采集: 成功 {ok_n}/{len(date_strs)} 天, 失败 {fail_n} 天, {len(records)} 条记录")
+    return records
+
 # ==================== 保存函数 ====================
 
 def save_macro_daily(conn: sqlite3.Connection, records: list) -> int:
@@ -581,6 +643,8 @@ def fetch_all_macro_daily() -> dict:
     sentiment_fetchers = [
         ('MARGIN', fetch_margin_balance, {'days': 5}),
         ('PLEDGE', fetch_pledge_profile, {'days': 8}),
+        # 金十外汇情绪：近月窗口并发采集，逐日累积突破上游「仅存1个月」限制
+        ('FX_SENTIMENT', fetch_fx_sentiment, {'days': 30, 'workers': 4}),
     ]
     
     for name, func, kwargs in sentiment_fetchers:

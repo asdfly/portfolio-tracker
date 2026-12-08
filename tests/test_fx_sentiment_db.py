@@ -134,3 +134,49 @@ class TestLoadFxSentimentFromDb:
         with patch("data_loader.get_db_connection", side_effect=Exception("db down")):
             wide = self.fn()
         assert wide.empty
+
+
+class TestFetchFxSentimentScheduled:
+    """每日调度入口 macro_daily.fetch_fx_sentiment（src 层，不依赖 scripts）。"""
+
+    def test_fetch_returns_records_structure(self, monkeypatch):
+        import pandas as pd
+        from src.data_sources import macro_daily
+
+        mock_df = pd.DataFrame({"XAUUSD": [60.0, 62.0], "USDX": [30.0, 32.0]})
+        calls = {"n": 0}
+
+        def fake(start_date, end_date):
+            calls["n"] += 1
+            return mock_df
+
+        monkeypatch.setattr("akshare.macro_fx_sentiment", fake)
+        result = macro_daily.fetch_fx_sentiment(days=5, workers=2)
+        assert isinstance(result, list)
+        assert calls["n"] > 0
+        codes = {r["indicator_code"] for r in result}
+        assert codes == {"FX_XAUUSD_SENTIMENT", "FX_USDX_SENTIMENT"}
+        assert all(r["source"] == "JIN10_FX_SENTIMENT" for r in result)
+
+    def test_fetch_failure_not_silent(self, monkeypatch, caplog):
+        import logging
+        from src.data_sources import macro_daily
+
+        def fake(start_date, end_date):
+            raise KeyError("data")
+
+        monkeypatch.setattr("akshare.macro_fx_sentiment", fake)
+        with caplog.at_level(logging.INFO, logger="src.data_sources.macro_daily"):
+            result = macro_daily.fetch_fx_sentiment(days=5, workers=2)
+        assert result == []
+        # 失败被登记进日志（不再静默吞）
+        assert any("失败" in rec.message for rec in caplog.records)
+
+    def test_fx_sentiment_is_in_sentiment_fetchers(self, monkeypatch):
+        """fetch_all_macro_daily 必须包含 FX_SENTIMENT 采集任务。"""
+        import inspect
+        from src.data_sources import macro_daily
+
+        src = inspect.getsource(macro_daily.fetch_all_macro_daily)
+        assert "FX_SENTIMENT" in src
+        assert "fetch_fx_sentiment" in src
