@@ -271,6 +271,8 @@ def main():
                    help=f"写入 source 标签（默认 {SOURCE}；akshare-Sina 数据传 akshare_sina）")
     p.add_argument("--expect-max", default=None,
                    help="缺口校验期望的 max(date) 下限；默认自动取 market_last（>=2 码覆盖的最近交易日）")
+    p.add_argument("--no-rebuild-features", action="store_true",
+                   help="行情写入后不重算 etf_features（默认重算，修复「补行情后特征尾部错配」）")
     args = p.parse_args()
 
     files = sorted(glob.glob(os.path.join(args.dir, args.pattern)))
@@ -316,6 +318,21 @@ def main():
             print(f"  {code}: max={maxd} rows={r[1]} [{'OK' if ok else 'GAP'}]")
         print(f"\n[DONE] 共 upsert {total} 行，{len(codes)} 只"
               + ("；全部缺口已补齐 ✅" if all_ok else "；仍有缺口 ⚠️"))
+
+        # 行情补齐后重算特征：根治「18:00 主链降级缺当日行情 → 21:05 / 次日 7:20
+        # 兜底补齐行情 → etf_features 尾部行按『少最后一根收益』入库、与现算错配」
+        # （2026-12-09 系统全面检查 Gate1 根因）。仅在确有写入时触发；重算失败
+        # 不回滚已写入的行情（行情本身正确，重算属附加自愈步骤）。
+        if total > 0 and not args.no_rebuild_features:
+            try:
+                from src.analysis.predictor.build_base import rebuild_features_after_ohlcv
+                res = rebuild_features_after_ohlcv(
+                    conn, log=lambda m: print(f"[REBUILD] {m}"))
+                print(f"[REBUILD][OK] 特征重算完成：{res['feature_rows']} 行"
+                      f"（截止 {res['as_of']}，{res['codes']} 只）")
+            except Exception as e:
+                print(f"[REBUILD][WARN] 特征重算失败（行情已写入，不影响本次回填）："
+                      f"{type(e).__name__}: {e}")
     finally:
         conn.close()
 

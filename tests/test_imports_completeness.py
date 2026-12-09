@@ -61,6 +61,56 @@ def _collect_imports(tree):
     return imported
 
 
+def _collect_local_bindings(tree):
+    """收集源码中所有「被局部绑定」的名字：函数/类定义名、参数、赋值目标、
+    for/with/except 目标、import 别名。
+
+    用于排除「函数参数恰好叫 st / pd / np」这类遮蔽——此时裸名是局部变量，
+    不是第三方库别名，不应判定为缺失 import。
+
+    权衡：这是文件级保守排除，不做词法作用域栈。代价是同一文件里若把参数名
+    与真实缺失的第三方别名混用，理论上可能漏报；因此下面用
+    test_real_missing_import_still_flagged 做反向验证，保证「纯缺失」仍能被抓到。
+    """
+    bound = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            a = node.args
+            for arg in list(getattr(a, "posonlyargs", [])) + list(a.args) + list(a.kwonlyargs):
+                bound.add(arg.arg)
+            if a.vararg:
+                bound.add(a.vararg.arg)
+            if a.kwarg:
+                bound.add(a.kwarg.arg)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bound.add(node.id)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                if alias.name != "*":
+                    bound.add(alias.asname or alias.name.split(".")[0])
+    return bound
+
+
+def _issues_for_source(source):
+    """对单段源码复用 test_third_party_imports_complete 的判定规则（供回归测试）。"""
+    tree = ast.parse(source)
+    imported = _collect_imports(tree)
+    local_bound = _collect_local_bindings(tree)
+    issues = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            bare = node.value.id
+            if (bare in THIRD_PARTY_ALIASES
+                    and bare not in imported
+                    and bare not in local_bound):
+                issues.append(f"{node.lineno}:{bare}.{node.attr}")
+    return issues
+
+
 # ── 测试：第三方库 import 完整性 ─────────────────────────────────────
 
 def test_third_party_imports_complete():
@@ -76,19 +126,52 @@ def test_third_party_imports_complete():
             continue
 
         imported = _collect_imports(tree)
+        local_bound = _collect_local_bindings(tree)
 
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
                 bare = node.value.id
-                if bare in THIRD_PARTY_ALIASES and bare not in imported:
+                if (bare in THIRD_PARTY_ALIASES
+                        and bare not in imported
+                        and bare not in local_bound):
                     rel = filepath.relative_to(project_root)
-                    issues.append(f"{rel}:{node.lineno} '{bare}.{node.attr}' used but '{bare}' not imported")
+                    issues.append(
+                        f"{rel}:{node.lineno} '{bare}.{node.attr}' used but "
+                        f"'{bare}' neither imported nor locally bound")
 
     if issues:
         # 只报告 (file, bare_name) 去重后的结果
         unique = sorted(set(i.split(" ")[0] for i in issues))
         msg = "Third-party import missing:\n" + "\n".join(f"  {u}" for u in unique)
         assert False, msg
+
+
+# ── 回归：局部绑定遮蔽不得误报，真实缺失仍须检出 ─────────────────────
+
+def test_shadowed_alias_not_flagged():
+    """函数参数 st（stats dict）不得被误判为缺失 streamlit import。
+
+    回归 2026-12-09 Gate1 失败：src/analysis/crossday_signals.py 的
+    sec_patch_window_text(st, ...) 里 st.get(...) 被旧 AST 规则当成 streamlit 别名。
+    """
+    src = ("def f(st):\n"
+           "    return st.get('sig_date') or '-'\n")
+    assert _issues_for_source(src) == []
+
+
+def test_real_missing_import_still_flagged():
+    """反向验证：未导入且未局部绑定的 st.metric 仍必须被检出。"""
+    src = ("def render(title):\n"
+           "    st.metric(title, 1)\n")
+    assert _issues_for_source(src)
+
+
+def test_imported_alias_not_flagged():
+    """正常 import streamlit as st 不受规则改动影响。"""
+    src = ("import streamlit as st\n"
+           "def render():\n"
+           "    st.metric('x', 1)\n")
+    assert _issues_for_source(src) == []
 
 
 # ── 测试：helper 函数导入一致性 ─────────────────────────────────────

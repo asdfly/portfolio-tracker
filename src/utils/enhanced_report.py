@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""增强版HTML邮件报告生成器 - 内嵌图表图片"""
+"""增强版HTML邮件报告生成器 - 图表以独立 PNG 文件 + 邮件 CID 内嵌提供。
+
+历史实现把 matplotlib PNG 以 base64 直接塞进 ``<img src="data:image/png;base64,">``，
+导致单份 HTML 约 150 KB 且与「邮件正文不含内嵌 base64 图片」的约定冲突。
+现改为：HTML 用相对文件名引用同目录 PNG（浏览器/附件可直接打开），发送邮件时由
+:func:`inline_charts_for_mail` 替换为 ``cid:`` 并作为 multipart/related 部件附带。
+"""
 import sqlite3
 import logging
 import base64
 import io
+import re
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Optional, Tuple
 
 import matplotlib
 matplotlib.use('Agg')
@@ -21,6 +28,66 @@ import pandas as pd
 from data_loader import get_db_connection
 
 logger = logging.getLogger(__name__)
+
+# 图表文件名格式：<prefix>_<YYYYMMDD>.png（或 _unknown）。
+# 带数据日期后缀是硬性口径要求：历史报告的 HTML 附件必须与当时的图表一一对应，
+# 否则共用固定文件名会让 12-07 的附件显示 12-08 的净值曲线（跨日错配）。
+CHART_PREFIXES = ("nav_chart", "drawdown_chart")
+CHART_SRC_RE = re.compile(
+    r'src="((?:nav_chart|drawdown_chart)_[0-9]{8}|'
+    r'(?:nav_chart|drawdown_chart)_unknown)\.png"'
+)
+
+
+def chart_filenames(report_date) -> Dict[str, str]:
+    """按报告数据日期生成两张图表的文件名：{'nav': ..., 'dd': ...}。
+
+    日期只取数据日期，不用 datetime.now()——页头日期同理，避免把陈旧数据伪装成今天。
+    """
+    stamp = str(report_date)[:10].replace("-", "") if report_date else "unknown"
+    if not re.fullmatch(r"[0-9]{8}", stamp):
+        stamp = "unknown"
+    return {
+        "nav": "nav_chart_%s.png" % stamp,
+        "dd": "drawdown_chart_%s.png" % stamp,
+    }
+
+
+def inline_charts_for_mail(html: str, images: Optional[Dict[str, bytes]] = None,
+                           fallback_dir: Optional[str] = None
+                           ) -> Tuple[str, List[Tuple[str, bytes]]]:
+    """把 HTML 中相对路径的图表替换为 ``cid:``，返回 (新 HTML, [(cid, png_bytes), ...])。
+
+    查找顺序：``images`` 映射优先，其次 ``fallback_dir`` 下的同名文件（用于「退回已有
+    报告文件」的兜底路径）。找不到时**保留原相对路径**，不静默丢图——此时本地/附件
+    打开仍可显示，只是邮件正文里该图不会内嵌。
+
+    CID 与文件名一一对应，含数据日期后缀，避免不同日期的图互相串用。
+    不修改传入的 html（str 不可变），也不读写数据库。
+    """
+    images = images or {}
+    result: List[Tuple[str, bytes]] = []
+    seen = set()
+
+    def _replace(match):
+        name = match.group(1) + ".png"
+        cid = match.group(1)
+        data = images.get(name)
+        if data is None and fallback_dir:
+            path = Path(fallback_dir) / name
+            if path.is_file():
+                data = path.read_bytes()
+        if data is None:
+            return match.group(0)
+        # 每次出现都要替换成 cid:，否则同一图表的第二处引用会留下相对路径，
+        # 邮件客户端无法解析；但 MIMEImage 部件只需附加一次。
+        if cid not in seen:
+            seen.add(cid)
+            result.append((cid, data))
+        return 'src="cid:%s"' % cid
+
+    return CHART_SRC_RE.sub(_replace, html), result
+
 
 # 建议优先级归一化表。
 # 背景：邮件正文里的建议是用正则从 Markdown 的 "### 1. [高] 标题" 抓出来的（见 _load_advice），
@@ -252,6 +319,9 @@ class EnhancedReportBuilder:
     def __init__(self, db_path: str, theme: str = "dark"):
         self.db_path = db_path
         self.theme = theme
+        # 最近一次 build_full_report 生成的图表 PNG（文件名 → bytes）。
+        # save_report 负责落盘；邮件侧用 inline_charts_for_mail 转 CID 内嵌。
+        self.chart_images: Dict[str, bytes] = {}
 
     def build_full_report(self, news_data=None, theme: Optional[str] = None,
                           strict: bool = False) -> str:
@@ -313,6 +383,15 @@ class EnhancedReportBuilder:
 
         nav_b64 = self._build_nav_chart(history) if len(history) > 2 else ""
         dd_b64 = self._build_drawdown_chart(history) if len(history) > 5 else ""
+        # 图表不再以 base64 塞进 HTML：解码回 PNG bytes，交由 save_report 落盘、
+        # 邮件侧以 CID 内嵌。每次重建都先清空，避免复用实例时残留旧图。
+        # 文件名带数据日期后缀，防止历史报告附件串用到最新图表。
+        chart_names = chart_filenames(report_date)
+        self.chart_images = {}
+        if nav_b64:
+            self.chart_images[chart_names["nav"]] = base64.b64decode(nav_b64)
+        if dd_b64:
+            self.chart_images[chart_names["dd"]] = base64.b64decode(dd_b64)
 
         now = datetime.now()
         # 页头日期必须来自数据，不得用 datetime.now()（它永远是"今天"，会把
@@ -423,9 +502,9 @@ class EnhancedReportBuilder:
         # 图表
         cb = ''
         if nav_b64:
-            cb += '<div style="margin:14px 0;"><div style="font-size:13px;font-weight:600;color:' + T['text'] + ';margin-bottom:8px;">📈 组合净值走势（vs 沪深300）</div><img src="data:image/png;base64,' + nav_b64 + '" style="width:100%;border-radius:6px;" /></div>'
+            cb += '<div style="margin:14px 0;"><div style="font-size:13px;font-weight:600;color:' + T['text'] + ';margin-bottom:8px;">📈 组合净值走势（vs 沪深300）</div><img src="' + chart_names["nav"] + '" style="width:100%;border-radius:6px;" /></div>'
         if dd_b64:
-            cb += '<div style="margin:14px 0;"><div style="font-size:13px;font-weight:600;color:' + T['text'] + ';margin-bottom:8px;">📉 回撤曲线</div><img src="data:image/png;base64,' + dd_b64 + '" style="width:100%;border-radius:6px;" /></div>'
+            cb += '<div style="margin:14px 0;"><div style="font-size:13px;font-weight:600;color:' + T['text'] + ';margin-bottom:8px;">📉 回撤曲线</div><img src="' + chart_names["dd"] + '" style="width:100%;border-radius:6px;" /></div>'
 
         # 基准对比板块
         index_block = self._build_index_comparison(index_today, summary, clr, sign)
@@ -539,6 +618,11 @@ class EnhancedReportBuilder:
             filename = datetime.now().strftime('daily_report_%Y%m%d.html')
         report_dir = Path(self.db_path).parent.parent.parent / 'data' / 'reports'
         report_dir.mkdir(parents=True, exist_ok=True)
+        # 图表与 HTML 同目录，且文件名带数据日期：本地打开 / 历史附件都不会串图。
+        # 只写本次 HTML 真正引用的图，避免留下孤儿文件。
+        for name, data in self.chart_images.items():
+            if 'src="%s"' % name in html:
+                (report_dir / name).write_bytes(data)
         filepath = report_dir / filename
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(html)

@@ -135,8 +135,15 @@ def fetch_sector_fund_flow(date_str=None) -> pd.DataFrame:
     处置（本次落地）：宽捕获 + error 级日志（含异常类型，便于区分断连 vs 解析失败），
     返回空 DataFrame 由调用方按「无数据返回」降级；报告侧（gen_combo_report 1.4）已按
     sector 类别真实数据日显式标注断采，读者不会把 10-15 的合计误读为当日值。
-    恢复路径（备选，未实施）：东财行业板块（BK 码）push2his fflow 接口可按板块取资金流，
-    但需建「申万二级名 → 东财 BK 码」映射且颗粒度不同源，列为后续评估项（evolution）。
+    恢复路径（已于 2026-12-01 落地「方案 E1」，见本文件 172-181 行）：
+      东财行业板块（BK 码）push2his fflow daykline 已接入 fetch_sector_fund_flow_em /
+      collect_sector_fund_flow_em，写入 name='证券Ⅱ'、source='em_bk_push2his'，
+      与 neodata 补数口径同日 32/32 同号（|diff| 均值 0.12 亿）。
+      纪律：只补数据、不切主线信号；切 primary（E2）待连续 ≥5 交易日稳定供给后另行拍板。
+    口径澄清（2026-12-09 系统全面检查）：本函数断连**不等于 sector_fund_flow 表断采**。
+      该表由投研工作区 research/sector_rotation/history.json 同步链路持续供数
+      （实测至 2026-12-08，2026-10-15 之后 37 个交易日、1147 行、每日 31 行业）。
+      两者是不同数据链路，勿把「某采集函数返回空」误记为「数据表出现缺口」。
     """
     try:
         import akshare as ak

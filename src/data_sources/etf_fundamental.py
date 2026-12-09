@@ -15,6 +15,7 @@ import pandas as pd
 import sqlite3
 
 from config.settings import is_otc_fund, is_delisted
+from src.utils.db_schema import validate_industry_alloc_row
 
 logger = logging.getLogger(__name__)
 
@@ -331,6 +332,13 @@ def save_to_db(conn: sqlite3.Connection, table: str,
             values["created_at"] = now_str
         if "updated_at" in cols and not values.get("updated_at"):
             values["updated_at"] = now_str
+        # 归因表列语义校验：UNIQUE 约束只保证键唯一，不保证「值放对了列」。
+        # 历史上曾写入 industry=报告期、report_date=代码、数值全 NULL 的错位行。
+        if table == "etf_industry_alloc":
+            reason = validate_industry_alloc_row(values)
+            if reason:
+                logger.warning("[写入拦截] etf_industry_alloc %s: %s", reason, values)
+                continue
         ph = ", ".join(["?"] * len(cols))
         cn = ", ".join(cols)
         try:
@@ -378,7 +386,9 @@ def _ensure_tables(conn: sqlite3.Connection):
         market_value REAL,
         report_date TEXT,
         updated_at TEXT,
-        UNIQUE(code, industry)
+        -- 与 refresh_etf_industry_alloc.py::NEW_SCHEMA 保持一致：多报告期并存。
+        -- 旧版 UNIQUE(code, industry) 会让新报告期被旧期反向覆盖（2026-10-14 根因）。
+        UNIQUE(code, industry, report_date)
     );
 
     CREATE TABLE IF NOT EXISTS etf_top_holdings (

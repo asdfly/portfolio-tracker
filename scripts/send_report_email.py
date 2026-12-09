@@ -63,6 +63,7 @@ import sys
 
 from email.header import Header
 from email.mime.application import MIMEApplication
+from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
@@ -74,7 +75,30 @@ sys.path.insert(0, ROOT)
 from config.settings import NOTIFICATION_CONFIG  # noqa: E402
 
 # 报告若被降级标记（数据源日期不一致），邮件一律不发送。
-from src.utils.enhanced_report import DEGRADED_MARKER  # noqa: E402
+# inline_charts_for_mail：HTML 里的相对图表路径 → cid:，图表作为 related 部件内嵌，
+# 避免在邮件正文中夹带 base64 图片（同时保留附件 HTML 的可直接打开性）。
+from src.utils.enhanced_report import DEGRADED_MARKER, inline_charts_for_mail  # noqa: E402
+
+def attach_mail_body(msg, text_body, html_body, inline_images=None):
+    """把纯文本/HTML 正文与 CID 内嵌图表挂到 msg（multipart/mixed）上。
+
+    related 层承载图表；``inline_images`` 为空时退化为只有 alternative 层，
+    与原实现等价。图表以 MIMEImage 附带 Content-ID，HTML 用 ``cid:`` 引用，
+    因此邮件正文中不含任何 base64 图片数据。
+    """
+    related = MIMEMultipart("related")
+    alt = MIMEMultipart("alternative")
+    alt.attach(MIMEText(text_body, "plain", "utf-8"))
+    alt.attach(MIMEText(html_body, "html", "utf-8"))
+    related.attach(alt)
+    for cid, data in inline_images or []:
+        img = MIMEImage(data, _subtype="png")
+        img.add_header("Content-ID", "<%s>" % cid)
+        img.add_header("Content-Disposition", "inline", filename="%s.png" % cid)
+        related.attach(img)
+    msg.attach(related)
+    return msg
+
 
 # 收盘时刻：smart_report 生成时间早于该时刻的视为盘中稿，不得当作收盘稿发送。
 CLOSE_HOUR = 15
@@ -522,11 +546,13 @@ def main() -> int:
 
     # 邮件正文现场生成（默认浅色，贴合邮件客户端白底；--theme dark 可发深色版），不覆盖 dashboard 的 latest_report
     theme_label = "浅色" if theme == "light" else "深色"
+    _chart_images = {}  # 现场生成时由 builder 填充；退回已有报告时保持空
     try:
         from src.utils.enhanced_report import EnhancedReportBuilder, ReportDataInconsistentError
         builder = EnhancedReportBuilder(str(DATABASE_PATH), theme=theme)
         # strict=True: 数据源日期不一致时抛错，而不是悄悄给出一份拼接报告
         html_body = builder.build_full_report(news_data=None, strict=True)
+        _chart_images = dict(getattr(builder, "chart_images", {}) or {})
         # 邮件版用 email_report_ 前缀，避免干扰 find_latest("enhanced_report_*.html") 的日期解析
         mail_name = f"email_report_{report_date.replace('-', '')}_{theme}.html"
         from pathlib import Path as _Path
@@ -549,6 +575,18 @@ def main() -> int:
         _log(f"[CRITICAL] 待发正文含降级标记({DEGRADED_MARKER})，数据不完整，拒绝发送 {report_date} 日报")
         _record_not_sent(f"待发正文含降级标记({DEGRADED_MARKER})，{report_date} 日报未发送")
         return 1
+
+    # 图表以独立 PNG 落盘 + 邮件 CID 内嵌：正文 HTML 不含 base64 图片，
+    # 附件 HTML 仍可用相对路径在同目录直接打开。文件名带数据日期，不与历史报告串图。
+    _report_dir = os.path.dirname(os.path.abspath(html_path))
+    for _name, _data in _chart_images.items():
+        if 'src="%s"' % _name in html_body:
+            with open(os.path.join(_report_dir, _name), "wb") as _f:
+                _f.write(_data)
+    html_body_mail, inline_images = inline_charts_for_mail(
+        html_body, images=_chart_images, fallback_dir=_report_dir)
+    if inline_images:
+        _log(f"图表以 CID 内嵌：{len(inline_images)} 张，正文无 base64 图片")
 
     _prefix = None
     _fallback = None
@@ -579,11 +617,8 @@ def main() -> int:
     _suffix = "（收盘日报·盘前补发）" if is_premarket else "（收盘日报）"
     msg["Subject"] = Header(f"投资组合智能分析报告 · {report_date}{_suffix}", "utf-8")
 
-    # 正文：纯文本兜底 + HTML 可视化（多部分备选，客户端择优显示）
-    alt = MIMEMultipart("alternative")
-    alt.attach(MIMEText(text_body, "plain", "utf-8"))
-    alt.attach(MIMEText(html_body, "html", "utf-8"))
-    msg.attach(alt)
+    # 正文：纯文本兜底 + HTML 可视化；图表以 CID 内嵌到 related 层
+    attach_mail_body(msg, text_body, html_body_mail, inline_images)
 
     # 附件：HTML 可视化报告 + MD 文字摘要（满足"可视化报告作为附件"）
     for p in (html_path, md_path):

@@ -171,6 +171,37 @@ def build_prediction_base(conn=None, backfill_ohlcv: bool = True,
             conn.close()
 
 
+def rebuild_features_after_ohlcv(conn=None, as_of: Optional[str] = None,
+                                 log=print) -> dict:
+    """OHLCV 兜底补齐后重算 etf_features，消除「尾部行少最后一根收益」的错配。
+
+    根因（2026-12-09 系统全面检查 Gate1）：18:00 主链行情源降级导致当日
+    etf_price_history 缺行，build_feature_matrix 按「缺最后一根 qfq 收益」算出
+    vol_20d 并入库；21:05 / 次日 7:20 兜底链路补齐行情后，库内存量与当前代码
+    现算值不一致（test_stored_features_scale_matches_recompute 失败）。
+
+    本函数供兜底脚本在行情 upsert 之后调用：用当前库内行情全量重算特征，
+    按 (date, code) 幂等覆盖。历史行现算值与存量一致，实际只有尾部受影响行变化。
+    只动 etf_features，不动 etf_forward_returns（标签口径另案核查）。
+    """
+    own_conn = False
+    if conn is None:
+        from src.utils.database import get_db_connection
+        conn = get_db_connection()
+        own_conn = True
+    try:
+        codes = resolve_target_codes(conn)
+        target = as_of or conn.execute(
+            "SELECT MAX(date) FROM portfolio_snapshots").fetchone()[0]
+        feat = build_feature_matrix(conn, codes, as_of=target)
+        n = upsert_features(conn, feat)
+        log(f"[Base] OHLCV 补齐后特征重算 {n} 行（截止 {target}，{len(codes)} 只）")
+        return {"feature_rows": n, "as_of": target, "codes": len(codes)}
+    finally:
+        if own_conn:
+            conn.close()
+
+
 def _main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     from src.utils.database import get_db_connection

@@ -53,6 +53,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from config.settings import DATABASE_PATH  # noqa: E402
+from src.utils.db_schema import validate_industry_alloc_row  # noqa: E402
 
 TABLE = "etf_industry_alloc"
 SOURCE_TAG = "em_akshare"
@@ -199,6 +200,15 @@ def refresh(conn, codes, year: str, sleep: float = 0.4):
         conn.execute(
             f"DELETE FROM {TABLE} WHERE code=? AND report_date=?", (code, latest))
         for ind, w, mv in rows:
+            # 与 save_to_db / neodata 兜底共用同一值域契约，防止列错位行再次入库。
+            reason = validate_industry_alloc_row({
+                "code": code, "industry": ind, "weight_pct": w,
+                "market_value": mv, "report_date": latest,
+                "updated_at": now_str, "source": SOURCE_TAG,
+            })
+            if reason:
+                _log(f"  [{i}/{len(codes)}] {code} 跳过非法行 {ind}: {reason}")
+                continue
             conn.execute(f"""
                 INSERT OR REPLACE INTO {TABLE}
                     (code, industry, weight_pct, market_value, report_date,

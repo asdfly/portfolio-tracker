@@ -1,4 +1,7 @@
+import math
+import re
 import sqlite3
+from datetime import datetime
 """
 数据库 Schema 定义 - 所有表的 DDL 集中管理。
 
@@ -7,6 +10,61 @@ import sqlite3
   - 表结构变更需同步更新此文件
   - DataQualityChecker 等监控模块从此模块读取表注册信息
 """
+
+# ============================================================
+#  etf_industry_alloc 写入值域契约
+# ============================================================
+# 背景（2026-12-09 系统全面检查 P1）：表内曾出现 13 行「列错位」垃圾——
+# industry 存报告期日期、report_date 存 ETF 代码、weight_pct/market_value 全 NULL、
+# source/updated_at 也为空。UNIQUE(code, industry, report_date) 约束正确，
+# 但 SQLite 不会替你校验「值放进了哪一列」，故须在写入侧统一拦截。
+#
+# 设计内例外：neodata 兜底链路用 'neodata_latest' 作为报告期标签（见
+# scripts/backfill/backfill_etf_holdings_alloc_neodata.py::NEO_REPORT_DATE），
+# 消费端 scripts/research/attribute_sector_exposure.py 已显式过滤非日期格式。
+# 因此该占位值白名单放行，不能一刀切要求 YYYY-MM-DD —— 否则会打断兜底链路。
+_INDUSTRY_ALLOC_PLACEHOLDER_DATES = frozenset({"neodata_latest"})
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_CODE_RE = re.compile(r"\d{6}")
+
+
+def validate_industry_alloc_row(values) -> str | None:
+    """校验一行 etf_industry_alloc 待写入值；返回错误原因，None 表示可写入。
+
+    只做「值域与列语义」校验，不查库、不改写 values。适用于所有写入入口
+    （save_to_db / refresh 脚本 / neodata 兜底脚本），避免各自实现漂移。
+    """
+    values = values or {}
+    code = str(values.get("code") or "").strip()
+    industry = str(values.get("industry") or "").strip()
+    rd = str(values.get("report_date") or "").strip()
+    weight = values.get("weight_pct")
+
+    if not _CODE_RE.fullmatch(code):
+        return "code 非 6 位数字"
+    if not industry:
+        return "industry 为空"
+    if _DATE_RE.fullmatch(industry):
+        return "industry 是日期（疑似列错位）"
+    if _CODE_RE.fullmatch(industry):
+        return "industry 是证券代码（疑似列错位）"
+    if rd not in _INDUSTRY_ALLOC_PLACEHOLDER_DATES:
+        if not _DATE_RE.fullmatch(rd):
+            return "report_date 非 YYYY-MM-DD 且非白名单占位"
+        try:
+            datetime.strptime(rd, "%Y-%m-%d")
+        except ValueError:
+            return "report_date 非法日期"
+    if weight is None:
+        return "weight_pct 为空（无数值的行不入库）"
+    try:
+        wf = float(weight)
+    except (TypeError, ValueError):
+        return "weight_pct 非数值"
+    if not math.isfinite(wf):
+        return "weight_pct 非有限数"
+    return None
+
 
 # ============================================================
 #  表 DDL 列表

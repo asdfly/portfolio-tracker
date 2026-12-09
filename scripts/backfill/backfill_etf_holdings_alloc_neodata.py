@@ -13,9 +13,9 @@ etf_top_holdings / etf_industry_alloc 的「连接器 + MCP 兜底」回填 / �
   - etf_top_holdings: UNIQUE(code, stock_code, quarter)
       → neodata 报告期未知(fund_report_date=null)，统一标 quarter="neodata_latest"，
         与主源 Q1 2026 快照不冲突，INSERT OR IGNORE 平行补一份"最新可得"快照（真·补缺口）。
-  - etf_industry_alloc: UNIQUE(code, industry)  —— 每行业仅一行，无时间维度
+  - etf_industry_alloc: UNIQUE(code, industry, report_date)（2026-10-14 重建后）
       → 严禁覆盖主源季度披露数据。策略：
-        (1) 仅当 (code,industry) 在主源中**完全缺失**时才 INSERT neodata（补真缺口）；
+        (1) 仅当 (code,industry,report_date) 在主源中**完全缺失**时才 INSERT neodata（补真缺口）；
         (2) 主源已有行则跳过，仅在 --verify 中量化权重漂移（时效性陈旧判据）。
 
 实测结论（本轮）：neodata 权重对 EM Q1 2026 锚点显著漂移（如 512010 药明康德
@@ -39,6 +39,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from config.settings import DATABASE_PATH  # noqa: E402
+from src.utils.db_schema import validate_industry_alloc_row  # noqa: E402
 
 SOURCE = "neodata_mcp"
 SEED_HOLDINGS = "etf_top_holdings_neodata.json"
@@ -117,9 +118,21 @@ def upsert_alloc(seed_dir, dry_run):
         for code, info in seed["etfs"].items():
             for ind in info["industries"]:
                 name = ind["industry"]
+                # 统一值域校验：拦住「industry 存日期 / report_date 存代码 / 数值全 NULL」
+                # 这类列错位行；'neodata_latest' 是白名单占位，不受影响。
+                reason = validate_industry_alloc_row({
+                    "code": code, "industry": name,
+                    "weight_pct": ind.get("weight_pct"),
+                    "report_date": NEO_REPORT_DATE,
+                })
+                if reason:
+                    print(f"[alloc] 跳过非法行 {code}/{name}: {reason}")
+                    skipped += 1
+                    continue
+                # 必须带 report_date：否则跨报告期同名行业会被误判为「主源已有」而跳过。
                 exists = conn.execute(
-                    "SELECT 1 FROM etf_industry_alloc WHERE code=? AND industry=?",
-                    (code, name)).fetchone()
+                    "SELECT 1 FROM etf_industry_alloc WHERE code=? AND industry=? AND report_date=?",
+                    (code, name, NEO_REPORT_DATE)).fetchone()
                 if exists:
                     skipped += 1  # 主源已有 -> 仅验证，不覆盖
                     continue
