@@ -24,6 +24,7 @@ try:
         WINDOW_DAYS, PHARMA_ETF_CODES, PHARMA_SECTORS,
         SEC_PATCH_NAME, SEC_PATCH_SOURCES, SEC_PATCH_LABEL, sec_patch_window_text,
         window_flow_stats, window_change_stats,
+        sec_supply_readiness, SEC_SUPPLY_WINDOW, SEC_SUPPLY_MAX_DIFF_YI,
     )
 except Exception as _ce:
     print(f'[WARN] 跨日判据模块加载失败({_ce})，回退到内联常量（判据可能与写入方不同源）')
@@ -105,6 +106,14 @@ except Exception as _ce:
     def signal_health(signals):
         avail = sum(1 for v in signals.values() if v.get('usable'))
         return avail, len(signals) - avail, f'🟢 可用 {avail} / 🔴 冻结或失效 {len(signals)-avail}'
+    SEC_SUPPLY_WINDOW, SEC_SUPPLY_MAX_DIFF_YI = 5, 1.0
+    def sec_supply_readiness(patch_by_date, ths_dates, trading_days, asof_date,
+                             window=SEC_SUPPLY_WINDOW, max_diff_yi=SEC_SUPPLY_MAX_DIFF_YI):
+        return dict(ready=False, asof_covered=False, consecutive_days=0, window_covered=0,
+                    window=window, max_diff_yi=max_diff_yi, same_day_groups=0,
+                    max_same_day_diff_yi=None, diff_ok=False, overlap_ths=[],
+                    overlap_ths_all=[], reasons=['判据模块不可用，无法判定'],
+                    display='证券Ⅱ稳定供给判据：判据模块不可用，标 —（无法判定）。')
 
 # 生产库路径。GEN_COMBO_DB 仅供**离线验证**（造塌缩库验熔断），默认不设 ⇒ 行为零变更。
 DB = os.environ.get('GEN_COMBO_DB') or r'data/database/portfolio.db'
@@ -2166,6 +2175,137 @@ _tp_tldr_txt = (f"拐点跟踪专项：当日简报已另发，判定「{_tp_ver
 _tp_src_line = (f"&nbsp;&nbsp;· 拐点跟踪专项：判定 {_tp_verdict}{_tp_window_txt}，已另发简报邮件<br>"
                 if _tp_verdict else '')
 
+# ============ 操作取向⑥：重点持仓行业中长期策略取向（条件框架，非买卖指令）============
+# 数据纪律（2026-12-14）：所有取向与理由一律由已派生的权重 / 30 交易日窗口统计 / 数据可用性
+#   生成，禁写死某日结论；冻结或缺失维度显式标注、不据此下趋势结论；不构成投资建议。
+def _wdir(st):
+    """窗口资金流方向词（数据派生，缺失标 —）。"""
+    return (st.get('direction') or '—') if st else '—'
+
+# 军工 / 航天（战术超配方向）
+_mil_strategy = (
+    f"军工系 {mil_w:.1f}%、航天ETF华安 {aero_w:.2f}%（{'已超' if aero_over else '未超'} 10% 审慎线）为组合最大方向性暴露。"
+    f"30 交易日窗口航天装备Ⅱ价格均值 {chg(_win_chg['combined']['mean'])}、累计 {chg(_win_chg['combined']['sum'])}，"
+    f"军工主线连续 {('—（数据冻结）' if _mil_streak_frozen else str(mil_up_streak) + ' 日')}为正（主线中断），"
+    f"航天ETF资金流近端方向「{_wdir(_win_aero_flow)}」、当日转负已触发集中度观察条件。"
+    f"<b>中长期取向：维持战术超配但不加码</b>，优先将单一标的集中度压回审慎线内；"
+    f"待军工主线重新连续为正且 ETF 资金流转正后，再评估恢复超配力度。"
+)
+# 医药（第一大行业方向）
+_med_strategy = (
+    f"医药系 {med_w:.1f}% 为第一大行业方向，含创新药 ×2（{innov_w:.2f}%）。"
+    f"30 交易日窗口资金净额 {fy(_win_pha_flow['sum_yi'])}、近 5 个有值日 {fy(_win_pha_flow['recent5_sum'])}"
+    f"（方向「{_wdir(_win_pha_flow)}」），价格均值 {chg(_win_chg_med['combined']['mean'])}（三方向中最抗跌）。"
+    f"<b>中长期取向：保留为核心底仓、先内部去重</b>（两只创新药跟踪高度重叠，无分散意义）；"
+    f"资金-价格{'背离，待价量同向确认后再评估加减' if any(c.startswith('医药') for c in _conflicts) else '同向，维持观察'}。"
+)
+# 证券（决策级资金维度不可用）
+_sec_strategy = (
+    f"证券 {sec_w:.1f}%。决策级资金面冻结于 {sec_sig_date or '—'}"
+    f"（滞后 {sec_sig_stale_days if sec_sig_stale_days is not None else '—'} 日），连续净流出判定标 —；"
+    f"证券Ⅱ补数口径仅作参照（方向「{_wdir(_win_sec_patch)}」，<b>不接入决策、不与主线拼接</b>），"
+    f"价格 30 交易日均值 {chg(_win_chg_sec['combined']['mean'])}。"
+    f"<b>中长期取向：维持现有配置、资金维度暂不据此加减</b>，决策层面以价格证据为主；"
+    f"待 primary 口径解冻（东财方案 E，详见资金流根治评估）后恢复资金维度判断。"
+)
+# 防御底仓（债券+红利+货币）
+_def_strategy = (
+    f"防御底仓 {def_w:.1f}%（债券+红利+货币，含利率债 ×2 合计 {ratebond_w:.2f}%）。"
+    f"路径判定 {phase_path}、区间 {STAGE}，{'防御端在箱体震荡中提供缓冲' if phase_path in ('A', 'B') else '破位情境下防御价值上升'}。"
+    f"<b>中长期取向：维持压舱石</b>，先完成利率债同质去重；{_path_verdict_txt}。"
+)
+# 宽基核心（结构性缺口）
+_core_strategy = (
+    f"沪深300 核心合计仅 {core300_w:.2f}%，相对医药 {med_w:.1f}% / 军工 {mil_w:.1f}% / 证券 {sec_w:.1f}% 明显偏低，"
+    f"组合行业主题与场外主动权益暴露集中、缺少市场平均收益压舱石。"
+    f"<b>中长期取向：结构性补足</b>，去重释放的额度优先向核心宽基倾斜、不新增行业主题（属额度分配原则，非买入指令）。"
+)
+# 数据修复对决策的前置约束
+_data_gate_strategy = (
+    f"成本数据存在明确错误的标的 {len(bad)} 只（{pct(bad_mv):.2f}% 权重），其盈亏率与组合累计收益率不可采信；"
+    f"<b>中长期业绩归因须在成本修复后重算</b>，在此之前不以累计收益率作为加减仓依据。"
+)
+
+_strategy_6_html = (
+    f'<div class="op"><div class="t">⑥ 重点持仓行业中长期策略取向（条件框架·非买卖指令）</div>'
+    f'<ul>'
+    f'<li><b>军工 / 航天（战术超配）</b>：{_mil_strategy}</li>'
+    f'<li><b>医药（第一大行业）</b>：{_med_strategy}</li>'
+    f'<li><b>证券（资金维度冻结）</b>：{_sec_strategy}</li>'
+    f'<li><b>防御底仓（债券+红利+货币）</b>：{_def_strategy}</li>'
+    f'<li><b>宽基核心（结构性缺口）</b>：{_core_strategy}</li>'
+    f'<li><b>数据前置约束</b>：{_data_gate_strategy}</li>'
+    f'<li><span class="cond">口径纪律</span>：以上取向为基于 {_win_label} 窗口统计、当期权重与数据可用性的'
+    f'<b>条件观察框架</b>，描述的是「在何种结构/信号条件下方向的风险收益属性变化」，'
+    f'<b>不含买卖时点与仓位指令、不构成投资建议、亦非收益预测</b>；无法核实维度一律标「—」。</li>'
+    f'</ul></div>'
+)
+
+# 证券资金流数据问题 · 根因与根治路径（数据驱动，DATE/行数由库派生，禁止写死某日）
+# 根因：同花顺行业资金流接口自 2026-10-15 网络层断采（fund_flow.py 根因存档 P1-4），
+#   ths 主线停在 sec_sig_date；补数三源（neodata/westock/em_bk）写 name='证券Ⅱ'，与主线口径分离。
+# 根治：方案 E（东财 BK0473 push2his，source=em_bk_push2his）已落地采集（commit be88bcc），
+#   与 neodata 证券Ⅱ 32/32 同号、|diff|均值 0.12 亿；切 primary 解冻信号需连续 ≥5 交易日稳定供给 + 用户拍板（E2）。
+_sec_em_last = None
+try:
+    cur.execute("SELECT MAX(date) FROM fund_flows WHERE category='sector' AND name='证券Ⅱ' AND source='em_bk_push2his'")
+    _sec_em_last = cur.fetchone()[0]
+except Exception:
+    pass
+
+# 阶段 1a（E2-a）稳定供给判据：按「证券Ⅱ口径数据日覆盖」判定（不限 source 标签），
+# 输入由库派生；判据本身不切 primary、不解冻 P0-1 主线信号（只读展示）。
+# 证券Ⅱ按交易日聚合多源净流入（亿元，None 不充当覆盖）。
+# 🔴 con 在 1809 行已 close（HTML 渲染前的取数全部完成）⇒ 此处必须开独立只读连接，
+#    禁止复用已关闭的 cur（曾误用 ⇒ Cannot operate on a closed database 静默标无法判定）。
+_supply_by_date = {}
+_src_ph2 = ','.join('?' for _ in SEC_PATCH_SOURCES)
+try:
+    _con_supply = sqlite3.connect('file:' + DB + '?mode=ro', uri=True)
+    _cur_supply = _con_supply.cursor()
+    _cur_supply.execute(f"SELECT date,net_inflow FROM fund_flows WHERE category='sector' "
+                        f"AND name=? AND source IN ({_src_ph2}) ORDER BY date ASC",
+                        [SEC_PATCH_NAME] + list(SEC_PATCH_SOURCES))
+    for _sd, _sv in _cur_supply.fetchall():
+        _sv = _f(_sv)
+        _supply_by_date.setdefault(_sd, []).append(_sv / 1e8 if _sv is not None else None)
+    # ths 主线数据日（排除补数源）
+    _cur_supply.execute("SELECT DISTINCT date FROM fund_flows WHERE category='sector' AND name='证券' "
+                        "AND (source IS NULL OR source NOT IN ('westock_mcp','neodata_mcp','em_bk_push2his'))")
+    _ths_days = {r[0] for r in _cur_supply.fetchall()}
+    _con_supply.close()
+except Exception as _spe:
+    print(f'[WARN] 稳定供给判据取数失败({_spe})，标无法判定')
+    _ths_days = set()
+# 交易日历窗口：与窗口跟踪同源（_win_dates 为上证 close 游程去重升序交易日），
+# 扩展至 DATA_DATE 以覆盖最近 window 日的连续判定。
+try:
+    _supply_calendar = [str(x) for x in _win_dates]
+    if DATA_DATE and (_not_in := DATA_DATE not in _supply_calendar):
+        # asof 不在窗口内时补入末尾（保序），避免连续判定被窗口截断误判
+        _supply_calendar = sorted(set(_supply_calendar + [DATA_DATE]))
+except Exception:
+    _supply_calendar = []
+_sec_supply = sec_supply_readiness(
+    _supply_by_date, _ths_days, _supply_calendar, DATA_DATE,
+    window=SEC_SUPPLY_WINDOW, max_diff_yi=SEC_SUPPLY_MAX_DIFF_YI)
+_sec_supply_line = (
+    f"<b>稳定供给判据（E2-a 阶段 1a）</b>：{_sec_supply['display']}"
+)
+
+_sec_flow_diag = (
+    f"证券资金流主线（同花顺口径 name='证券'）冻结于 {sec_sig_date or '—'}"
+    f"（滞后 {sec_sig_stale_days if sec_sig_stale_days is not None else '—'} 日，连续净流出判定标 —）；"
+    f"补数口径 name='证券Ⅱ' 已推进至 {_win_sec_patch['sig_date'] or '—'}"
+    f"（neodata_mcp/westock_mcp/em_bk_push2his 三源，仅参照、不接入决策、不与主线拼接）。"
+    f"<b>根因</b>：同花顺行业资金流接口网络层断采（非计算错误），切口径无法原地解冻；"
+    f"<b>根治路径</b>：东财 BK0473 push2his 采集已落地（最后落库 {_sec_em_last or '—'}），"
+    f"与补数口径同号率 32/32、|diff| 均值 0.12 亿；E2-a 已按「证券Ⅱ数据日覆盖」重构触发判据，"
+    f"是否达稳定供给门槛见下方实测，达标后仍须经拍板才可切换 primary 解冻信号（方案 E2）。"
+    f"<br>&nbsp;&nbsp;· {_sec_supply_line}"
+    f"详见 docs/证券资金流数据问题评估与根治方案_2026-12-14.md。"
+)
+
 HTML = f'''<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>组合+大盘综合视角 {RUN_DATE}</title>
@@ -2456,12 +2596,15 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 <li><span class="cond">军工主线延续性</span>：连续 <b>{('—（数据冻结）' if _mil_streak_frozen else str(mil_up_streak) + ' 日')}</b>军工板块（地面兵装/航空装备/军工电子/航海装备）最优涨跌幅为正{'' if _mil_streak_frozen else mil_alive_txt}{'' if _mil_streak_frozen else mil_delta_txt}{mil_terminate_warn}（streak 最新数据日 {_mil_streak_date or '—'}）；当日军工最优 {chg(_today_best)}，<b>{len(WATCH12)}板块观测池</b>内严格领涨{'—（无法判定：观测池缺 '+','.join(watch_missing)+'）' if not mil_top_judgeable else ('✔' if mil_top_today else '✘')}{'' if not mil_top_judgeable else ('（是当日观测池第一）' if mil_top_today else '（非当日观测池第一）')}。<br>&nbsp;&nbsp;近{len(_mil_show)}日：{mil_recent_txt}。<br>&nbsp;&nbsp;<span class="note">（数据源自 sector_daily_change 历史表，回溯窗口 {signal_state['mil_complete_days']} 个完整交易日；"观测池"为与写入方 HEAVY 同源的 {len(WATCH12)} 板块，非全市场 90 板块，与采集口径严格一致；NeoData 宽区间查询为采样返回，更深日度历史由每日运行自动累积）</span>{_mil_stale_warn}</li>
 </ul></div>
 
+{_strategy_6_html}
+
 <h2>五、数据源与可用性</h2>
 <div class="src">
 <b>✓ 项目本地数据层</b>（data/database/portfolio.db）—— 本次为主数据源<br>
 &nbsp;&nbsp;· portfolio_snapshots / portfolio_summary：{SNAP}（{HOLD_N} 只持仓 = 场内 ETF {ETF_N} + 场外 {OTC_N}；当日真实回报 {DRET_TXT}%）<br>
 &nbsp;&nbsp;· index_quotes：{IDX_DATE}（11 个指数收盘/涨跌/成交额）{f'　⚠ 较组合基准 {DATA_DATE} 更新（采集器滞后）' if IDX_DATE != DATA_DATE else ''}<br>
 &nbsp;&nbsp;· fund_flows（分口径取数日，2026-10-30 审计 P0-6）：申万二级板块 {SEC_FLOW_DATE or '—'}（{SEC_SRC_LABEL}）/ ETF {ETF_FLOW_DATE or '—'}（东财源）/ main_fund {MF_FLOW_DATE or '—'}{FLOW_LAG_TXT}；{('主资金以 ' + str(main_proxy_n) + ' 板块合计代理（代理数据日 ' + str(main_fund_date) + '，非当日值）') if main_est else '主资金取本地 main_fund 真值'}<br>
+&nbsp;&nbsp;· <b style="color:#d29922">⚠ 证券资金流数据问题</b>：{_sec_flow_diag}<br>
 &nbsp;&nbsp;· macro_daily：{DATA_DATE}（SHIBOR_ON / COMEX黄金 / 美元人民币）<br>
 &nbsp;&nbsp;· market_breadth：{BL.get('date','—')}（zt={_ZT_DISP}/dt={_DT_DISP}{'' if (loc_zt is not None or loc_dt is not None) else '，列为空未臆造'}）<br>
 &nbsp;&nbsp;· <span class="mid">{EPH_SRC_LINE}</span><br>

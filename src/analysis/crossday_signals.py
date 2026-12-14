@@ -255,6 +255,144 @@ SEC_PATCH_SOURCES = ('neodata_mcp', 'westock_mcp', 'em_bk_push2his')
 SEC_PATCH_LABEL = '证券Ⅱ补数口径（neodata_mcp+westock_mcp+em_bk_push2his）'
 
 
+# ---------------- 阶段 1a：证券Ⅱ稳定供给判据（E2-a，不切 primary / 不解冻信号） ----------------
+# 触发判据从「em_bk 源标签连续供给」改为「证券Ⅱ口径按交易日连续覆盖（不限 source 标签）」。
+# 架构成因（2026-12-14 诊断）：collect_sector_fund_flow_em() 幂等守卫「同日已有任何 source
+# 行则跳过」使 em_bk 源在 westock 先写入当日后必然写 0 行 ⇒ 按源标签计永远无法连续供给。
+# 四项条件缺一不可（详见 docs/证券资金流数据问题评估与根治方案_2026-12-14.md 第六节）：
+#   ① 以基准日结尾、按交易日连续覆盖 ≥ window 日（看数据日覆盖，不看单一 source 标签）
+#   ② 基准日当日已覆盖（最新日缺席则「稳定供给」无从谈起）
+#   ③ 窗口内同日多源 |diff| < max_diff_yi（口径稳定；差异用同日 max−min 度量）
+#   ④ 切换点后最近 window 窗口内证券Ⅱ与 ths 主线零同日重叠（禁跨口径拼 streak，重现 P1-2
+#      静默污染）。注意 E1 东财历史回填段（09-29~10-15）与 ths 有 8 日并存，属切换前的
+#      既成事实，只作透明披露、不阻断判据——否则 ready 永不可达，重演源标签判据错误。
+# 🔴 边界：ready=True 仅表示「稳定供给验证达标，可进入阶段 2 拍板」；本函数**不修改
+#    SOURCE_POLICY、不切 primary、不解冻主线信号**（P0-1 闸门始终 retained）。
+SEC_SUPPLY_WINDOW = 5
+SEC_SUPPLY_MAX_DIFF_YI = 1.0
+
+
+def sec_supply_readiness(patch_by_date, ths_dates, trading_days, asof_date,
+                         window=SEC_SUPPLY_WINDOW, max_diff_yi=SEC_SUPPLY_MAX_DIFF_YI):
+    """证券Ⅱ口径「稳定供给」判据（阶段 1a / E2-a）。
+
+    纯函数：不连库、不写库、不改 SOURCE_POLICY。所有输入由调用方（gen 侧）从生产库聚合。
+
+    patch_by_date: {date_str: [net_inflow_yi, ...]} 证券Ⅱ口径按交易日聚合的多源值，**不限
+                   source 标签**（neodata_mcp / westock_mcp / em_bk_push2his 任一有值即算覆盖）；
+                   值为 None 表示该日有行但无数值（不充当覆盖）。
+    ths_dates:     主线 name='证券'（ths 口径，排除补数源）的数据日集合，用于零重叠检查。
+    trading_days:  升序交易日字符串列表（调用方按交易日历构建），用于「连续覆盖」计数。
+    asof_date:     组合数据基准日（最新应有数据的交易日）。
+    window:        连续覆盖交易日阈值（默认 5）。
+    max_diff_yi:   同日多源差异容差（亿元，默认 1；|diff| 严格小于才算稳定）。
+
+    返回 dict：
+      ready            四项条件全满足才 True（仅表「达标可拍板」，不自动切源）
+      asof_covered     基准日是否被证券Ⅱ口径覆盖
+      consecutive_days 以基准日结尾、按交易日倒推的连续覆盖天数（遇首个缺日即停）
+      window_covered   最近 window 个交易日内被覆盖的天数（显式计缺，不插值）
+      window / max_diff_yi / same_day_groups / max_same_day_diff_yi  判据参数与实测值
+      diff_ok          窗口内同日多源差异是否全部 < max_diff_yi（无同日多源时 True 且显式标注）
+      overlap_ths      最近 window 窗口内证券Ⅱ ∩ ths 同日重叠（应为空；非空即拒，禁拼接）
+      overlap_ths_all  全历史证券Ⅱ ∩ ths 同日重叠（E1 回填既成事实，透明披露、不阻断）
+      reasons          未达标原因列表（ready=True 时为空）
+      display          一行中文结论（数字显式；缺项标「—」，不静默）
+    """
+    reasons = []
+    trading_days = [str(d) for d in (trading_days or []) if d is not None]
+    asof = str(asof_date) if asof_date is not None else None
+    patch = patch_by_date or {}
+
+    if not trading_days:
+        return {
+            'ready': False, 'asof_covered': False, 'consecutive_days': 0,
+            'window_covered': 0, 'window': window, 'max_diff_yi': max_diff_yi,
+            'same_day_groups': 0, 'max_same_day_diff_yi': None, 'diff_ok': False,
+            'overlap_ths': [], 'overlap_ths_all': [],
+            'reasons': ['交易日历为空，无法判定稳定供给'],
+            'display': '证券Ⅱ稳定供给判据：交易日历为空，标 —（无法判定）。',
+        }
+
+    covered_all = {d for d, vals in patch.items()
+                   if any(v is not None for v in (vals or []))}
+    window_days = trading_days[-window:] if window > 0 else []
+    window_covered = sum(1 for d in window_days if d in covered_all)
+
+    # 同日多源差异（仅窗口内，体现「持续」稳定；历史离群点不永久污染判据）
+    max_diff = None
+    same_day_groups = 0
+    diff_ok = True
+    for d in window_days:
+        vals = [v for v in patch.get(d, []) if v is not None]
+        if len(vals) >= 2:
+            same_day_groups += 1
+            spread = max(vals) - min(vals)
+            max_diff = spread if max_diff is None else max(max_diff, spread)
+            if spread >= max_diff_yi:
+                diff_ok = False
+
+    # 零同日拼接：判据只约束「切换点后的最近 window 窗口」——E1 东财 push2his 历史回填
+    #   自 09-29 起与 ths 主线（止于 10-15）有 8 日并存，属既成事实；若按全历史要求零
+    #   重叠会让 ready 永远不可达，重演「按 em_bk 源标签计不可达」的错误（2026-12-14
+    #   实测）。切换点后的干净连续序列才是 E2-a 要验证的对象，故 ready 判定用窗口内
+    #   重叠；全历史重叠仅透明披露，不阻断。
+    ths_set = {str(d) for d in (ths_dates or []) if d is not None}
+    overlap_all = sorted(covered_all & ths_set)
+    overlap = sorted(set(window_days) & ths_set & covered_all)
+
+    asof_covered = bool(asof and asof in covered_all)
+    consecutive = 0
+    if asof and asof in trading_days:
+        idx = trading_days.index(asof)
+        for d in reversed(trading_days[:idx + 1]):
+            if d in covered_all:
+                consecutive += 1
+            else:
+                break
+
+    checks = {
+        'asof_covered': asof_covered,
+        'consecutive_ok': consecutive >= window,
+        'diff_ok': diff_ok,
+        'no_ths_overlap': not overlap,
+    }
+    if not asof_covered:
+        reasons.append(f'基准日 {asof or "—"} 无证券Ⅱ数据')
+    if not checks['consecutive_ok']:
+        reasons.append(f'连续覆盖 {consecutive}/{window} 交易日'
+                       f'（最近 {window} 交易日覆盖 {window_covered}/{window}）')
+    if not diff_ok:
+        _d_txt = f'{max_diff:.2f}' if max_diff is not None else '—'
+        reasons.append(f'同日多源最大差值 {_d_txt} 亿 ≥ {max_diff_yi} 亿'
+                       f'（窗口内 {same_day_groups} 组同日多源）')
+    if overlap:
+        reasons.append(f'窗口内与 ths 主线同日重叠 {overlap}（禁跨口径拼接）')
+
+    ready = all(checks.values())
+    _md = f'{max_diff:.2f} 亿' if max_diff is not None else '—'
+    _ov_txt = ('窗口内零同日重叠' if not overlap else f'窗口内同日重叠 {overlap}')
+    _ov_all_txt = ('' if not overlap_all else
+                   f'（切换前历史段另有 {len(overlap_all)} 日与 ths 并存，仅披露不阻断）')
+    _verdict = ('四项条件达标，可进入阶段 2 拍板（本判据不自动切 primary、不解冻信号）'
+                if ready else '未达标：' + '；'.join(reasons))
+    display = (
+        f'证券Ⅱ稳定供给判据（按数据日覆盖、不限 source）：连续覆盖 {consecutive}/{window} 交易日，'
+        f'基准日 {asof or "—"}{"已覆盖" if asof_covered else "未覆盖"}，'
+        f'同日多源最大差值 {_md}（阈值 <{max_diff_yi} 亿，窗口内 {same_day_groups} 组），'
+        f'与 ths 主线{_ov_txt}{_ov_all_txt}；'
+        f'{_verdict}')
+
+    return {
+        'ready': ready, 'asof_covered': asof_covered,
+        'consecutive_days': consecutive, 'window_covered': window_covered,
+        'window': window, 'max_diff_yi': max_diff_yi,
+        'same_day_groups': same_day_groups, 'max_same_day_diff_yi': max_diff,
+        'diff_ok': diff_ok, 'overlap_ths': overlap, 'overlap_ths_all': overlap_all,
+        'reasons': reasons, 'display': display,
+    }
+
+
 def sec_patch_window_text(st, patch_label=SEC_PATCH_LABEL, fmt=None):
     """证券Ⅱ补数序列的窗口统计 → 一行 HTML 描述（历史参照，非决策信号）。
 
