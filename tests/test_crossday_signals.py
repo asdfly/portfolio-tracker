@@ -199,10 +199,14 @@ def test_aero_signal_state_sign_and_freshness():
 # ---------------- P1-A 源策略表 ----------------
 
 def test_source_policy_covers_all_crossday_signals():
-    """三个跨日信号都在策略表内；sec 显式排除补数源，aero 用 neodata_mcp。"""
+    """三个跨日信号都在策略表内；阶段 2 后 sec 切证券Ⅱ三源合并视图，aero 用 neodata_mcp。"""
     assert set(SOURCE_POLICY) == {'sec', 'aero', 'mil'}
-    assert 'westock_mcp' in SOURCE_POLICY['sec']['exclude_sources']
-    assert 'neodata_mcp' in SOURCE_POLICY['sec']['exclude_sources']
+    sec = SOURCE_POLICY['sec']
+    assert sec['name'] == '证券Ⅱ'
+    assert set(sec['include_sources']) == {'neodata_mcp', 'westock_mcp', 'em_bk_push2his'}
+    assert sec['primary'] == 'sec_multi_merge'
+    assert sec['merge_rule'] == 'mean_per_trading_day'
+    assert sec['legacy']['primary'] == 'ths' and sec['legacy']['last_date'] == '2026-10-15'
     assert SOURCE_POLICY['aero']['primary'] == 'neodata_mcp'
     assert SOURCE_POLICY['mil']['source'] == 'neodata_q4'
 

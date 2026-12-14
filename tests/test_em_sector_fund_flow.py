@@ -223,17 +223,20 @@ def test_report_patch_window_includes_em_source():
         assert "em_bk_push2his" in s
 
 
-def test_signal_gate_not_touched_by_em():
-    """🔴 E1 边界：主线 P0-1 判据的 _sec_raw 查询不得引入 em 源/证券Ⅱ（不切信号）。
+def test_stage2_decision_signal_uses_all_three_sources():
+    """🔴 阶段 2（2026-12-14）：decision 判据已切「证券Ⅱ」三源合并视图。
 
-    断言只作用于可执行行（剔除 # 注释行）：注释里出现「证券Ⅱ」是隔离设计说明，
-    不是查询语义——曾实测过断言误伤注释的夹具缺陷，此处显式规避。
+    E1 时（2026-12-01）曾断言 em 源不进主线；阶段 2 用户拍板切 primary 后，
+    em_bk_push2his 已成为新 primary 的组成源之一，断言同步更新为「三源全参与、
+    同日合并、不含 ths 旧主线硬编码排除」——非弱化，语义随决策前进。
     """
     import re
     gen = _src('scripts/gen_combo_report.py')
-    m = re.search(r"_sec_raw = \[\](.*?)_sec_state = sec_signal_state", gen, re.S)
+    m = re.search(r"_sec_multisrc_rows = \[\](.*?)_sec_state = sec_signal_state", gen, re.S)
     assert m is not None
     code_lines = [ln for ln in m.group(1).splitlines() if not ln.lstrip().startswith('#')]
     block = '\n'.join(code_lines)
-    assert 'em_bk_push2his' not in block      # 东财源不进主线判据
-    assert '证券Ⅱ' not in block               # 补数名不进主线判据
+    assert 'SEC_PATCH_SOURCES' in block       # 三源（含 em_bk_push2his）全参与
+    assert 'SEC_PATCH_NAME' in block          # name='证券Ⅱ'
+    assert 'merge_sources_by_day' in block    # 同日合并
+    assert "name='证券'" not in block         # 旧 ths 主线不进新判据

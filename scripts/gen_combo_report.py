@@ -25,6 +25,8 @@ try:
         SEC_PATCH_NAME, SEC_PATCH_SOURCES, SEC_PATCH_LABEL, sec_patch_window_text,
         window_flow_stats, window_change_stats,
         sec_supply_readiness, SEC_SUPPLY_WINDOW, SEC_SUPPLY_MAX_DIFF_YI,
+        merge_sources_by_day, sec_switch_note,
+        SEC_PRIMARY_SWITCH_DATE, SEC_PRIMARY_LABEL, SEC_PRIMARY_LEGACY, SEC_PRIMARY_MERGE_RULE,
     )
 except Exception as _ce:
     print(f'[WARN] 跨日判据模块加载失败({_ce})，回退到内联常量（判据可能与写入方不同源）')
@@ -114,6 +116,24 @@ except Exception as _ce:
                     max_same_day_diff_yi=None, diff_ok=False, overlap_ths=[],
                     overlap_ths_all=[], reasons=['判据模块不可用，无法判定'],
                     display='证券Ⅱ稳定供给判据：判据模块不可用，标 —（无法判定）。')
+    SEC_PRIMARY_SWITCH_DATE, SEC_PRIMARY_LABEL = '2026-12-14', '证券Ⅱ多源合并视图（neodata_mcp+westock_mcp+em_bk_push2his）'
+    SEC_PRIMARY_LEGACY = {'name': '证券', 'primary': 'ths', 'last_date': '2026-10-15'}
+    SEC_PRIMARY_MERGE_RULE = 'mean_per_trading_day'
+    def merge_sources_by_day(rows, rule=SEC_PRIMARY_MERGE_RULE):
+        buckets = {}
+        for d, yi, src in rows:
+            buckets.setdefault(d, []).append(yi)
+        out = []
+        for d in sorted(buckets, reverse=True):
+            vals = [v for v in buckets[d] if v is not None]
+            out.append((d, (sum(vals) / len(vals)) if vals else None))
+        return out
+    def sec_switch_note(switch_date=SEC_PRIMARY_SWITCH_DATE, legacy=SEC_PRIMARY_LEGACY,
+                        label=SEC_PRIMARY_LABEL, data_date=None):
+        _dd = f'；本报告数据基准日 {data_date}' if data_date else ''
+        return (f'口径切换点：自 {switch_date} 起，证券决策级资金面 primary 由 '
+                f'{legacy["primary"]} 口径（name=\'{legacy["name"]}\'，止于 {legacy["last_date"]}）'
+                f'切至 {label}；历史 {legacy["primary"]} 段不与新段拼 streak、不参与当前趋势判定{_dd}。')
 
 # 生产库路径。GEN_COMBO_DB 仅供**离线验证**（造塌缩库验熔断），默认不设 ⇒ 行为零变更。
 DB = os.environ.get('GEN_COMBO_DB') or r'data/database/portfolio.db'
@@ -1115,19 +1135,21 @@ def _sign(yi):
     return '正' if (yi is not None and yi > 0) else ('负' if (yi is not None and yi < 0) else '—')
 
 # ① 证券净流出连续天数（DB 以交易日为粒度，今日为起点逆向计数）
-# 🔴 信号数据日（2026-10-30 审计 P1-2）：sector 类自 2026-10-15 断采 ⇒ 本信号的「今日」值
-#    实际是 10-15 的流向，「与上期持平」会把数据冻结伪装成「连续未变」。必须记录真实数据日。
-_sec_raw = []
-# 信号序列保持同花顺口径：显式排除人工补数源。westock 行名「证券Ⅱ」本就不会命中
-# name='证券'，但禁依赖命名差异这种隐性隔离——未来某源若改用无后缀名即会静默混入
-# 「连续净流出天数」，把不同口径的流向接成一条序列。
-cur.execute("SELECT date,net_inflow FROM fund_flows WHERE category='sector' AND name='证券' "
-            "AND (source IS NULL OR source NOT IN ('westock_mcp','neodata_mcp')) "
-            "ORDER BY date DESC LIMIT 30")
-for _d, _v in cur.fetchall():
-    _v = _f(_v); _sec_raw.append((_d, _v/1e8 if _v is not None else None))
-# P0-1（2026-11-30）：证券信号状态交给判据模块；数据日≠基准日 ⇒ display='frozen'，
-# 渲染层禁用「当前 N 日 / 差 N 日」的冻结数字（冻结值不得充当当前值）。
+# 🔴 阶段 2（2026-12-14，E2-a 达标后用户拍板）：primary 由 ths「证券」（断采于 2026-10-15）
+#    切至「证券Ⅱ」多源合并视图（neodata_mcp+westock_mcp+em_bk_push2his）。历史 ths 段不拼 streak。
+# 🔴 同日多源须先按交易日合并（merge_sources_by_day）再判 streak，否则同日两条会被误计为
+#    连续 2 日（虚增 streak）——这是切源后最易静默出错处。E2-a 已验证同日 |diff|<1 亿且同号。
+# 🔴 数据纪律不降级：数据日≠基准日 ⇒ display='frozen'，渲染层禁用冻结数字（冻结值不得充当当前值）。
+_sec_multisrc_rows = []
+_src_ph_sec = ','.join('?' for _ in SEC_PATCH_SOURCES)
+cur.execute(f"SELECT date,net_inflow,source FROM fund_flows WHERE category='sector' "
+            f"AND name=? AND source IN ({_src_ph_sec}) ORDER BY date DESC LIMIT 120",
+            [SEC_PATCH_NAME] + list(SEC_PATCH_SOURCES))
+for _d, _v, _s in cur.fetchall():
+    _v = _f(_v)
+    _sec_multisrc_rows.append((_d, _v/1e8 if _v is not None else None, _s))
+_sec_raw = merge_sources_by_day(_sec_multisrc_rows, rule=SEC_PRIMARY_MERGE_RULE)
+_sec_primary_now = 'sec_multi_merge'   # 口径标识（供跨期对比识别，下期 sidecar 继承）
 _sec_state = sec_signal_state(_sec_raw, DATA_DATE, threshold=3)
 sec_sig_date = _sec_state['sig_date']
 sec_out_streak = _sec_state['streak']
@@ -1186,6 +1208,7 @@ signal_state = {
     'sec_sig_date': sec_sig_date,
     'sec_signal_usable': sec_signal_usable, 'sec_sig_stale_days': sec_sig_stale_days,
     'sec_display': sec_display,
+    'sec_primary': _sec_primary_now, 'sec_primary_switch_date': SEC_PRIMARY_SWITCH_DATE,
     'aero_sign': aero_sign, 'aero_today_yi': aero_today_yi, 'aero_prev_sign': aero_prev_sign,
     'aero_sig_date': aero_sig_date,
     'aero_signal_usable': aero_signal_usable, 'aero_sig_stale_days': aero_sig_stale_days,
@@ -1380,7 +1403,14 @@ _aero_stale_warn = (f'<span style="color:#e3a33c">⚠ 航天ETF资金流数据�
 _mil_stale_warn = (f'<span style="color:#e3a33c">⚠ 军工 streak 数据冻结于 {_mil_streak_date}'
                    f'（sector_daily_change 完整交易日止于该日，当日板块行数不足 12），未反映其后的真实变化</span>'
                    if (_mil_streak_date and _mil_streak_date != DATA_DATE) else '')
-sec_delta_txt = _streak_delta(sec_out_streak, _prev_state.get('sec_outflow_streak') if _prev_state else None)
+# 🔴 跨口径护栏（阶段 2）：上期若仍是 ths 口径（无 sec_primary 字段或值 != 本期），
+#    其 streak 与本期证券Ⅱ口径不可比——禁止「较上期 +N 日」的跨口径拼接，显式标注。
+_sec_primary_prev = (_prev_state.get('sec_primary') if _prev_state else None)
+_sec_cross_primary = bool(_prev_state and _sec_primary_prev != _sec_primary_now)
+if _sec_cross_primary:
+    sec_delta_txt = '（⚠ 上期为 ths 旧口径、本期已切证券Ⅱ新口径，streak 跨口径不可比，不与上期对比）'
+else:
+    sec_delta_txt = _streak_delta(sec_out_streak, _prev_state.get('sec_outflow_streak') if _prev_state else None)
 mil_delta_txt = _streak_delta(mil_up_streak, _prev_state.get('mil_up_streak') if _prev_state else None)
 # 进化项 #30：军工主线顺风连续终止显式提示（streak 由 >0 转 0 时）
 _prev_mil = _prev_state.get('mil_up_streak') if _prev_state else None
@@ -1588,13 +1618,15 @@ _focus_pha = (
         for s in PHARMA_SECTORS) + '。')
 _sec_chg_line = _fmt_chg_stats(_win_chg_sec, ('证券Ⅱ',))
 _focus_sec = (
-    f"<b>证券（ths 板块资金流 + 证券Ⅱ涨跌）</b>：资金流序列冻结于 {sec_sig_date or '—'}"
-    f"（ths 接口断采），<b>30 日窗口统计按冻结序列自身行口径作历史参照</b>：最后 30 个有值日"
-    f"（{_win_sec_flow['win_lo']}~{_win_sec_flow['win_hi']}）内正值 {_win_sec_flow['pos_days']} 日 / "
+    f"<b>证券（{SEC_PRIMARY_LABEL} + 证券Ⅱ涨跌）</b>：决策级资金流数据日 {sec_sig_date or '—'}"
+    f"（{'已解冻，接入连续净流出判定' if sec_display == 'live' else '数据冻结，判定标 —'}），"
+    f"<b>30 日窗口统计</b>：最近有值日（{_win_sec_flow['win_lo']}~{_win_sec_flow['win_hi']}）内正值 "
+    f"{_win_sec_flow['pos_days']} 日 / "
     f"负值 {_win_sec_flow['neg_days']} 日、净额 {fy(_win_sec_flow['sum_yi'])}、"
     f"近 5 个有值日 {fy(_win_sec_flow['recent5_sum'])}（方向「{_win_sec_flow['direction']}」，"
-    f"仅历史参照、<b>不构成当前判断</b>）；当日日历窗口（{_win_label}）涨跌面：{_sec_chg_line}。"
-    f"连续净流出趋势判定沿用上方冻结闸门（标 —）。")
+    f"{'接入当前判断' if sec_display == 'live' else '仅历史参照、<b>不构成当前判断</b>'}）；"
+    f"当日日历窗口（{_win_label}）涨跌面：{_sec_chg_line}。"
+    f"连续净流出趋势判定{'见上方证券净流出连续行' if sec_display == 'live' else '沿用上方冻结闸门（标 —）'}。")
 
 # ---- 总体分析结论（窗口统计派生；同向/背离由符号显式判定，禁含糊） ----
 def _sign_word(v):
@@ -1616,12 +1648,18 @@ _flow_dir_txt = '；'.join(f"{nm}「{st['direction']}」" for nm, st in _flows.i
 _focus_verdict_txt = (
     f"① 资金面（当日日历窗口 {_win_label}）：航天 {fy(_win_aero_flow['sum_yi'])}（方向「{_win_aero_flow['direction']}」）、"
     f"医药类合计 {fy(_win_pha_flow['sum_yi'])}（方向「{_win_pha_flow['direction']}」）；"
-    f"证券主线 ths 资金面冻结，另见证券Ⅱ补数口径 {fy(_win_sec_patch['sum_yi'])}（方向「{_win_sec_patch['direction']}」，仅参照、不接入决策）。"
+    f"证券决策级资金面（{SEC_PRIMARY_LABEL}）"
+    + (f"已解冻、连续净流出 {sec_out_streak} 日（数据日 {sec_sig_date}，当日 {fy(sec_today_yi)}）"
+       if sec_display == 'live' else '仍冻结、判定标 —')
+    + f"，窗口净额 {fy(_win_sec_patch['sum_yi'])}（方向「{_win_sec_patch['direction']}」）。"
     f"② 价格面（30 交易日窗口均值排序）：<b>{_price_rank_txt}</b>。"
     f"③ 资金-价格一致性：{'存在背离——' + '、'.join(_conflicts) if _conflicts else '航天、医药两方向资金净额与价格均值同号，未现方向背离'}。"
     f"④ 证券的价格面均值 {_sign_word(_prices['证券']['mean'])}（{chg(_prices['证券']['mean'])}），"
-    f"其<b>决策级</b>资金面判定仍因主线冻结暂停；证券Ⅱ补数口径虽给出窗口资金面，"
-    f"但与 ths 主线口径不同、<b>不得拼接，也不构成解冻依据</b>——该方向决策层面仍以价格证据为主、资金维度不下趋势结论。"
+    + (f"其<b>决策级</b>资金面已按新口径恢复判断（连续净流出 {sec_out_streak} 日，"
+       f"{'达 3 日阈值、逆风升级为趋势' if sec_triggered else '未达 3 日阈值、维持观察'}）；"
+       if sec_display == 'live' else
+       f"其<b>决策级</b>资金面判定仍因新口径数据冻结暂停（标 —）；")
+    + f"历史 ths 段与新口径<b>不得拼接</b>（口径切换点见下）。"
     f"以上为 {len(_win_dates)} 个完整交易日的窗口统计描述（条件观察框架），不构成趋势预测。")
 
 _focus_html = (
@@ -2199,14 +2237,19 @@ _med_strategy = (
     f"<b>中长期取向：保留为核心底仓、先内部去重</b>（两只创新药跟踪高度重叠，无分散意义）；"
     f"资金-价格{'背离，待价量同向确认后再评估加减' if any(c.startswith('医药') for c in _conflicts) else '同向，维持观察'}。"
 )
-# 证券（决策级资金维度不可用）
+# 证券（决策级资金维度：阶段 2 已解冻，状态自适应；若新口径未来断供仍诚实标 —）
+_sec_fund_txt = (
+    f"决策级资金面（{SEC_PRIMARY_LABEL}）数据日 {sec_sig_date or '—'}，连续净流出 {sec_out_streak} 日、"
+    f"当日净额 {fy(sec_today_yi)}（{sec_thresh_txt}）"
+    if sec_display == 'live' else
+    f"决策级资金面冻结于 {sec_sig_date or '—'}"
+    f"（滞后 {sec_sig_stale_days if sec_sig_stale_days is not None else '—'} 日），连续净流出判定标 —"
+)
 _sec_strategy = (
-    f"证券 {sec_w:.1f}%。决策级资金面冻结于 {sec_sig_date or '—'}"
-    f"（滞后 {sec_sig_stale_days if sec_sig_stale_days is not None else '—'} 日），连续净流出判定标 —；"
-    f"证券Ⅱ补数口径仅作参照（方向「{_wdir(_win_sec_patch)}」，<b>不接入决策、不与主线拼接</b>），"
+    f"证券 {sec_w:.1f}%。{_sec_fund_txt}；"
     f"价格 30 交易日均值 {chg(_win_chg_sec['combined']['mean'])}。"
-    f"<b>中长期取向：维持现有配置、资金维度暂不据此加减</b>，决策层面以价格证据为主；"
-    f"待 primary 口径解冻（东财方案 E，详见资金流根治评估）后恢复资金维度判断。"
+    f"<b>中长期取向：{'资金维度恢复判断，连续净流出达 3 日则逆风由单日升级为趋势、据此审慎评估；未达阈值则维持观察' if sec_display == 'live' else '维持现有配置、资金维度暂不据此加减'}</b>；"
+    f"{sec_switch_note(data_date=DATA_DATE)}"
 )
 # 防御底仓（债券+红利+货币）
 _def_strategy = (
@@ -2294,14 +2337,13 @@ _sec_supply_line = (
 )
 
 _sec_flow_diag = (
-    f"证券资金流主线（同花顺口径 name='证券'）冻结于 {sec_sig_date or '—'}"
-    f"（滞后 {sec_sig_stale_days if sec_sig_stale_days is not None else '—'} 日，连续净流出判定标 —）；"
-    f"补数口径 name='证券Ⅱ' 已推进至 {_win_sec_patch['sig_date'] or '—'}"
-    f"（neodata_mcp/westock_mcp/em_bk_push2his 三源，仅参照、不接入决策、不与主线拼接）。"
-    f"<b>根因</b>：同花顺行业资金流接口网络层断采（非计算错误），切口径无法原地解冻；"
-    f"<b>根治路径</b>：东财 BK0473 push2his 采集已落地（最后落库 {_sec_em_last or '—'}），"
-    f"与补数口径同号率 32/32、|diff| 均值 0.12 亿；E2-a 已按「证券Ⅱ数据日覆盖」重构触发判据，"
-    f"是否达稳定供给门槛见下方实测，达标后仍须经拍板才可切换 primary 解冻信号（方案 E2）。"
+    f"证券资金流 primary 已于 {SEC_PRIMARY_SWITCH_DATE} 由同花顺口径（name='证券'，断采于 2026-10-15）"
+    f"<b>切换至 {SEC_PRIMARY_LABEL}</b>，新口径数据日 {sec_sig_date or '—'}"
+    f"（{'连续净流出 ' + str(sec_out_streak) + ' 日' if sec_display == 'live' else '判定标 —'}）；"
+    f"三源同日按交易日合并取均值（{SEC_PRIMARY_MERGE_RULE}），避免同日多源虚增 streak。"
+    f"<br>&nbsp;&nbsp;· <b>{sec_switch_note(data_date=DATA_DATE)}</b>"
+    f"<br>&nbsp;&nbsp;· <b>根因</b>：同花顺行业资金流接口网络层断采（非计算错误），切口径无法原地解冻；"
+    f"东财 BK0473 push2his 采集已落地（最后落库 {_sec_em_last or '—'}），与 neodata 同号率 32/32、|diff| 均值 0.12 亿。"
     f"<br>&nbsp;&nbsp;· {_sec_supply_line}"
     f"详见 docs/证券资金流数据问题评估与根治方案_2026-12-14.md。"
 )
@@ -2759,8 +2801,9 @@ _tldr_lines.append(
     f"30日窗口跟踪（{_win_label}，航天/医药/证券）："
     f"航天ETF资金净额 {fy(_win_aero_flow['sum_yi'])}（{_win_aero_flow['direction']}）、"
     f"医药类合计 {fy(_win_pha_flow['sum_yi'])}（{_win_pha_flow['direction']}）、"
-    f"证券主线信号冻结（ths 历史参照 {_win_sec_flow['win_lo']}~{_win_sec_flow['win_hi']} 净额 {fy(_win_sec_flow['sum_yi'])}）；"
-    f"证券Ⅱ补数口径窗口净额 {fy(_win_sec_patch['sum_yi'])}（{_win_sec_patch['direction']}，仅参照不接入决策）；"
+    f"证券决策级资金面（阶段 2 已切 {SEC_PRIMARY_LABEL}）数据日 {sec_sig_date or '—'}"
+    + (f"、连续净流出 {sec_out_streak} 日、当日 {fy(sec_today_yi)}" if sec_display == 'live' else '、判定标 —（数据冻结）')
+    + f"；窗口净额 {fy(_win_sec_patch['sum_yi'])}（{_win_sec_patch['direction']}）；"
     f"窗口价格均值排序 {' > '.join(nm for nm, _ in _price_rank)}。详见⑤跨日跟踪。")
 _tldr_lines.append("")
 _tldr_lines.append(

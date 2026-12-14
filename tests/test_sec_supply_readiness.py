@@ -23,6 +23,8 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.analysis.crossday_signals import (  # noqa: E402
     sec_supply_readiness, SEC_SUPPLY_WINDOW, SEC_SUPPLY_MAX_DIFF_YI, SOURCE_POLICY,
+    merge_sources_by_day, sec_switch_note,
+    SEC_PRIMARY_SWITCH_DATE, SEC_PRIMARY_LABEL, SEC_PRIMARY_LEGACY, SEC_PRIMARY_MERGE_RULE,
 )
 
 TD = ['2026-12-04', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11']
@@ -153,3 +155,52 @@ def test_empty_calendar_returns_unjudgeable():
     assert st['consecutive_days'] == 0
     assert '无法判定' in st['display']
     assert st['reasons']
+
+
+# ---------- 阶段 2：同日多源合并 / 切换点标注 / 新 SOURCE_POLICY ----------
+
+def test_merge_sources_by_day_averages_same_day():
+    """同交易日多源取均值（不逐行、不放大 streak）；返回 DESC。"""
+    rows = [
+        ('2026-12-09', -4.37, 'westock_mcp'),
+        ('2026-12-09', -4.44, 'em_bk_push2his'),
+        ('2026-12-10', 6.93, 'westock_mcp'),
+        ('2026-12-11', -7.84, 'westock_mcp'),
+    ]
+    out = merge_sources_by_day(rows, rule=SEC_PRIMARY_MERGE_RULE)
+    assert [d for d, _ in out] == ['2026-12-11', '2026-12-10', '2026-12-09']
+    assert out[2][1] == pytest.approx((-4.37 + -4.44) / 2)  # 同日合并为单行
+    assert len(out) == 3, '同日两条不得变成两条 → 否则 streak 虚增'
+
+
+def test_merge_sources_by_day_all_none_keeps_placeholder():
+    """同日全 None ⇒ merged=None（保留占位），不丢弃日期、不填 0。"""
+    rows = [('2026-12-11', None, 'westock_mcp'), ('2026-12-11', None, 'neodata_mcp')]
+    out = merge_sources_by_day(rows)
+    assert out == [('2026-12-11', None)]
+
+
+def test_merge_sources_by_day_skips_none_among_values():
+    """同日部分源 None ⇒ 仅用有值源均值，None 不充当 0。"""
+    rows = [('2026-12-11', -2.0, 'westock_mcp'), ('2026-12-11', None, 'neodata_mcp')]
+    out = merge_sources_by_day(rows)
+    assert out[0][1] == pytest.approx(-2.0)
+
+
+def test_switch_note_annotates_point_and_no_splicing():
+    """切换点标注须含生效日/旧口径末日/新口径/不拼接声明/数据基准日。"""
+    note = sec_switch_note(data_date='2026-12-11')
+    assert SEC_PRIMARY_SWITCH_DATE in note
+    assert SEC_PRIMARY_LEGACY['last_date'] in note
+    assert '证券Ⅱ' in note and '不' in note and '拼 streak' in note
+    assert '2026-12-11' in note
+
+
+def test_source_policy_sec_switched_to_multi_view():
+    """阶段 2 后 SOURCE_POLICY['sec'] 指向证券Ⅱ三源合并视图，legacy 留档 ths。"""
+    sec = SOURCE_POLICY['sec']
+    assert sec['name'] == '证券Ⅱ'
+    assert set(sec['include_sources']) == {'neodata_mcp', 'westock_mcp', 'em_bk_push2his'}
+    assert sec['primary'] == 'sec_multi_merge'
+    assert sec['switch_date'] == SEC_PRIMARY_SWITCH_DATE
+    assert SEC_PRIMARY_MERGE_RULE == 'mean_per_trading_day'

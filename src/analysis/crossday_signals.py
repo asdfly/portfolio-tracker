@@ -166,13 +166,27 @@ def freshness_gate(value, sig_date, data_date):
     return ((None, True) if stale else (value, False))
 
 
+# ---------------- 阶段 2：primary 切换常量（E2-a 达标后用户拍板，2026-12-14） ----------------
+# 决策事实：证券决策级资金面 primary 从 ths「证券」（断采于 2026-10-15）切至
+#   「证券Ⅱ」多源合并视图（neodata_mcp+westock_mcp+em_bk_push2his）。
+# 🔴 口径切换点必须显式标注：历史 ths 段不与新段拼 streak（P1-2 铁律）。
+SEC_PRIMARY_SWITCH_DATE = '2026-12-14'      # 决策生效运行日
+SEC_PRIMARY_LABEL = '证券Ⅱ多源合并视图（neodata_mcp+westock_mcp+em_bk_push2his）'
+SEC_PRIMARY_LEGACY = {'name': '证券', 'primary': 'ths', 'last_date': '2026-10-15'}
+SEC_PRIMARY_MERGE_RULE = 'mean_per_trading_day'   # 同交易日多源取均值（E2-a 已验证同日 |diff|<1 亿且口径同号）
+
+
 # ---------------- P1-A 信号源白名单策略 ----------------
 
 # 每个跨日信号允许的 source 口径（杜绝「一半排除、一半不排除」）。
-# 注：sec 仍保持 ths 口径（排除补数源），换源评估另行进行，不在本方案内擅自切源。
+# 🔴 阶段 2（2026-12-14）：sec 已按 E2-a 达标切 primary 至「证券Ⅱ」多源合并视图；
+#    历史 ths 口径见 SEC_PRIMARY_LEGACY，仅存档不参与新 streak。
 SOURCE_POLICY = {
-    'sec': {'table': 'fund_flows', 'category': 'sector', 'name': '证券',
-            'exclude_sources': ('westock_mcp', 'neodata_mcp'), 'primary': 'ths'},
+    'sec': {'table': 'fund_flows', 'category': 'sector', 'name': '证券Ⅱ',
+            'include_sources': ('neodata_mcp', 'westock_mcp', 'em_bk_push2his'),
+            'primary': 'sec_multi_merge', 'merge_rule': SEC_PRIMARY_MERGE_RULE,
+            'switch_date': SEC_PRIMARY_SWITCH_DATE,
+            'legacy': SEC_PRIMARY_LEGACY},
     'aero': {'table': 'fund_flows', 'category': 'etf', 'code': '159267',
              'exclude_sources': (), 'primary': 'neodata_mcp'},
     'mil': {'table': 'sector_daily_change', 'source': 'neodata_q4', 'primary': 'neodata_q4'},
@@ -391,6 +405,47 @@ def sec_supply_readiness(patch_by_date, ths_dates, trading_days, asof_date,
         'diff_ok': diff_ok, 'overlap_ths': overlap, 'overlap_ths_all': overlap_all,
         'reasons': reasons, 'display': display,
     }
+
+
+def merge_sources_by_day(rows, rule=SEC_PRIMARY_MERGE_RULE):
+    """阶段 2：把证券Ⅱ多源行按交易日合并为单一序列，供 sec_signal_state 判 streak。
+
+    rows: [(date, net_inflow_yi, source), ...]（不限序，值可为 None）。
+    rule: 'mean_per_trading_day'（同交易日多源取算术均值）。
+
+    返回 [(date, merged_yi), ...] 按日期 DESC（与 sec_signal_state 输入约定一致）。
+
+    纪律：
+      - 同交易日多源必须先合并再判 streak，否则同日两条会被误计为连续 2 日（虚增 streak）；
+        这是切换 primary 后最易静默出错处，故收敛为可单测纯函数。
+      - 同日全为 None ⇒ merged=None（保留该日占位，供 freshness 判定，不丢弃）。
+      - E2-a 已验证同日多源 |diff|<1 亿且口径同号（neodata vs 东财 32/32），故均值不失真；
+        若未来同日差异超阈值，应由 sec_supply_readiness 先拦截，本函数不自行放宽。
+    """
+    buckets = {}
+    for d, yi, src in rows:
+        buckets.setdefault(d, []).append(yi)
+    out = []
+    for d in sorted(buckets, reverse=True):
+        vals = [v for v in buckets[d] if v is not None]
+        merged = (sum(vals) / len(vals)) if vals else None
+        out.append((d, merged))
+    return out
+
+
+def sec_switch_note(switch_date=SEC_PRIMARY_SWITCH_DATE, legacy=SEC_PRIMARY_LEGACY,
+                    label=SEC_PRIMARY_LABEL, data_date=None):
+    """阶段 2 口径切换点标注（报告必须显式展示，禁静默切源）。
+
+    返回一段中文说明：新 primary 口径 + 生效运行日 + 历史 ths 段不拼接声明。
+    data_date 给定时补注「本报告数据基准日」，便于读者区分决策日与数据日。
+    """
+    _dd = f'；本报告数据基准日 {data_date}' if data_date else ''
+    return (
+        f'口径切换点：自 {switch_date} 起，证券决策级资金面 primary 由 '
+        f'{legacy["primary"]} 口径（name=\'{legacy["name"]}\'，止于 {legacy["last_date"]}）'
+        f'切至 {label}；历史 {legacy["primary"]} 段不与新段拼 streak、不参与当前趋势判定{_dd}。'
+    )
 
 
 def sec_patch_window_text(st, patch_label=SEC_PATCH_LABEL, fmt=None):
