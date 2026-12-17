@@ -9,7 +9,7 @@
 - 前端/应用：Streamlit
 - 存储：SQLite（生产库 `portfolio.db`，约 146MB，只读分析用 `file:?mode=ro`）
 - 数据源：AKShare（主）+ NeoData（估值/PE 备用）；新浪 / 东财 / 腾讯多源容错
-- 调度：Windows 任务计划 15:30 主分析 + `watchers/watchdog` 守护；定时任务经 WorkBuddy automation 驱动
+- 调度：Windows 任务计划 15:30 经 `scheduled_run.bat` → `run_analysis.py` → `scripts/send_report_email.py`；16:30 由 `run_sentinel.bat` + `scripts/watchdog_retry.py` 复核并按需补跑；部分盘后维护由 WorkBuddy automation 驱动
 - 邮件：smtp-mail-sender skill（读取 `.env` 的 `EMAIL_*` 配置，smtplib 直连 `smtp.qq.com`）
 
 ## 三、关键文件
