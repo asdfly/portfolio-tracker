@@ -17,6 +17,10 @@
 import argparse
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sector_flow_guard import guard_transcription  # noqa: E402
 
 EXPECTED_N = 124
 FIELDS = ('name', 'code', 'mainInflow', 'mainOutflow', 'mainNetInflow', 'changePct')
@@ -24,6 +28,11 @@ FIELDS = ('name', 'code', 'mainInflow', 'mainOutflow', 'mainNetInflow', 'changeP
 
 def build(src_obj, date, origin_file):
     rows = src_obj['data']['rows']
+    # 2026-12-17 固化（evolution #2026-12-16 ②）：转录守卫为 build 强制前置——
+    #   缺行/缺字段/None/逐行净额不一致即拒出，不再依赖事后人工巡检。
+    _ok_g, _msgs_g = guard_transcription(rows)
+    if not _ok_g:
+        raise SystemExit('[FAIL] 转录守卫拒出：' + '；'.join(_msgs_g))
     if len(rows) != EXPECTED_N:
         raise SystemExit(f'[FAIL] 返回板块数 {len(rows)} != {EXPECTED_N}（接口口径疑似变化，拒出）')
     names = [r['name'] for r in rows]

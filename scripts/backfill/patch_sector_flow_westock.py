@@ -43,6 +43,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 DB = ROOT / 'data' / 'database' / 'portfolio.db'
 BACKUP_DIR = ROOT / 'data' / 'backups'
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sector_flow_guard import guard_transcription  # noqa: E402
+
 SRC = 'westock_mcp'
 # 2026-11-30 锚点：TOP3 净流入（万元）取当日 westock 返回体原值；涨跌幅锚点与
 # NeoData heavy 板块行情（fetch_market_data.py 当日产出）逐位互证（8/8 一致）。
@@ -113,6 +116,8 @@ def main():
                     help='涨跌幅锚点「名称=%;…」，缺省用模块 ANCHOR_CHG（换数据日必传）')
     ap.add_argument('--max-noise', type=float, default=20.0,
                     help='流入-流出 vs 净流入 结构噪声上限（万元，默认 20）')
+    ap.add_argument('--market-json', default=None,
+                    help='可选：data/.neotmp/neodata_market.json，取其 heavy_sector_pct 做转录守卫逐位核对')
     args = ap.parse_args()
 
     with io.open(args.json, encoding='utf-8') as f:
@@ -121,17 +126,42 @@ def main():
     date = payload['meta']['query']['date']
     print(f'[INFO] 数据日 {date}，板块数 {len(rows)}，来源 {SRC}')
 
+    conn = sqlite3.connect(DB)
+    cur = conn.cursor()
+
+    # ---------- 校验 0（2026-12-17 固化）：转录守卫（写库前强制，不可跳过） ----------
+    prev_code_name = None
+    cur.execute("SELECT MAX(date) FROM fund_flows WHERE category='sector' AND source=? AND date<?",
+                (SRC, date))
+    _pd = cur.fetchone()[0]
+    if _pd:
+        prev_code_name = {c_: n_ for c_, n_ in cur.execute(
+            "SELECT code, name FROM fund_flows WHERE category='sector' AND source=? AND date=?",
+            (SRC, _pd))}
+        print(f'[INFO] 转录守卫对照上一交易日 {_pd}（{len(prev_code_name)} 个 code→name）')
+    heavy = None
+    if args.market_json:
+        with io.open(args.market_json, encoding='utf-8') as f:
+            heavy = (json.load(f) or {}).get('heavy_sector_pct') or None
+    _ok_g, _msgs_g = guard_transcription(rows, prev_code_name=prev_code_name, heavy=heavy,
+                                         max_noise=args.max_noise)
+    for _m in _msgs_g:
+        print(('[OK] ' if _ok_g else '[FAIL] ') + _m)
+    if not _ok_g:
+        conn.close()
+        print('[FAIL] 转录守卫拒绝写库（写库前强制步骤，修源 JSON 后重跑）')
+        sys.exit(1)
+
     ok, msgs = validate_rows(rows, parse_anchor_arg(args.anchor_flow) or ANCHOR_TOP3,
                              parse_anchor_arg(args.anchor_chg) or ANCHOR_CHG,
                              args.max_noise)
     for m in msgs:
         print(('[OK] ' if ok else '[FAIL] ') + m)
     if not ok:
+        conn.close()
         sys.exit(1)
 
     # ---------- 校验 3：既有行冲突检查 ----------
-    conn = sqlite3.connect(DB)
-    cur = conn.cursor()
     cur.execute("SELECT source, COUNT(*) FROM fund_flows WHERE date=? AND category='sector' "
                 "GROUP BY source", (date,))
     exist = cur.fetchall()
