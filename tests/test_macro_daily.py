@@ -263,3 +263,80 @@ class TestMacroFetchFunctions:
         assert "PLEDGE_RATIO" in codes
         assert "PLEDGE_COMPANY_COUNT" in codes
         assert "PLEDGE_TOTAL_MV" in codes
+
+
+# ============================================================
+#  fetch_all_macro_daily: structured errors / source isolation
+# ============================================================
+
+class _FakeMacroConn:
+    def close(self):
+        pass
+
+
+@pytest.fixture
+def macro_stubs(monkeypatch):
+    """Replace all network fetchers and persistence with deterministic stubs."""
+    from src.data_sources import macro_daily
+
+    fetch_names = [
+        "fetch_usd_cny", "fetch_bond_yields", "fetch_comex_gold",
+        "fetch_sge_gold", "fetch_lpr", "fetch_shibor",
+        "fetch_margin_balance", "fetch_pledge_profile", "fetch_fx_sentiment",
+        "fetch_sge_hist_data", "fetch_global_etf_holdings_data",
+    ]
+    for name in fetch_names:
+        monkeypatch.setattr(macro_daily, name, lambda **kwargs: [{"value": 1}])
+    for name in [
+        "save_macro_daily", "save_market_sentiment",
+        "save_gold_sge_hist", "save_gold_etf_holdings",
+    ]:
+        monkeypatch.setattr(macro_daily, name, lambda conn, records: len(records))
+    monkeypatch.setattr(macro_daily, "get_db_connection", lambda: _FakeMacroConn())
+    return macro_daily
+
+
+class TestMacroErrorsStructured:
+    expected_codes = {
+        "USD_CNY", "BOND_YIELDS", "COMEX_GOLD", "SGE_GOLD", "LPR", "SHIBOR",
+        "MARGIN", "PLEDGE", "FX_SENTIMENT", "SGE_HIST", "GOLD_ETF",
+    }
+
+    def test_all_success_has_empty_errors(self, macro_stubs):
+        stats = macro_stubs.fetch_all_macro_daily()
+        assert set(stats) == self.expected_codes | {"errors"}
+        assert stats["errors"] == []
+        assert all(stats[code] == 1 for code in self.expected_codes)
+
+    def test_sentiment_failure_is_visible_and_isolated(self, macro_stubs, monkeypatch):
+        def fail_margin(**kwargs):
+            raise TimeoutError("margin upstream timeout")
+        monkeypatch.setattr(macro_stubs, "fetch_margin_balance", fail_margin)
+        stats = macro_stubs.fetch_all_macro_daily()
+        assert stats["MARGIN"] == 0
+        assert len(stats["errors"]) == 1
+        assert stats["errors"][0].startswith("MARGIN: TimeoutError:")
+        assert stats["PLEDGE"] == 1
+        assert stats["FX_SENTIMENT"] == 1
+        assert stats["GOLD_ETF"] == 1
+
+    def test_macro_network_failure_does_not_abort_later_groups(
+        self, macro_stubs, monkeypatch
+    ):
+        called = []
+        def fail_usd(**kwargs):
+            raise RuntimeError("network reset")
+        def record_pledge(**kwargs):
+            called.append("PLEDGE")
+            return [{"value": 1}]
+        monkeypatch.setattr(macro_stubs, "fetch_usd_cny", fail_usd)
+        monkeypatch.setattr(macro_stubs, "fetch_pledge_profile", record_pledge)
+        stats = macro_stubs.fetch_all_macro_daily()
+        assert stats["USD_CNY"] == 0
+        assert stats["errors"][0].startswith("USD_CNY: RuntimeError:")
+        assert called == ["PLEDGE"]
+        assert stats["GOLD_ETF"] == 1
+
+    def test_numeric_total_ignores_structured_fields_and_bool(self, macro_stubs):
+        stats = {"MARGIN": 2, "PLEDGE": 3.5, "errors": ["x"], "flag": True}
+        assert macro_stubs.numeric_total(stats) == 5.5

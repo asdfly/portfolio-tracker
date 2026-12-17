@@ -5,6 +5,7 @@
 """
 import sys
 import os
+import json
 import time
 import argparse
 import logging
@@ -24,11 +25,12 @@ from src.analysis.portfolio import PortfolioAnalyzer
 from src.utils.database import DatabaseManager
 from src.utils.monitor import Monitor
 from src.utils.notification import NotificationManager
+from src.utils.run_lock import SingleInstanceLock
 import requests
 import sqlite3
 from src.utils.enhanced_report import EnhancedReportBuilder
 from src.utils.news_fetcher import NewsFetcher, save_news_to_db
-from src.data_sources.macro_daily import fetch_all_macro_daily
+from src.data_sources.macro_daily import fetch_all_macro_daily, numeric_total
 from src.report.smart_report import SmartReportGenerator
 from src.data_sources.fund_flow import (
     fetch_sector_fund_flow, fetch_etf_fund_flow,
@@ -1094,6 +1096,28 @@ def main(argv=None):
     setup_logging()
     logger = logging.getLogger(__name__)
 
+    # 结构性并发互斥：必须在备份、写库、报告与邮件之前拒绝第二实例。
+    _lock_path = os.environ.get("RUN_ANALYSIS_LOCK_PATH") or str(
+        PROJECT_DIR / "logs" / "run_analysis.lock"
+    )
+    _lock = SingleInstanceLock(_lock_path)
+    if not _lock.acquire():
+        holder = _lock.read_holder()
+        logger.error(f"[LOCK-REJECT] 已有主分析实例运行中，本次启动拒绝: {holder}")
+        try:
+            reject_log = PROJECT_DIR / "logs" / "run_lock_rejects.jsonl"
+            reject_log.parent.mkdir(parents=True, exist_ok=True)
+            with reject_log.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({
+                    "at": datetime.now().isoformat(timespec="seconds"),
+                    "pid": os.getpid(),
+                    "argv": sys.argv,
+                    "holder": holder,
+                }, ensure_ascii=False) + "\n")
+        except Exception as exc:
+            logger.warning(f"[LOCK-REJECT] 拒绝留痕失败: {exc}")
+        return 75
+
     # P0#5: 外部终止可观测化。必须在任何重活之前注册——10-22 那次是启动后 35 秒被杀，
     # 若注册得晚，恰好落在"无保护窗口"里就白装了。
     _install_interrupt_traps(logger)
@@ -1109,6 +1133,7 @@ def main(argv=None):
         logger.info(f"以 {backfill_date} 为分析日期运行(回填模式)")
     elif not is_trading_day():
         logger.info(f"今日为周末，跳过分析: {date.today()}")
+        _lock.release()
         return 0
 
     # === P1 止血: 全局超时补丁 + 看门狗（仅正常/回填运行需要） ===
@@ -1383,7 +1408,9 @@ def main(argv=None):
         # === 阶段三.六: 宏观数据采集 ===
         try:
             macro_stats = fetch_all_macro_daily()
-            macro_count = sum(macro_stats.values())
+            macro_count = numeric_total(macro_stats)
+            if macro_stats.get("errors"):
+                logger.warning(f"宏观采集部分失败: {macro_stats['errors']}")
             logger.info(f"宏观数据采集完成: {macro_stats}")
             _reporter.stage("macro", "ok")
         except Exception as e:
@@ -1666,6 +1693,9 @@ def main(argv=None):
                                 f"alerts={len(_report.get('alerts', []))})")
             except Exception as _e:
                 logger.warning(f"[P5] 报告生成失败(不影响主流程): {_e}")
+
+        # 正常/异常路径都显式释放，避免同一进程内重复调用 main() 时自锁。
+        _lock.release()
 
 
 if __name__ == '__main__':

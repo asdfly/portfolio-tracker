@@ -614,11 +614,20 @@ def save_gold_etf_holdings(conn, df) -> int:
     return count
 
 
+def numeric_total(stats: dict) -> float:
+    """汇总采集计数，忽略 errors/warnings 等非数值键（bool 不计入）。"""
+    return sum(
+        value for value in stats.values()
+        if isinstance(value, (int, float)) and not isinstance(value, bool)
+    )
+
+
 def fetch_all_macro_daily() -> dict:
-    """采集全部宏观数据并保存"""
+    """采集全部宏观数据并保存；单源失败隔离，并通过 errors 显式返回。"""
     conn = get_db_connection()
     stats = {}
-    
+    errors = []
+
     # macro_daily 指标
     macro_fetchers = [
         ('USD_CNY', fetch_usd_cny, {}),
@@ -635,9 +644,10 @@ def fetch_all_macro_daily() -> dict:
             count = save_macro_daily(conn, records)
             stats[name] = count
             logger.info(f"宏观[{name}]: {count}条")
-        except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
+        except Exception as e:
             logger.warning(f"宏观[{name}] 采集失败: {e}")
             stats[name] = 0
+            errors.append(f"{name}: {type(e).__name__}: {str(e)[:120]}")
     
     # market_sentiment 指标
     sentiment_fetchers = [
@@ -656,6 +666,7 @@ def fetch_all_macro_daily() -> dict:
         except Exception as e:
             logger.warning(f"情绪[{name}] 采集失败: {e}")
             stats[name] = 0
+            errors.append(f"{name}: {type(e).__name__}: {str(e)[:120]}")
 
     # 黄金扩展数据 (gold_sge_hist + gold_etf_holdings)
     gold_fetchers = [
@@ -671,9 +682,11 @@ def fetch_all_macro_daily() -> dict:
                 count = save_gold_etf_holdings(conn, records)
             stats[name] = count
             logger.info(f"黄金[{name}]: {count}条")
-        except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
+        except Exception as e:
             logger.warning(f"黄金[{name}] 采集失败: {e}")
             stats[name] = 0
+            errors.append(f"{name}: {type(e).__name__}: {str(e)[:120]}")
 
     conn.close()
+    stats["errors"] = errors
     return stats
