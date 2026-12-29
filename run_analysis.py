@@ -1069,11 +1069,15 @@ def run_database_backup(logger):
     try:
         try:
             # 首选包路径导入(PROJECT_DIR 已在 sys.path 中)
-            from scripts.backup_db import backup_database, cleanup_old_backups
+            from scripts.backup_db import (
+                backup_database, cleanup_old_backups, cleanup_tag_backups,
+            )
         except ImportError:
             # 兜底: 直接把 scripts 目录加入 sys.path
             sys.path.insert(0, str(PROJECT_DIR / 'scripts'))
-            from backup_db import backup_database, cleanup_old_backups
+            from backup_db import (
+                backup_database, cleanup_old_backups, cleanup_tag_backups,
+            )
 
         backup_path = backup_database()
         logger.info(f"数据库备份完成: {backup_path}")
@@ -1082,6 +1086,13 @@ def run_database_backup(logger):
             cleanup_old_backups(max_age_days=7, keep_min=3)
         except Exception as e:
             logger.warning(f"过期备份清理失败(不影响主流程): {e}")
+
+        # B 类 tag 后缀备份治理(docs/handover/22_): 与 A 类清理并列, 随主流程执行。
+        # 回收站软删除 + 按 source 分组; 失败仅告警不中断主流程。
+        try:
+            cleanup_tag_backups()
+        except Exception as e:
+            logger.warning(f"tag 后缀备份清理失败(不影响主流程): {e}")
 
         return backup_path
     except Exception as e:
