@@ -37,6 +37,23 @@ def compute_rolling_metrics(window=60, end_date=None):
     return _dl.compute_rolling_metrics(window=window, end_date=end_date)
 
 
+def _align_benchmark_to_summary(bench_df, summary):
+    """将基准归一化并裁到组合可见窗口，防止基准单独拉长横轴。"""
+    if bench_df.empty or summary.empty:
+        return bench_df.copy()
+    start = pd.Timestamp(summary["date"].min())
+    end = pd.Timestamp(summary["date"].max())
+    bench_plot = bench_df.copy()
+    bench_plot["date"] = pd.to_datetime(bench_plot["date"])
+    bench_plot = bench_plot[
+        (bench_plot["date"] >= start) & (bench_plot["date"] <= end)
+    ].sort_values("date").reset_index(drop=True)
+    if bench_plot.empty or pd.isna(bench_plot.iloc[0]["close"]) or bench_plot.iloc[0]["close"] == 0:
+        return bench_plot.iloc[0:0].copy()
+    bench_plot["nav"] = bench_plot["close"] / bench_plot.iloc[0]["close"] * 100
+    return bench_plot
+
+
 def _render_basic_metrics(positions, summary, index_quotes, selected_date, selected_benchmark, technical, volatility, max_dd, sharpe, cal_data, tech_signals, show_days):
     col_left, col_right = st.columns([2, 1])
 
@@ -46,11 +63,10 @@ def _render_basic_metrics(positions, summary, index_quotes, selected_date, selec
             unsafe_allow_html=True,
         )
         if not summary.empty and len(summary) > 1:
-            # 计算累计净值（基准100）
-            # 过滤到 show_days 范围，确保与基准指数对齐
-            plot_end = selected_date if selected_date else summary["date"].iloc[-1]
-            plot_start_idx = max(0, len(summary) - show_days - 30)  # 多取30天确保日期重叠
-            summary_plot = summary.iloc[plot_start_idx:].copy()
+            # summary 已由 load_summary(show_days, selected_date) 限定范围，不能再次按天数截取。
+            summary_plot = summary.copy()
+            summary_plot["date"] = pd.to_datetime(summary_plot["date"])
+            summary_plot = summary_plot.sort_values("date").reset_index(drop=True)
             # 使用 corrected daily_return 累积净值法（基准100），避免 total_value 跳变导致净值突增
             if "daily_return" in summary_plot.columns:
                 nav_returns = (summary_plot["daily_return"] / 100).fillna(0)
@@ -65,11 +81,10 @@ def _render_basic_metrics(positions, summary, index_quotes, selected_date, selec
             # 基准指数对比（使用侧边栏选择的基准）
             bench_name = INDEX_CODES.get(selected_benchmark, selected_benchmark)
             bench_code = _resolve_benchmark_code(selected_benchmark)
-            bench_df = load_benchmark_comparison(bench_code, show_days + 10, selected_date)
-            if not bench_df.empty:
-                bench_base = bench_df.iloc[0]["close"]
-                bench_plot = bench_df.copy()
-                bench_plot["nav"] = bench_plot["close"] / bench_base * 100
+            # 同样只取 show_days，并裁到组合的实际日期窗口；避免基准额外历史拉长横轴。
+            bench_df = load_benchmark_comparison(bench_code, show_days, selected_date)
+            bench_plot = _align_benchmark_to_summary(bench_df, summary_plot)
+            if not bench_plot.empty:
                 bench_chart = downsample(bench_plot, max_points=DOWNSAMPLE_MAX_POINTS)
 
                 fig = go.Figure()
@@ -117,7 +132,10 @@ def _render_basic_metrics(positions, summary, index_quotes, selected_date, selec
                 font=dict(color="#c9d1d9", size=11),
                 margin=dict(l=50, r=20, t=10, b=40),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(size=11)),
-                xaxis=dict(showgrid=False),
+                xaxis=dict(
+                    showgrid=False,
+                    range=[summary_plot["date"].iloc[0], summary_plot["date"].iloc[-1]],
+                ),
                 yaxis=dict(title="净值 (基准100)", showgrid=True, gridcolor="#21262d"),
             )
             render_chart(fig)

@@ -45,6 +45,7 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 from config.settings import DATABASE_PATH, OTC_FUND_CODES  # noqa: E402
+from src.analysis.otc_nav_guard import detect_nav_jump, NAV_JUMP_THRESHOLD  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -72,9 +73,9 @@ MONEY_FUND_CODES = {
 # 货币基金单位净值（恒为 1）
 MONEY_FUND_NAV = 1.0
 
-# 单位净值与上一已知净值偏离超过该阈值时告警（可能为份额折算 / 分红除权，
-# 此时份额会变，沿用旧 quantity 会失真，需人工核对）
-JUMP_WARN_THRESHOLD = 0.30
+# 单位净值与上一已知净值偏离超过 10% 时判定为公司行动/口径断点：
+# 停止该 code 的后续写入，转人工核对份额，禁止沿用旧 quantity 继续污染 TWR。
+JUMP_WARN_THRESHOLD = NAV_JUMP_THRESHOLD
 
 SNAPSHOT_COLUMNS = (
     "date", "code", "name", "quantity", "cost_price", "current_price",
@@ -230,15 +231,15 @@ def build_rows(code, nav_hist, baseline, existing_dates, start_date):
         if d in existing_dates:
             continue  # 幂等：已存在则跳过，绝不改写
 
-        if prev_nav and prev_nav > 0:
-            chg = nav / prev_nav - 1.0
-            if abs(chg) > JUMP_WARN_THRESHOLD:
-                jumps.append((d, prev_nav, nav, chg))
-                logger.warning(
-                    "%s %s 单位净值 %.4f -> %.4f（%+.1f%%）超阈值，疑似份额折算/分红除权，"
-                    "沿用旧份额 %.2f 会失真，请人工核对 trade_records",
-                    code, d, prev_nav, nav, chg * 100, qty,
-                )
+        jump = detect_nav_jump(prev_nav, nav, JUMP_WARN_THRESHOLD)
+        if jump:
+            jumps.append((d, prev_nav, nav, jump['change']))
+            logger.error(
+                "%s %s 单位净值 %.4f -> %.4f（%+.1f%%）超 %.0f%% 阈值，疑似份额折算/分红除权；"
+                "已停止该 code 从 %s 起的写入，请人工核对 trade_records 后修复份额",
+                code, d, prev_nav, nav, jump['change_pct'], JUMP_WARN_THRESHOLD * 100, d,
+            )
+            break
 
         mv = round(qty * nav, 2)
         cost_total = (qty * cost) if cost else 0.0
@@ -255,6 +256,7 @@ def build_rows(code, nav_hist, baseline, existing_dates, start_date):
         "nav_latest": nav_hist[-1] if nav_hist else None,
         "nav_count": len(nav_hist),
         "jumps": jumps,
+        "blocked_jump": jumps[-1] if jumps else None,
     }
     return rows, meta
 
@@ -438,7 +440,11 @@ def run_otc_nav(start_date=None, codes=None, apply=True, log=print):
             else:
                 rows, meta = build_rows(code, nav_hist, baseline, existing, start_date)
             all_rows.extend(rows)
-            result["ok"] += 1
+            blocked = bool(meta.get("blocked_jump"))
+            if blocked:
+                result["failed"] += 1
+            else:
+                result["ok"] += 1
             pc = {
                 "code": code, "rows": len(rows),
                 "nav_latest_date": meta["nav_latest"][0] if meta.get("nav_latest") else None,
@@ -448,6 +454,9 @@ def run_otc_nav(start_date=None, codes=None, apply=True, log=print):
                 pc["status"] = "OK-货币基金(每万份收益口径)"
                 pc["qty_end"] = meta.get("qty_end")
                 pc["accrued"] = meta.get("accrued")
+            elif blocked:
+                pc["status"] = "BLOCKED-净值跳变待人工核对份额"
+                pc["blocked_jump"] = meta["blocked_jump"]
             else:
                 pc["status"] = "OK"
             result["per_code"].append(pc)
@@ -546,6 +555,20 @@ def main():
         all_rows.extend(rows)
 
         latest_nav_d, latest_nav = meta["nav_latest"]
+        blocked = bool(meta.get("blocked_jump"))
+        if blocked:
+            per_code.append({
+                "code": code,
+                "status": "BLOCKED-净值跳变待人工核对份额",
+                "rows": len(rows),
+                "last_snap": meta["last_snapshot_date"],
+                "nav_latest_date": latest_nav_d,
+                "blocked_jump": meta["blocked_jump"],
+                "jumps": meta["jumps"],
+            })
+            print(f"  [{code}] 净值跳变，已停止后续写入；仅保留跳变前安全行 {len(rows)} 行")
+            continue
+
         new_mv = rows[-1][6] if rows else round((baseline["quantity"] or 0) * latest_nav, 2)
         otc_new_latest[code] = (latest_nav_d, new_mv)
 

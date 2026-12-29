@@ -105,6 +105,31 @@ class TestResolveBenchmarkCode:
         assert result == "UNKNOWN_CODE"
 
 
+class TestAlignBenchmarkToSummary:
+    def _import_func(self):
+        from tabs.tab1_net_value import _align_benchmark_to_summary
+        return _align_benchmark_to_summary
+
+    def test_extra_benchmark_history_cannot_extend_window(self):
+        align = self._import_func()
+        summary = pd.DataFrame({"date": pd.to_datetime(["2026-01-05", "2026-01-06"])})
+        bench = pd.DataFrame({
+            "date": pd.to_datetime(["2025-12-01", "2026-01-05", "2026-01-06", "2026-01-07"]),
+            "close": [90.0, 100.0, 110.0, 999.0],
+        })
+        result = align(bench, summary)
+        assert result["date"].tolist() == summary["date"].tolist()
+        assert result["nav"].tolist() == pytest.approx([100.0, 110.0])
+
+    def test_empty_or_nonpositive_base_returns_empty(self):
+        align = self._import_func()
+        summary = pd.DataFrame({"date": pd.to_datetime(["2026-01-05"])})
+        for close in [0.0, np.nan]:
+            bench = pd.DataFrame({"date": pd.to_datetime(["2026-01-05"]), "close": [close]})
+            assert align(bench, summary).empty
+        assert align(pd.DataFrame(), summary).empty
+
+
 class TestFmtCell:
     def _import_func(self):
         from tabs.tab1_net_value import _fmt_cell
