@@ -194,8 +194,9 @@
 | 敏感性网格行数与 VRPR 成本单调 | 3×1 网格 | 通过 |
 | Tab19 ⑤ 区块渲染冒烟（无结果 / 有结果） | mock Streamlit | 通过 |
 
-- 本轮受影响套件：`tests/test_trading_calendar.py`、`tests/test_trade_calendar_window.py`、`tests/test_tab4_calendar.py`、`tests/test_etf_option_hedge.py`、`tests/test_etf_option_backtest.py` —— 共 50+ 项全部通过。
-- 全量 `pytest -q -p no:cacheprovider`：见文末运行记录（既有 `test_full_stop_detects_empty_trading_day` 失败与本轮无关）。
+- 本轮受影响套件（合并实跑，2026-12-29）：`tests/test_etf_option_backtest.py`(18) + `tests/test_etf_option_hedge.py`(13) + `tests/test_holiday_write_guard.py`(30) + `tests/test_trading_calendar.py`(24) = **85 passed**；另 `tests/test_trade_calendar_window.py`、`tests/test_tab4_calendar.py` 在全量中通过。
+- 全量 `pytest -q -p no:cacheprovider`（2026-12-29 实跑，684.91s）：**2504 passed / 4 skipped / 1 failed**。唯一失败 `tests/test_etf_price_gaps_check.py::test_full_stop_detects_empty_trading_day` 与本轮无关：该用例硬编码 2026-10-22/23，而 `run_check` 第四判据按 `datetime.now() - lookback_days(默认60天)` 截窗，12-29 运行时这两天已在窗外（且该用例在改动前即失败），属时钟漂移型既有红灯，未改断言。
+- 期间修复 2 处由本轮引入的测试互相影响：① `test_holiday_write_guard.py` 缺表年用例原用 2023（现已被官方表覆盖），改为 2017；② `test_etf_option_backtest.py` 的 Tab19 冒烟在读完后清理 `sys.modules` 与 `tabs.tab19_*` 包属性，避免把绑定 mock st 的旧模块留给 `test_etf_option_hedge.py` 的同名冒烟。
 
 ---
 
