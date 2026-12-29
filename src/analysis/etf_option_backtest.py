@@ -87,6 +87,12 @@ class HedgeBacktestParams:
     risk_free_rate: float = RISK_FREE_RATE
     is_end: str = "2021-12-31"           # IS/OOS 切分日（含）
     trading_days_per_year: int = TRADING_DAYS_PER_YEAR
+    # P1 执行保真度与条件触发（默认值与 Phase 0/1 完全一致）
+    execution_mode: str = "legacy"          # legacy=round+等比floor | budget_greedy=预算内Delta效率贪心
+    min_exec_volume: Optional[float] = None  # Tier A 执行日合约成交量下限（缺失即拒，不回退）
+    require_real_price: bool = False         # Tier A 仅接受真实合约成交价，拒绝 B-S 回退价
+    trigger_mode: str = "always"             # always=每期滚动 | drawdown=回撤达阈值才开仓
+    trigger_drawdown_pct: float = 10.0       # drawdown 触发阈值（% 距未对冲净值历史高点）
 
     def resolved_end(self, available_max: str) -> str:
         return self.end or available_max
@@ -370,23 +376,26 @@ def _build_entry_plan(
     plan_cache: Optional[dict] = None,
     budget_base_mv: Optional[float] = None,
     iv_lookup: Optional[dict] = None,
+    map_panel: Optional[pd.DataFrame] = None,
 ) -> Tuple[List[dict], List[dict], dict]:
     """生成一期建仓计划：返回 (trades, excluded, coverage)
 
     plan_cache 仅缓存与定价参数无关的 PIT 映射结果（敏感性分析复用，避免重复算相关性）。
     iv_lookup 非 None 时启用 Tier A 官方 IV 定价（严格模式：无官方 IV ⇒ 不开仓，不回退 Tier B）。
+    map_panel：持仓映射/相关性专用价格面板（P1 口径分离：通常用 qfq，与未复权期权价空间隔离）。
     """
     holdings = _snapshot_holdings_frame(snapshots, holdings_date)
     if holdings.empty:
         return [], [], {"mapped_mv": 0.0, "total_mv": 0.0, "coverage_pct": None, "n_holdings": 0}
 
+    mapping_prices = map_panel if map_panel is not None else close_panel
     u_codes = [u for u in params.underlying_codes if u in close_panel.columns]
     cache_key = (holdings_date, tuple(u_codes), bool(params.include_otc),
                  float(params.min_corr), int(params.min_obs))
     if plan_cache is not None and cache_key in plan_cache:
         by_u, excluded, coverage = plan_cache[cache_key]
     else:
-        price_hist = close_panel.loc[:holdings_date]
+        price_hist = mapping_prices.loc[:holdings_date]
         nav_hist = data["nav_panel"].loc[:holdings_date] if not data["nav_panel"].empty else pd.DataFrame()
         by_u, excluded, _ = map_holdings(
             holdings, price_hist, nav_hist, u_codes,
@@ -460,21 +469,34 @@ def _build_entry_plan(
                 matched_k = min(strikes.keys(), key=lambda k: abs(k - K))
                 if abs(matched_k - K) <= tol:
                     tier_a_info = {"K": matched_k, **strikes[matched_k]}
-            if tier_a_info is None or not _valid_iv(tier_a_info.get("iv")):
+            def _reject(reason: str):
                 trades.append({
                     "round": entry_round, "decision_date": holdings_date, "exec_date": exec_date,
-                    "underlying": u, "status": "no_valid_contract",
-                    "reason": "Tier A 严格模式：执行日无可用官方 IV 合约",
+                    "underlying": u, "status": "no_valid_contract", "reason": reason,
                     "effective_exposure": round(exposure, 2),
                     "avg_corr": round(avg_corr, 3) if avg_corr else None,
                 })
+
+            if tier_a_info is None or not _valid_iv(tier_a_info.get("iv")):
+                _reject("Tier A 严格模式：执行日无可用官方 IV 合约")
                 continue
             K = float(tier_a_info["K"])
             sigma_iv = float(tier_a_info["iv"])
-            price = tier_a_info.get("price")
-            price = float(price) if price is not None and float(price) > 0 else bs_put_price(
+            real_price = tier_a_info.get("price")
+            if params.require_real_price and not (real_price is not None and float(real_price) > 0):
+                _reject("Tier A 真实价门控：无当日真实合约成交价，拒绝 B-S 回退")
+                continue
+            if params.min_exec_volume is not None:
+                try:
+                    vol_val = float(tier_a_info.get("volume"))
+                except (TypeError, ValueError):
+                    vol_val = None
+                if vol_val is None or vol_val < params.min_exec_volume:
+                    _reject(f"Tier A 流动性门控：执行日成交量 {vol_val} < {params.min_exec_volume}")
+                    continue
+            price = float(real_price) if real_price is not None and float(real_price) > 0 else bs_put_price(
                 S_exec, K, T, params.risk_free_rate, sigma_iv)
-            price_basis = "sina_real_price" if tier_a_info.get("price") else "bs_at_official_iv"
+            price_basis = "sina_real_price" if real_price else "bs_at_official_iv"
         else:
             sigma_iv = max(sigma + params.vrpr, 0.01)
             price = bs_put_price(S_exec, K, T, params.risk_free_rate, sigma_iv)
@@ -495,6 +517,7 @@ def _build_entry_plan(
             "hv60": sigma, "vrpr": params.vrpr, "sigma_used": sigma_iv,
             "put_price": price, "price_basis": price_basis, "delta": delta,
             "per_contract_delta_cny": per_contract_delta,
+            "raw_contracts": contracts,
             "contracts": contracts,
             "premium": contracts * CONTRACT_MULTIPLIER * price,
         }
@@ -517,10 +540,41 @@ def _build_entry_plan(
             r["contracts"] = 0
         budget_limited = raw_premium > 0
     elif raw_premium > budget_cap > 0:
-        scale = budget_cap / raw_premium
-        budget_limited = True
-        for r in raw:
-            r["contracts"] = int(math.floor(r["contracts"] * scale))
+        if params.execution_mode == "budget_greedy":
+            # 预算内整数张分配：按「单位权利金可买到的 Delta 保护」贪心，
+            # 先补齐各腿未达标的 Delta 缺口，再在总目标未满足时补至 raw_contracts 上限。
+            alloc = [0] * len(raw)
+            unit_p = [CONTRACT_MULTIPLIER * float(r["put_price"]) for r in raw]
+            raw_c = [int(r["contracts"]) for r in raw]
+            pd_cny = [abs(float(r.get("per_contract_delta_cny") or 0)) for r in raw]
+            td = [float(r.get("effective_exposure") or 0) * (params.target_delta_ratio / 100.0) for r in raw]
+            total_td = sum(td)
+            rem = budget_cap
+            cur_delta = 0.0
+            budget_limited = True
+            while True:
+                best = None
+                for j in range(len(raw)):
+                    if alloc[j] >= raw_c[j] or unit_p[j] <= 0 or unit_p[j] > rem or pd_cny[j] <= 0:
+                        continue
+                    if alloc[j] * pd_cny[j] >= td[j] and cur_delta >= total_td:
+                        continue
+                    score = pd_cny[j] / unit_p[j]
+                    if best is None or score > best[0]:
+                        best = (score, j)
+                if best is None:
+                    break
+                j = best[1]
+                alloc[j] += 1
+                rem -= unit_p[j]
+                cur_delta += pd_cny[j]
+            for r, c in zip(raw, alloc):
+                r["contracts"] = c
+        else:
+            scale = budget_cap / raw_premium
+            budget_limited = True
+            for r in raw:
+                r["contracts"] = int(math.floor(r["contracts"] * scale))
 
     for r in raw:
         c = int(r["contracts"])
@@ -549,11 +603,16 @@ def run_hedge_backtest(
     iv_lookup：非 None 时启用 Tier A 官方 IV 定价与盯市（严格模式，无 IV 不开仓）。
     """
     params = params or HedgeBacktestParams()
+    if params.execution_mode not in ("legacy", "budget_greedy"):
+        raise ValueError(f"未知 execution_mode: {params.execution_mode}")
+    if params.trigger_mode not in ("always", "drawdown"):
+        raise ValueError(f"未知 trigger_mode: {params.trigger_mode}")
     close_panel = data["close_panel"]
     open_panel = data.get("open_panel", close_panel)
+    map_panel = data.get("map_panel", close_panel)  # P1 口径分离：映射/HV 用复权价，期权价用未复权价
     hv_panel = data.get("hv_panel")
     if hv_panel is None:
-        hv_panel = _compute_hv_panel(close_panel, params)
+        hv_panel = _compute_hv_panel(map_panel, params)
     snapshots = data["snapshots"]
 
     all_dates = [str(d) for d in close_panel.index]
@@ -649,8 +708,9 @@ def run_hedge_backtest(
     has_any_hv = (hv_panel.reindex(dates)[u_cols].notna().any(axis=1)
                   if u_cols else pd.Series(False, index=dates))
     hv_ready = [d for d in dates if bool(has_any_hv.get(d, False))]
-    if (allocation_enabled and len(dates) >= 2 and len(hv_ready) >= 1 and hv_ready[0] in dates and
-            dates.index(hv_ready[0]) < len(dates) - 1):
+    if (allocation_enabled and params.trigger_mode == "always" and len(dates) >= 2
+            and len(hv_ready) >= 1 and hv_ready[0] in dates
+            and dates.index(hv_ready[0]) < len(dates) - 1):
         first_idx = dates.index(hv_ready[0])
         pending_decision = dates[first_idx]
         next_entry_exec = dates[first_idx + 1]
@@ -702,6 +762,7 @@ def run_hedge_backtest(
                 plan_cache=plan_cache,
                 budget_base_mv=float(unhedged_nav.iloc[max(i - 1, 0)]),
                 iv_lookup=iv_lookup,
+                map_panel=map_panel,
             )
             cov["round"] = entry_round
             cov["decision_date"] = pending_decision
@@ -732,9 +793,15 @@ def run_hedge_backtest(
         # 4) 安排下一期：无持仓且无待执行 → 决策日 t，执行日下一交易日；
         #    若本轮执行未能开出任何合约（数据不足等），跳过约一个月再试，避免逐日空转
         if allocation_enabled and i < len(dates) - 1 and next_entry_exec is None and not positions:
-            step = 21 if (executed_today and not opened_any) else 1
-            next_entry_exec = dates[min(i + step, len(dates) - 1)]
-            pending_decision = t
+            allow_entry = True
+            if params.trigger_mode == "drawdown":
+                peak = float(unhedged_nav.iloc[:i + 1].max())
+                dd = (float(unhedged_nav.iloc[i]) / peak - 1.0) if peak > 0 else 0.0
+                allow_entry = dd <= -params.trigger_drawdown_pct / 100.0
+            if allow_entry:
+                step = 21 if (executed_today and not opened_any) else 1
+                next_entry_exec = dates[min(i + step, len(dates) - 1)]
+                pending_decision = t
 
     # 若期末仍有未到期持仓 → 以盯市价值计入（未平仓），显式记录
     open_at_end = [p for p in positions]
@@ -933,6 +1000,15 @@ def _assemble_result(
         ),
         "strike_grid_assumption": "行权价间距近似挂牌规则：<3元 0.05 / 3~5元 0.10 / 5~10元 0.25 / 10~15元 0.50 / >15元 1.00，同距优先低行权价",
         "execution_basis": "决策日收盘信息（PIT 持仓/HV60/映射）/ 次一交易日开盘价成交；开盘价缺失退回收盘价并记 exec_close(open_missing)",
+        "execution_mode": params.execution_mode,
+        "trigger_mode": params.trigger_mode,
+        "trigger_drawdown_pct": params.trigger_drawdown_pct if params.trigger_mode == "drawdown" else None,
+        "min_exec_volume": params.min_exec_volume,
+        "require_real_price": params.require_real_price,
+        "price_spaces": {
+            "mapping_and_hv": "map_panel（复权价，避免除息跳变破坏相关性）" if "map_panel" in data else "close_panel（默认，未分离）",
+            "option_pricing_and_marking": "close_panel / open_panel（与行权价同口径的未复权价空间）",
+        },
         "calendar_degraded": calendar_degraded,
         "calendar_uncovered_years": calendar_missing,
         "is_end": params.is_end,
