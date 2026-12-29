@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF认沽对冲历史模拟结果分析 — 调研与实施方案</title><style>
+body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;
+ background:#f6f8fa;margin:0;padding:32px 16px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;background:#fff;border:1px solid #d0d7de;
+ border-radius:10px;padding:36px 44px;box-shadow:0 2px 12px rgba(31,35,40,.06)}
+h1{font-size:26px;color:#0969da;border-bottom:2px solid #d0d7de;padding-bottom:12px}
+h2{font-size:20px;color:#1f2328;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+h3{font-size:16px;color:#24292f;margin-top:24px}
+blockquote{background:#ddf4ff;border-left:4px solid #0969da;margin:16px 0;padding:10px 16px;color:#0550ae}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th,td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#24292f}
+tr:nth-child(even) td{background:#fafbfc}
+code{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:1px 5px;font-size:12.5px;color:#953800}
+ul,ol{padding-left:24px}li{margin:5px 0}
+p{margin:8px 0}
+</style></head>
+<body><div class="wrap"><h1>ETF 认沽对冲模块：历史数据模拟对冲策略结果分析功能 — 调研与实施方案</h1>
+<blockquote>编制日期：2026-12-29 ｜ 项目：portfolio_tracker ｜ 对象：Tab19「🛡️ ETF 认沽对冲」</blockquote>
+<blockquote>定位：<strong>风险对冲效果评估与压力测试</strong>，非方向预测、不自动下单、不构成投资建议。</blockquote>
+<blockquote>证据基准：生产库 <code>data/database/portfolio.db</code>（只读实测）、<code>src/analysis/etf_option_hedge.py</code>、<code>src/analysis/etf_option_pricing.py</code>、<code>tabs/tab19_etf_option_hedge.py</code>、本地 akshare 1.18.81 接口连通性实测。</blockquote>
+<p>---</p>
+<h2>一、结论先行</h2>
+<p><strong>推荐方案：分两阶段落地，先「Tier B 合成价 + 点内时间持仓」历史模拟与结果分析，后「Tier A 官方 IV / 真实成交价」增量校准；功能定位为「成本—尾部保护权衡」评估，而非收益策略。</strong></p>
+<p>三项当轮实测事实决定了这一路径：</p>
+<ol><li><strong>本地库无任何历史期权数据</strong>：52 张表中与期权、隐含波动率、Greeks、合约链相关的表数量为 <strong>0</strong>。现有 Tab19 只能回答「以今天持仓与当日报价，买入静态到期情景下如何」，无法回答「这套规则在过去几年实际 apply 后净值/回撤/成本如何」。</li><li><strong>历史标的与持仓数据足以支撑 Tier B 回测</strong>：<code>etf_price_history</code> 中 510300、510500 覆盖 2018-01-02~2026-12-28（各 2,181 行），588000 覆盖 2020-11-16~2026-12-28（1,485 行）；<code>portfolio_snapshots</code> 覆盖 2012-05-28~2026-12-28（3,553 个日期、38,761 行）；<code>fund_nav_history</code> 12 只场外基金 30,162 行。但历史持仓规模从 2018 年均 <strong>6.0 只/日</strong>增至 2026 年 <strong>28.7 只/日</strong>，<strong>禁止把当前持仓权重回套历史</strong>（前视偏差）。</li><li><strong>官方历史 IV / Greeks 可取，但真实成交价无现成按日全合约接口</strong>：<code>ak.option_risk_indicator_sse(date=...)</code> 在 2020-02-03、2024-09-30、2025-04-07、2026-07-15 四个关键日期均 rc=0，返回 <strong>226~742 行/日</strong>，包含官方 <code>IMPLC_VOLATLTY</code> 与 Delta/Theta/Gamma/Vega/Rho；<code>ak.option_sse_daily_sina(symbol=...)</code> 可取单个合约全历史日线（OHLCV）。二者组合可重建真实期权回测，但需逐合约拉取并建本地缓存表；<code>index_option_300etf_qvix</code> 30s 超时，不宜作为稳定依赖。</li></ol>
+<p><strong>量级警示（合成价示意，非真实成交回测）</strong>：以月末买入 5% 虚值 1 月期认沽、B-S(HV60 + 2pct 波动率风险溢价) 定价估算，2018~2026 年间 510300 / 510500 / 588000 的年化权利金成本分别约 <strong>9.16% / 11.66% / 18.92%</strong>，赔付命中率仅 <strong>16.8% / 15.0% / 17.8%</strong>，最大回撤改善 <strong>1.0 / 4.9 / 7.1 pct</strong>，Sharpe 多数退化。<strong>连续买入虚值认沽在历史上是负期望的尾部保险，若回测出现「稳赚」结论，首先应怀疑未来函数、成本漏计或 IV 低估。</strong></p>
+<h3>决策选项对比</h3>
+<table><thead><tr><th>选项</th><th>内容</th><th>优点</th><th>代价/风险</th><th>建议</th></tr></thead><tbody>
+<tr><td><strong>A</strong></td><td>先落 Tier B 历史模拟 + 完整结果分析，Phase 2 再接官方 IV/真实价</td><td>零外部依赖、当轮可全历史跑通、口径与 V1 协议对齐</td><td>合成价无法还原真实 IV 偏斜与流动性，需显式标注并做敏感性带</td><td><strong>推荐</strong></td></tr>
+<tr><td><strong>B</strong></td><td>直接建 Tier A 真实期权日线/IV 缓存再回测</td><td>价格与 Greeks 接近实盘，可评估滑点与流动性</td><td>需逐合约拉取数百~数千次、缓存与增量维护成本高；历史合约代码映射易错</td><td>次选，作为 A 的 Phase 2</td></tr>
+<tr><td><strong>C</strong></td><td>仅增强当前静态情景（加多档冲击/压力事件表），不做历史时间轴</td><td>改动最小</td><td>仍无法回答「应用后结果」，忽略路径依赖与累计成本</td><td>不推荐单独采用</td></tr>
+</tbody></table>
+<p>---</p>
+<h2>二、现状诊断：Tab19 能回答什么、缺什么</h2>
+<table><thead><tr><th>维度</th><th>现有实现（2026-12-29 已落地）</th><th>缺口（本调研目标）</th></tr></thead><tbody>
+<tr><td>时间轴</td><td>仅当前时点（<code>as_of=date.today()</code> + 最新快照 + 当日 T 型报价）</td><td>无历史逐日/逐月净值路径，无法计算区间收益、年化、最大回撤、Calmar</td></tr>
+<tr><td>组合口径</td><td>只读最新 <code>portfolio_snapshots</code>（35 行）</td><td>无 point-in-time 历史持仓重建，无法避免前视偏差</td></tr>
+<tr><td>期权价格</td><td>上交所官方 T 型报价实时/前结价；盘前降级并标 <code>price_basis</code></td><td>无历史期权成交价、结算价、持仓量、成交量缓存</td></tr>
+<tr><td>波动率</td><td>60 日已实现波动率 HV60；IV 由真实报价反解，失败回退 HV60</td><td>无历史 IV 曲面、波动率风险溢价（IV−HV）时序与偏斜</td></tr>
+<tr><td>映射</td><td>当前 60 日相关性/OLS β，DIRECT/PROXY 两层，阈值 ≥0.60</td><td>相关性/β 需逐期滚动重估；当前覆盖率 31.33% 并非历史常数</td></tr>
+<tr><td>评估</td><td>静态到期情景（−30%~+10%）、张数/权利金/Delta 覆盖、深跌赔付倍数、确定性评级</td><td>无累计权利金、赔付命中率、下行捕获率、上行保留率、CVaR 改善、成本拖累、分年度/分市况分化、参数敏感性</td></tr>
+<tr><td>执行现实性</td><td>合约乘数 10,000、全局预算等比缩放、行权价取整</td><td>未计期权交易成本/最低佣金、流动性过滤、到期换月、提前平仓、保证金与行权交收</td></tr>
+<tr><td>验证纪律</td><td>13 项 CI（含 UI 冒烟）</td><td>无 IS/OOS 切分、无 purge、无与 V1 免费基线的对称对照</td></tr>
+</tbody></table>
+<p>现有默认方案实测锚点（2026-12-28 快照市值 ¥1,295,382、12-29 盘前前结价）：护跌 5% / 目标 Delta 80% / 预算 1% → 27 张、¥12,013（0.927%）、加权 Delta 覆盖 62.87%、等效敞口 ¥405,862（31.33%）、−10% 情景对冲后 +¥6,692。该结果是<strong>单期静态到期剖面</strong>，与「历史实际应用结果」属于两类问题。</p>
+<p>---</p>
+<h2>三、历史数据可得性实测</h2>
+<h3>3.1 本地生产库（只读实测）</h3>
+<table><thead><tr><th>数据项</th><th>表 / 字段</th><th>实测覆盖</th><th>用途与约束</th></tr></thead><tbody>
+<tr><td>期权历史表</td><td>—</td><td><strong>0 张</strong>（52 表中无 option/iv/greeks/chain 类表）</td><td>必须从零建设或走合成价</td></tr>
+<tr><td>标的日线</td><td><code>etf_price_history(date,code,close)</code></td><td>510300 / 510500：2018-01-02~2026-12-28，各 2,181 行；588000：2020-11-16~2026-12-28，1,485 行；510050/588080/159919：<strong>0 行</strong></td><td>白名单 6 个期权标的中仅 3 个有本地日线；<code>close</code> 本身即 qfq，<code>volume</code>=手</td></tr>
+<tr><td>点内时间持仓</td><td><code>portfolio_snapshots</code></td><td>2012-05-28~2026-12-28，3,553 日 / 38,761 行；2018 均 6.0 只/日 → 2026 均 28.7 只/日（最新 35）</td><td>节假日亦写冻结价 35 行；快照日≠交易日；存在历史复制行守卫问题</td></tr>
+<tr><td>场外净值</td><td><code>fund_nav_history(date,code,nav)</code></td><td>2008-12-26~2026-12-25，30,162 行；2021~2025 每年 2,673 行（11 只/日）</td><td>列名 <code>nav</code> 为<strong>累计净值</strong>，仅收益率口径有效，T+1 滞后；880013 现金类缺失</td></tr>
+<tr><td>交易日历</td><td><code>src/utils/trading_calendar.py</code></td><td>官方休市表仅覆盖 <strong>2024~2026</strong></td><td>2018~2023 退化为「仅周末」，历史到期日顺延会失真，须补齐或显式标注</td></tr>
+<tr><td>组合净值/收益</td><td><code>portfolio_nav</code> / <code>portfolio_summary</code></td><td>2012-05-28~2026-12-28，3,549 行</td><td>可作未对冲现货端基线，但 12 天 <code>is_suspect</code> 跳变日须沿用质量剔除规则</td></tr>
+</tbody></table>
+<h3>3.2 外部历史接口（本地 akshare 1.18.81 连通性实测）</h3>
+<table><thead><tr><th>接口</th><th>实测结果</th><th>字段 / 覆盖</th><th>评价</th></tr></thead><tbody>
+<tr><td><code>option_risk_indicator_sse(date)</code></td><td>4 个日期全部 rc=0（20200203: 226 行；20240930: 576；20250407: 510；20260715: 742）</td><td><code>TRADE_DATE, SECURITY_ID, CONTRACT_ID, CONTRACT_SYMBOL, DELTA/THETA/GAMMA/VEGA/RHO_VALUE, IMPLC_VOLATLTY</code>；文档标注 2015-02-09 起</td><td><strong>官方 IV 与 Greeks 最可靠来源</strong>；含 0 值（深度实值/异常合约）需过滤；合约名前缀随年份变化（300ETF / XD500E / 科创50沽X），须用合约代码而非简称匹配</td></tr>
+<tr><td><code>option_sse_daily_sina(symbol)</code></td><td>rc=0（10003889 → 23 行）</td><td><code>日期, 开盘, 最高, 最低, 收盘, 成交量</code></td><td>可取单合约全历史日线（含已到期合约），但<strong>无按日全合约批量接口</strong>；需按官方日风险指标中的合约清单逐合约拉取并缓存</td></tr>
+<tr><td><code>option_daily_stats_sse(date)</code></td><td>rc=0（20251225 → 5 行）</td><td>按标的的合约数、成交额、认购/认沽成交量、未平仓量</td><td>用于流动性/市场拥挤度背景，非单合约定价</td></tr>
+<tr><td><code>index_option_300etf_qvix()</code></td><td><strong>30s 超时</strong></td><td>300ETF 波动率指数</td><td>外部源不稳定，不作生产依赖</td></tr>
+</tbody></table>
+<p><strong>可得性判断</strong>：Tier B（本地合成价）立即可行；Tier A（真实 IV + 合约日线）技术可行但属增量建设工程，且必须自建 <code>option_iv_daily</code> / <code>option_contract_daily</code> 缓存表，避免每次回测遍历网络。</p>
+<p>---</p>
+<h2>四、核心方法设计</h2>
+<h3>4.1 双轨价格口径（必须显式标注，禁止混用）</h3>
+<table><thead><tr><th>口径</th><th>期权定价来源</th><th>可回测区间</th><th>偏差方向</th><th>用途</th></tr></thead><tbody>
+<tr><td><strong>Tier B：合成价（默认先落地）</strong></td><td>本地 <code>etf_price_history</code> → HV（20/60 日）+ 显式 VRPR 假设 → <code>bs_put_price(S,K,T,r,σ)</code></td><td>510300/510500 2018~2026；588000 2020~2026</td><td><strong>不加 VRPR 会系统性低估权利金</strong>；加 VRPR 仍为假设带，无法还原偏斜与尾部定价</td><td>快速全历史机制评估、参数敏感性、结果分析框架验证</td></tr>
+<tr><td><strong>Tier A：真实价 + 官方 IV</strong></td><td><code>option_risk_indicator_sse</code> 提供 IV/Greeks；Sina 单合约日线提供收盘价/成交量</td><td>官方 IV 2015~；三标的挂牌后（588000 期权 2023 年起）</td><td>存在买卖价差、零成交价失真、行权价档位离散；需用成交量/持仓量过滤</td><td>正式实盘口径校准、成本与流动性评估、与 Tier B 对账</td></tr>
+</tbody></table>
+<p>统一要求：回测结果对象必须带 <code>price_tier ∈ {A, B}</code>、<code>vrpr_assumption</code>、<code>cost_assumption</code>、<code>sample_start/end</code>、<code>unverifiable_items</code> 字段；界面横幅与 CSV 导出首列显式展示，<strong>不把 Tier B 结果表述为实盘可成交收益</strong>。</p>
+<h3>4.2 点内时间（PIT）组合与滚动映射</h3>
+<ul><li><strong>每日持仓</strong>：按快照日 <code>date</code> 读取 <code>code, quantity, current_price, market_value</code>；先用 35 行完整性守卫（2026-11-11 校准：近 30 个业务日均 35 行）与复制行守卫过滤异常日；节假日冻结价日不产生新交易决策（用「当日 ≥2 码有有效行情」定义 market_last）。</li><li><strong>滚动映射</strong>：在每个决策日 i，仅用截至 i 的 60（或 120）个交易日收益率重算 DIRECT/PROXY 映射与 OLS β、Pearson corr，阈值 <code>corr ≥ min_corr(0.60)</code>、<code>0 &lt; β ≤ 3.0</code>；债券/现金类排除；场外基金仅在 <code>include_otc=True</code> 时以累计净值收益率代理并标 T+1。</li><li><strong>历史覆盖率漂移实测（60 日窗口、corr≥0.6）</strong>：</li></ul>
+<table><thead><tr><th>年份</th><th>本地有序列持仓数</th><th>可映射数</th><th>覆盖率</th><th>平均最高相关性</th></tr></thead><tbody>
+<tr><td>2019</td><td>6</td><td>6</td><td>100.0%</td><td>0.928</td></tr>
+<tr><td>2020</td><td>7</td><td>7</td><td>100.0%</td><td>0.904</td></tr>
+<tr><td>2021</td><td>13</td><td>13</td><td>100.0%</td><td>0.821</td></tr>
+<tr><td>2022</td><td>16</td><td>16</td><td>100.0%</td><td>0.838</td></tr>
+<tr><td>2023</td><td>18</td><td>11</td><td><strong>61.1%</strong></td><td>0.823</td></tr>
+<tr><td>2024</td><td>19</td><td>16</td><td>84.2%</td><td>0.853</td></tr>
+<tr><td>2025</td><td>20</td><td>18</td><td>90.0%</td><td>0.869</td></tr>
+<tr><td>2026</td><td>22</td><td>15</td><td><strong>68.2%</strong></td><td>0.821</td></tr>
+</tbody></table>
+<p>⇒ 覆盖率随持仓结构在 61%~100% 间显著波动，当前 31.33%（相对全组合 35 只）不能作为历史常数；<strong>必须用逐期重估覆盖率作为结果解释变量</strong>。</p>
+<h3>4.3 交易与合约规则</h3>
+<ol><li><strong>决策—执行时序</strong>：决策日 i 收盘后，用截至 i 的价格、HV/IV、β、持仓生成下月保护方案；日 i+1 开盘成交现货/期权建仓与换月（与 <code>src/analysis/backtest.py</code> V1 协议一致），杜绝同日收盘价成交的未来函数。</li><li><strong>到期日</strong>：上交所 ETF 期权到期月份第 4 个星期三，遇非交易日顺延（<code>expiry_from_ym</code> / <code>option_expiry_date</code>）。<strong>历史区间 2018~2023 缺官方休市表</strong>，Phase 0 须补 2018~2023 节假日表，或将该段到期日列为 <code>calendar_degraded</code> 并排除精确到期结论。</li><li><strong>合约选择</strong>：沿用 <code>_choose_put_row</code>（目标 <code>S×(1−protection_pct)</code>，最近档位优先同价低行权价），但历史回测需按当时实际挂牌行权价档位筛选；无有效报价则显式跳过并记录 <code>no_valid_contract</code>，不插值伪造。</li><li><strong>张数与约束</strong>：<code>contracts = floor(E × target_delta% / (|Δ| × 10000 × S))</code>，全局预算 <code>budget_pct</code> 等比缩放（与 Tab19 一致）；期权端单边佣金+滑点、每笔最低佣金 5 元；现货 T+1、期权 T+0；流动性过滤（Tier A 要求当日成交量/未平仓量 ≥ 阈值，避免零成交价成交）。</li><li><strong>路径处理</strong>：区分「持有至到期」与「到期前平仓/换月」两种模式；保护期内权利金按实际支付时点计入现金流，到期赔付按 <code>max(K−S_T,0)×张数×10000</code> 计入；中间浮盈浮亏按标的与期权盯市估值，避免只看终点。</li></ol>
+<h3>4.4 验证协议（对齐项目 V1 红线）</h3>
+<ul><li><strong>IS/OOS 切分 + purge ≥ 60 交易日</strong>：建议 IS=2018-01-02~2021-12-31、OOS=2022-01-04~2026-12-28；588000 因数据起点与期权挂牌时间较晚，单列子样本并标注样本不足。</li><li><strong>无未来函数红线</strong>：任何 HV、IV、β、持仓、行权价档位、到期日均不得引用决策日之后的信息；测试以「打乱/截断未来数据后结果不变」作为硬断言。</li><li><strong>对称基线</strong>：同一 PIT 持仓、同一期初成本口径下比较「不买认沽（free baseline）」与「买认沽」，零预算/零保护档必须严格等价于未对冲（复刻 <code>tests/test_backtest_baseline_caliber.py</code> 的零调仓档不变量纪律）。</li></ul>
+<p>---</p>
+<h2>五、结果分析功能规格</h2>
+<h3>5.1 核心指标集（五组）</h3>
+<table><thead><tr><th>组</th><th>指标</th><th>定义</th><th>回答的问题</th></tr></thead><tbody>
+<tr><td>收益/风险</td><td>累计收益、年化收益、波动率、Sharpe（扣 Rf=2.5%、ddof=1）、Calmar、最大回撤</td><td>与 <code>src/analysis/backtest.py::_compute_metrics</code> 同口径</td><td>对冲后整体风险收益是否改善</td></tr>
+<tr><td>尾部保护</td><td>MaxDD 改善、CVaR95/99 改善、下行捕获率、深跌月赔付覆盖率</td><td>下行捕获率 = 下跌期对冲后跌幅 / 未对冲跌幅；赔付覆盖 = 认沽赔付 / 现货损失</td><td>真正下跌时保护兑现了多少</td></tr>
+<tr><td>上行代价</td><td>上行保留率、年化权利金成本率、成本占现货收益比</td><td>上行保留率 = 上涨期对冲后涨幅 / 未对冲涨幅</td><td>为了下跌保护放弃了多少上涨</td></tr>
+<tr><td>期权统计</td><td>累计权利金、累计赔付、赔付净贡献、赔付命中率、平均 IV/HV 溢价、换月次数</td><td>命中率 = 赔付 &gt; 0 的到期期数 / 总期数</td><td>保险是否赔付、定价是否偏贵</td></tr>
+<tr><td>可执行性</td><td>可映射敞口占比、排除市值、因流动性剔除期数、张数取整损耗</td><td>—</td><td>方案在历史上多大比例可实际落地</td></tr>
+</tbody></table>
+<h3>5.2 六类输出视图（建议 Tab19 内新增「历史模拟」子区或独立 Tab20）</h3>
+<ol><li><strong>净值对比曲线</strong>：未对冲 vs 对冲后 vs 相对净值；叠加权利金支出与赔付事件标记；支持 Tier A/B 切换与 VRPR 敏感性对照。</li><li><strong>月度贡献分解表/柱状图</strong>：现货收益、认沽赔付、权利金、净贡献、是否触发赔付。</li><li><strong>分年度 / 分市况分化表</strong>：按年、按标的年度波动率分位（高/中/低）、按上涨/下跌年份拆分 MaxDD 改善与净贡献，呈现「熊市有效、震荡与牛市拖累」的分化结构。</li><li><strong>压力事件回放</strong>：针对真实大跌窗口逐事件展示事件前持仓、对冲合约、权利金、赔付、对冲前后损益（基于本地数据可锚定：2020-02-03 510300 单日 −9.61%；2025-04-07 510500 −9.98%、588000 −9.18%；2026-07 510500 月 −17.1%、588000 月 −26.3%）。</li><li><strong>参数敏感性矩阵</strong>：保护幅度 3/5/8/10/15% × 期限 1M/2M/3M × Delta 目标 50/80/100% × 预算 0.5/1/2% × VRPR 0/2/5pct → 净贡献、MaxDD 改善、年化成本；<strong>输出分布与稳健区间，不输出单点「最优参数」</strong>。</li><li><strong>与当前方案静态情景对照</strong>：同一参数下，历史模拟的年度成本/尾部改善 vs 当前 Tab19 到期情景剖面，显式标注静态情景未覆盖的路径依赖。</li></ol>
+<h3>5.3 合成价示意实测（机制量级，非真实期权成交回测）</h3>
+<p>方法：月末买入 5% 虚值、约 1 月期认沽，合成价 = <code>bs_put_price(S, 0.95S, 30/365, 2.5%, HV60 + 2pct)</code>，持有至次月末；数据为本地 qfq 收盘价。</p>
+<table><thead><tr><th>标的</th><th>样本月数</th><th>累计权利金</th><th>累计赔付</th><th>累计净贡献</th><th>年化成本</th><th>赔付命中率</th><th>MaxDD 未对冲→对冲后</th><th>改善</th><th>Sharpe 未对冲→对冲后</th></tr></thead><tbody>
+<tr><td>510300</td><td>107</td><td>81.7%</td><td>49.5%</td><td><strong>−32.2%</strong></td><td>9.16%</td><td>16.8%</td><td>−38.9% → −37.9%</td><td>+1.0 pct</td><td>0.02 → −0.16</td></tr>
+<tr><td>510500</td><td>107</td><td>104.0%</td><td>85.8%</td><td><strong>−18.2%</strong></td><td>11.66%</td><td>15.0%</td><td>−35.6% → −30.7%</td><td>+4.9 pct</td><td>0.10 → 0.02</td></tr>
+<tr><td>588000</td><td>73</td><td>115.1%</td><td>117.4%</td><td><strong>+2.4%</strong></td><td>18.92%</td><td>17.8%</td><td>−56.3% → −49.1%</td><td>+7.1 pct</td><td>0.08 → 0.11</td></tr>
+</tbody></table>
+<p><strong>落差 / 分化分析</strong>：</p>
+<ul><li>三标的赔付命中率高度一致（15%~18%），差异几乎全部来自<strong>尾部幅度</strong>：588000 年化波动率 2024 达 43.7%、2026 达 49.2%（2026-07 单月 −26.3%），极端波动令少数几次赔付覆盖长期权利金；510300 年化波动率仅 14.4%~26.9%，权利金持续消耗且 MaxDD 仅改善 1.0 pct。</li><li>588000 的 +2.4% 属于<strong>高波动标的的特例</strong>，不是「认沽对冲能赚钱」的普遍证据；且合成价用 HV60+2pct 很可能<strong>低估</strong>高波动标的真实 IV，实盘净贡献大概率低于该示意值。</li><li>因此结果分析功能的默认结论模板应是「<strong>付出了 X% 年化成本，换取最大回撤改善 Y pct / CVaR 改善 Z pct</strong>」，而不是「策略年化收益提升」。</li></ul>
+<p>---</p>
+<h2>六、架构与分阶段落地</h2>
+<h3>6.1 模块划分与复用</h3>
+<table><thead><tr><th>层</th><th>建议新增/修改</th><th>复用现有资产</th></tr></thead><tbody>
+<tr><td>历史数据层</td><td><code>src/analysis/option_data.py</code>：Tier A 官方 IV 与合约日线增量缓存、Tier B 标的/HV/日历加载</td><td><code>src/analysis/etf_option_hedge.py::load_price_panel / load_nav_panel</code></td></tr>
+<tr><td>回测引擎</td><td><code>src/analysis/etf_option_backtest.py</code>：PIT 持仓重建、滚动映射、逐期合约选择、现金流与盯市、IS/OOS</td><td><code>etf_option_pricing.py</code>（B-S/Greeks/到期日）、<code>etf_option_hedge.py</code>（映射/预算/评级）、<code>src/utils/trading_calendar.py</code></td></tr>
+<tr><td>指标与分析</td><td><code>src/analysis/etf_option_backtest_metrics.py</code>（或合入引擎）：KPI、分化、压力事件、敏感性</td><td><code>src/analysis/backtest.py::_compute_metrics</code>、成本模型与 V1 协议</td></tr>
+<tr><td>展示层</td><td>方案一：Tab19 内新增「⑤ 历史模拟结果分析」区块（保持 Tab 数稳定）；方案二：独立 Tab20「📈 认沽对冲历史回测」（展示空间大、但增加导航负担）</td><td><code>components/ui.py::render_chart</code>、浅色图表约定（与邮件栈一致）</td></tr>
+<tr><td>持久化</td><td>新增只读分析缓存表 <code>option_iv_daily</code>、<code>option_contract_daily</code>（按 <code>(date, contract)</code> 主键 <code>INSERT OR IGNORE</code>，写前备份生产库）</td><td><code>scripts/backup_db.py</code>、<code>src/analysis/snapshot_gate.py</code> 完整性守卫</td></tr>
+</tbody></table>
+<h3>6.2 分阶段路线</h3>
+<table><thead><tr><th>阶段</th><th>交付</th><th>验收要点</th></tr></thead><tbody>
+<tr><td><strong>Phase 0（只读诊断）</strong></td><td>补齐 2018~2023 交易日历；确认快照复制行/缺失日清单；确定 PIT 持仓守卫</td><td>历史到期日顺延可用；不写生产库</td></tr>
+<tr><td><strong>Phase 1（推荐先做）</strong></td><td>Tier B 引擎 + 5.1/5.2 结果分析 + <code>tests/</code> 回归用例</td><td>无未来函数断言、零预算档等价未对冲、成本对称、IS/OOS 可切、CSV 带 <code>price_tier</code> 标注</td></tr>
+<tr><td><strong>Phase 2</strong></td><td>Tier A 官方 IV/真实价缓存 + 与 Tier B 对账</td><td>同一日期同一合约 IV 与官方值逐位一致；真实价 vs 模型价偏差分布显式披露；流动性过滤生效</td></tr>
+<tr><td><strong>Phase 3</strong></td><td>前瞻纸面跟踪 ≥1 个完整季度后评审</td><td>仅作风险约束层，不作为方向性收益策略上线（与项目 V1「方向预测 VETO」一致）</td></tr>
+</tbody></table>
+<p>---</p>
+<h2>七、陷阱与方法论自省（必读）</h2>
+<ol><li><strong>前视偏差是头号风险</strong>：当前 22 只 ETF / 35 只持仓的结构是 2026 年状态；2018 年仅 6 只/日。用今天持仓回套 2018 年等于偷看未来选股，历史结果完全失真。</li><li><strong>HV ≠ IV</strong>：直接用已实现波动率为认沽定价会系统性低估权利金（隐含波动率风险溢价长期为正），必须引入显式 VRPR 敏感性带（0/2/5pct），且 Tier B 结果不得当作实盘成本。</li><li><strong>静态到期情景掩盖路径</strong>：−10% 到期冲击只是剖面；真实路径可能先跌破行权价再反弹（触发赔付前已平仓）、或到期前 IV 飙升带来浮盈与再平衡成本，必须区分「持有至到期」与「路径盯市」。</li><li><strong>交易日历年份缺口</strong>：<code>trading_calendar</code> 官方表仅 2024~2026，2018~2023 的「第 4 个周三顺延」按仅周末规则推算会与真实节假日错位，影响到期损益。</li><li><strong>行权价档位与流动性</strong>：历史挂牌档位随标的价格调整且不连续；零成交/极低成交量合约的收盘价不可成交；Tier A 必须加成交量/未平仓量过滤，且按实际张数检查持仓量上限。</li><li><strong>代理映射不稳定</strong>：60 日窗口相关性在 2023 年仅覆盖 61.1%、2026 年 68.2%，历史对冲覆盖率必须逐期计算并展示，不能沿用当前的 31.33%。</li><li><strong>场外与快照口径</strong>：<code>fund_nav_history.nav</code> 是累计净值（不是单位净值），仅收益率可比且 T+1；快照节假日也写行、存在复制行守卫；成交量两表单位不同（<code>etf_fundamental</code>=股、<code>etf_price_history</code>=手），严禁混用。</li><li><strong>过拟合与多重检验</strong>：参数网格搜索必然产生「历史最优」，须输出敏感性分布与 OOS 表现，禁止单点最优参数宣传；与项目已定型的「方向预测=死路、风险/波动率=强达标」结论保持一致，把认沽对冲定位为<strong>风险约束层</strong>。</li><li><strong>跑通 ≠ 有效</strong>：报告须始终携带 <code>price_tier</code>、样本区间、成本假设、日历退化与不可核实项；<code>dq_score</code> 或图表中不能证明结论有效。</li><li><strong>成本与赔付的期望不对称</strong>：示意测算显示年化成本 9%~19%、命中率 15%~18%，这不是实现错误，而是长期尾部保险的正常经济特征；结果分析的核心价值是量化「值不值」，而非「赚不赚」。</li></ol>
+<p>---</p>
+<h2>八、验收标准与下一步决策</h2>
+<p><strong>建议进入 Phase 1（选项 A）</strong>，交付物包含：<code>src/analysis/etf_option_backtest.py</code>、<code>tests/test_etf_option_backtest.py</code>、Tab19 历史模拟区块与 <code>deliverables/</code> 报告。硬验收：</p>
+<ul><li>零未来函数：截断决策日之后全部行情/IV/持仓，回测输出逐日一致；</li><li>零预算 / 不买认沽档严格等价未对冲基线；</li><li>期初成本对称、Sharpe 扣 Rf=2.5% 且 ddof=1，与 <code>backtest.py</code> 同口径；</li><li>每期可映射敞口、排除市值、合约缺失/流动性剔除原因均逐期留痕；</li><li>结果导出显式含 <code>price_tier</code>、<code>vrpr_assumption</code>、<code>cost_assumption</code>、<code>calendar_degraded</code>、<code>sample_start/end</code>；</li><li><code>pytest -q -p no:cacheprovider</code> 全量回归无新增失败（既有 <code>test_full_stop_detects_empty_trading_day</code> 除外）。</li></ul>
+<h3>附：当轮实测锚点</h3>
+<ul><li>本地库只读：<code>SELECT name FROM sqlite_master WHERE type=&#x27;table&#x27;</code> → 52 表、0 期权表；<code>etf_price_history</code> / <code>portfolio_snapshots</code> / <code>fund_nav_history</code> 覆盖见 §3.1。</li><li>外部接口：<code>ak.option_risk_indicator_sse</code> 四日期 rc=0；<code>ak.option_sse_daily_sina(&#x27;10003889&#x27;)</code> 23 行；<code>ak.option_daily_stats_sse(&#x27;20251225&#x27;)</code> 5 行；<code>ak.index_option_300etf_qvix()</code> 30s 超时。</li><li>示意计算脚本口径见 §5.3（月末、5% OTM、30/365、HV60+2pct、Rf 2.5%），属机制量级估算，不构成投资建议。</li></ul></div></body></html>

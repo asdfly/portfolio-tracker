@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF认沽对冲Tab功能规划与验证报告</title><style>
+body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;
+ background:#f6f8fa;margin:0;padding:32px 16px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;background:#fff;border:1px solid #d0d7de;
+ border-radius:10px;padding:36px 44px;box-shadow:0 2px 12px rgba(31,35,40,.06)}
+h1{font-size:26px;color:#0969da;border-bottom:2px solid #d0d7de;padding-bottom:12px}
+h2{font-size:20px;color:#1f2328;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+h3{font-size:16px;color:#24292f;margin-top:24px}
+blockquote{background:#ddf4ff;border-left:4px solid #0969da;margin:16px 0;padding:10px 16px;color:#0550ae}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th,td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#24292f}
+tr:nth-child(even) td{background:#fafbfc}
+code{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:1px 5px;font-size:12.5px;color:#953800}
+ul,ol{padding-left:24px}li{margin:5px 0}
+p{margin:8px 0}
+</style></head>
+<body><div class="wrap"><h1>ETF 认沽期权下跌对冲 Tab — 功能规划与验证报告</h1>
+<blockquote>生成日期：2026-12-29 ｜ 项目：portfolio_tracker ｜ 定位：<strong>风险对冲参考</strong>，非方向预测、不自动下单、不构成投资建议</blockquote>
+<h2>一、结论先行</h2>
+<p>已在主面板新增 <strong>「🛡️ ETF 认沽对冲」Tab（Tab19）</strong>，实现从当前真实持仓出发，自动生成并评估 ETF 认沽期权下跌对冲参考方案：识别可直接对冲的期权标的、以历史相关性与 β 建立代理映射、从真实 T 型报价选取合约、反解隐含波动率推导 Greeks、按全局预算确定张数、输出到期情景损益与风险标签。</p>
+<p>以 2026-12-28 持仓快照（总重估市值 ¥1,295,382）与 2026-12-29 盘前上交所 T 型报价实测：默认「护跌 5% / 目标 Delta 80% / 预算 1%」可覆盖等效敞口 ¥405,862（31.33%），建议 27 张认沽、总权利金 ¥12,013（0.927%），标的 −10% 情景下对冲后净损益 <strong>+¥6,692</strong>（未对冲 −¥40,586）。<strong>但需注意：可有效映射的敞口仅 31.33%，另有 67.7% 市值被排除；且方案在盘前采用前结算价，属跨日参考估算。</strong></p>
+<h2>二、功能规划与系统架构</h2>
+<table><thead><tr><th>层次</th><th>模块</th><th>职责</th><th>关键约束</th></tr></thead><tbody>
+<tr><td>数据层</td><td><code>src/analysis/etf_option_hedge.py</code></td><td>只读加载持仓快照、ETF 收盘价、场外累计净值；拉取上交所官方 T 型报价</td><td>生产库只读；报价失败显式报错，不编造</td></tr>
+<tr><td>定价层</td><td><code>src/analysis/etf_option_pricing.py</code></td><td>欧式 B-S 认沽定价、无套利边界、IV 二分反解、Greeks、第 4 个周三到期日推导</td><td>标准库实现，无 scipy 强依赖；反解失败返回 None 而非填 0</td></tr>
+<tr><td>逻辑层</td><td><code>src/analysis/etf_option_hedge.py</code></td><td>直接/代理映射、合约选择、全局预算约束、张数计算、情景损益、分级标签</td><td>全部确定性规则，无主观打分</td></tr>
+<tr><td>交互层</td><td><code>tabs/tab19_etf_option_hedge.py</code></td><td>参数区、KPI、方案明细、情景图/表、映射明细、CSV 导出、风险说明</td><td>数据时间/基准横幅置顶；沿用项目深色主题</td></tr>
+<tr><td>注册</td><td><code>dashboard.py</code> <code>TAB_REGISTRY</code></td><td>追加入口，懒加载只渲染选中 Tab</td><td>不影响既有 18 个 Tab</td></tr>
+</tbody></table>
+<p><strong>交互参数</strong>：合约月份（按当月/下月/两季月推导）、护跌触发幅度（3%~20%，默认 5%）、目标 Delta 保护（20%~100%，默认 80%）、权利金预算上限（0.2%~5% 市值，默认 1%）、代理最低相关性（0.4~0.9，默认 0.6）、是否纳入场外基金（默认否，因累计净值 T+1 滞后）。</p>
+<h2>三、数据源与口径纪律</h2>
+<table><thead><tr><th>数据项</th><th>来源</th><th>时间/单位口径</th></tr></thead><tbody>
+<tr><td>持仓数量</td><td><code>portfolio_snapshots</code> 最新快照</td><td>2026-12-28；市值按当日 ETF 收盘价重估并显式标注</td></tr>
+<tr><td>标的现价 / 60 日已实现波动率 / 代理相关性与 β</td><td><code>etf_price_history</code></td><td>后复权未指定，使用库内统一收盘价口径；482 个交易日可用</td></tr>
+<tr><td>场外基金（可选）</td><td><code>fund_nav_history.nav</code>（累计净值）</td><td>仅用于收益率与相关性，绝对水平不等于单位净值；T+1 滞后</td></tr>
+<tr><td>认沽报价</td><td>上交所官方 T 型报价 <code>akshare.option_finance_board</code></td><td>合约代码 6位标的 + C/P + YYMM + M + 5位行权价（单位 0.001 元）</td></tr>
+<tr><td>IV / Greeks</td><td>真实认沽价反解 B-S IV 后自洽计算</td><td>非交易所官方 Greeks；反解失败回退 60 日 HV 并标注</td></tr>
+<tr><td>合约乘数</td><td>上交所 ETF 期权标准</td><td>10,000 份/张</td></tr>
+</tbody></table>
+<p><strong>显式标记与拒绝（禁静默）</strong>：</p>
+<ol><li>盘前上交所会令「当前价」全为 0 而保留「前结价」：本实现降级为前结算价并标注 <code>前结算价(盘前无成交价)</code>；两者皆 0 则该合约被丢弃，不参与定价。</li><li>报价日期字段为 13/14 位紧凑时间：仅解析前 8 位日期，时间后缀保留原文，避免伪造秒级时间。</li><li>到期日第 4 个周三遇非交易日顺延；2027 年超出本地交易日历覆盖年份，显式打 <code>calendar_degraded</code> 告警，提示法定节假日需人工复核。</li><li>CB/现金类、无日线序列、代理相关性不足或 β∉(0,3] 的持仓一律进入排除清单并给出原因，不强行对冲。</li></ol>
+<h2>四、评估维度与判定规则</h2>
+<table><thead><tr><th>指标</th><th>定义</th><th>用途</th></tr></thead><tbody>
+<tr><td>等效敞口 E</td><td>Σ(映射持仓市值 × 代理 β)</td><td>现货端线性代理基准</td></tr>
+<tr><td>单张 Delta 覆盖</td><td>\</td><td>Δ_put\</td><td>× 10,000 × S</td><td>计算张数的分母</td></tr>
+<tr><td>建议张数</td><td>round(E × 目标Delta% / 单张覆盖)，超出全局预算则等比缩放并向下取整</td><td>预算为硬约束，永不超支</td></tr>
+<tr><td>实际 Delta 覆盖率</td><td>张数 × 单张覆盖 / E</td><td>与目标的差距触发「保护覆盖不足」</td></tr>
+<tr><td>IV 相对 HV 溢价</td><td>反解 IV − 60 日已实现波动率</td><td>&gt;8pct 标「偏贵」</td></tr>
+<tr><td>深跌赔付倍数</td><td>−30% 情景认沽赔付 / 现货损失</td><td>&gt;1.5 标「Gamma 非线性超额赔付」</td></tr>
+<tr><td>情景损益</td><td>现货线性损益 + max(K−S_T,0)×张数×10000 − 权利金</td><td>到期日静态评估，忽略路径/保证金</td></tr>
+</tbody></table>
+<p><strong>评级优先级</strong>：数据/期限不可用 &gt; 全局预算受限 / 保护覆盖不足 &gt; 成本高/代理失真 &gt; 参考可行(有提示) &gt; 参考可行。所有标签同时展示，不做加权总分。</p>
+<h2>五、真实持仓端到端验证（2026-12-29 盘前，2701 月份）</h2>
+<p>持仓快照 2026-12-28，标的收盘 2026-12-28，期权报价 2026-12-29 前结算价（跨日参考）。总重估市值 ¥1,295,382，预算 1% = ¥12,953.82。</p>
+<table><thead><tr><th>护跌幅度</th><th>合约张数</th><th>总权利金</th><th>占组合</th><th>加权 Delta 覆盖</th><th>−10% 现货损益</th><th>−10% 对冲后</th><th>−30% 认沽赔付</th></tr></thead><tbody>
+<tr><td>5%</td><td>27</td><td>¥12,013</td><td>0.927%</td><td>62.87%</td><td>−¥40,586</td><td><strong>+¥6,692</strong></td><td>¥299,893</td></tr>
+<tr><td>10%</td><td>88</td><td>¥12,770</td><td>0.986%</td><td>73.63%</td><td>−¥40,586</td><td>−¥31,508</td><td>¥782,312</td></tr>
+</tbody></table>
+<p><strong>5% 档逐标的明细</strong>（期权价格均为前结算价）：</p>
+<table><thead><tr><th>标的</th><th>合约</th><th>行权价</th><th>权利金/份</th><th>IV / HV60</th><th>Delta</th><th>张数</th><th>权利金</th><th>映射持仓数</th><th>评估标签</th></tr></thead><tbody>
+<tr><td>沪深300ETF(510300)</td><td>510300P2701M03800</td><td>3.80</td><td>0.0191</td><td>17.85% / 16.00%</td><td>−0.1738</td><td>13</td><td>¥2,483</td><td>4（含代理）</td><td>全局预算受限；代理相关性0.75；深跌超额赔付</td></tr>
+<tr><td>中证500ETF(510500)</td><td>510500P2701M06000</td><td>6.00</td><td>0.0823</td><td>31.50% / 33.50%</td><td>−0.2376</td><td>10</td><td>¥8,230</td><td>8（含代理）</td><td>全局预算受限；保护覆盖不足；深跌超额赔付</td></tr>
+<tr><td>科创50ETF(588000)</td><td>588000P2701M01200</td><td>1.20</td><td>0.0325</td><td>47.63% / 57.01%</td><td>−0.2829</td><td>4</td><td>¥1,300</td><td>2（含代理）</td><td>全局预算受限；保护覆盖不足；深跌超额赔付</td></tr>
+</tbody></table>
+<p><strong>可选扩展效果</strong>：勾选纳入场外基金后，可对冲等效敞口由 ¥405,862（31.33%）提升至 ¥789,490（60.95%），排除项由 21 只降至 11 只——但引入累计净值 T+1 滞后与申赎不可日内对冲的限制，故默认关闭。</p>
+<h2>六、方法论自省与风险限制</h2>
+<ol><li><strong>行权价编码 10 倍缺陷（本轮 CI 捕获并修复）</strong>：上交所 5 位行权价编码单位是 0.001 元（<code>03800</code>=3.800），初版误除以 10,000 导致所有行权价为真实值的 1/10、IV 全部不可识别。已由 <code>test_parse_contract_code</code> 锁定。</li><li><strong>盘前零价陷阱</strong>：开盘前「当前价」全 0 且日期为 13 位紧凑格式；若直接过滤零价会导致&quot;无报价&quot;误判，若不过滤会用 0 元伪造无风险保护。现采用前结算价降级 + 显式基准标记。</li><li><strong>Gamma 非线性与预算挤压</strong>：80% Delta 目标 + 1% 预算下，10% 护跌档大量买入深度虚值合约（510300 单标的 58 张、Delta 仅 −0.0435），−30% 时认沽赔付达现货损失的 11.6 倍；这既非纯对冲也非投机，必须通过「深跌赔付倍数」显式揭示。5% 档显著更线性，故设为默认。</li><li><strong>覆盖率落差</strong>：当前 67.7% 市值因债券/现金属性或相关性不足未纳入，不可将 0.93% 的权利金占比误读为「全组合下跌保险成本」；它只覆盖 31.33% 等效敞口。</li><li><strong>模型与交易限制</strong>：情景为到期日线性 β 近似，不含路径依赖、提前平仓、行权交收、保证金与流动性冲击；上交所期权仅覆盖 6 只 ETF 标的（持仓直接命中 510300/510500/588000）；每张 10,000 份的整数张数导致阶梯式保护。</li></ol>
+<h2>七、验证结果</h2>
+<ul><li>新增 CI：<code>tests/test_etf_option_hedge.py</code> <strong>13 项</strong>（定价/IV 回环/到期日/合约解析/盘前降级/直接-代理-排除映射/全局预算/情景恒等式/空数据/Tab 冒烟）。</li><li>相关回归：<code>test_tab_render</code>、<code>test_imports</code>、<code>test_imports_completeness</code>、<code>test_runtime_safety</code>、<code>test_dashboard_logic</code> 合计 <strong>121 passed / 2 skipped</strong>。</li><li>全量测试：<strong>2484 collected / 2479 passed / 4 skipped / 1 failed</strong>（172.13s）。唯一失败 <code>tests/test_etf_price_gaps_check.py::test_full_stop_detects_empty_trading_day</code> 为上一轮即已存在的既有失败（第四判据口径，与本轮无关）；新增 13 项与其他全部用例均通过。</li></ul>
+<p><strong>不构成投资建议。</strong></p></div></body></html>

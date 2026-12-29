@@ -1096,6 +1096,7 @@ def main():
         ("🔮 ETF 风险展望", "tabs.tab16_risk_outlook",   "render_tab16"),
         ("🎯 高低位定位",   "tabs.tab17_etf_position",   "render_tab17"),
         ("👀 清仓观察",     "tabs.tab18_watchlist",      "render_tab18"),
+        ("🛡️ ETF 认沽对冲", "tabs.tab19_etf_option_hedge", "render_tab19"),
     ]
     _render_quick_stats(positions, profit_count, loss_count, technical)
 

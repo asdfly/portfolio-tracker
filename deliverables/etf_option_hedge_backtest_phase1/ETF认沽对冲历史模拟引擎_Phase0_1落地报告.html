@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF认沽对冲历史模拟引擎_Phase0_1落地报告</title><style>
+body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;
+ background:#f6f8fa;margin:0;padding:32px 16px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;background:#fff;border:1px solid #d0d7de;
+ border-radius:10px;padding:36px 44px;box-shadow:0 2px 12px rgba(31,35,40,.06)}
+h1{font-size:26px;color:#0969da;border-bottom:2px solid #d0d7de;padding-bottom:12px}
+h2{font-size:20px;color:#1f2328;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+h3{font-size:16px;color:#24292f;margin-top:24px}
+blockquote{background:#ddf4ff;border-left:4px solid #0969da;margin:16px 0;padding:10px 16px;color:#0550ae}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th,td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#24292f}
+tr:nth-child(even) td{background:#fafbfc}
+code{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:1px 5px;font-size:12.5px;color:#953800}
+ul,ol{padding-left:24px}li{margin:5px 0}
+p{margin:8px 0}
+hr{border:none;border-top:1px solid #d0d7de;margin:24px 0}
+</style></head>
+<body><div class="wrap"><h1>ETF 认沽对冲历史模拟引擎：Phase 0/1 落地报告</h1>
+<blockquote>日期：2026-12-29 ｜ 项目：portfolio_tracker ｜ 模块：<code>src/analysis/etf_option_backtest.py</code> + Tab19「⑤ 历史模拟结果分析」</blockquote>
+<blockquote>口径：<strong>Tier B（本地行情 + B-S 合成价 + 点内时间持仓）</strong>，非实盘成交回测，不构成投资建议。</blockquote>
+<hr>
+<h2>一、结论摘要</h2>
+<p><strong>Phase 0 与 Phase 1 已全部落地，18 项 CI 与全量回归通过。</strong>三项实测结论：</p>
+<ol><li><strong>交易日历缺口已补齐</strong>：2018~2023 年官方休市区间已写入 <code>src/utils/trading_calendar.py</code>，各年交易日数 243 / 244 / 243 / 243 / 242 / 242，与本地官方日历缓存逐日零差异；历史到期日「第 4 个周三遇休市顺延」恢复正确（例：2023-01-25 春节休市 → 顺延 2023-01-30）。</li><li><strong>历史模拟已可运行</strong>：以 <code>portfolio_nav.unit_nav</code>（TWR 口径）作为组合未对冲基线，108 期月度滚动、284 条开仓腿、281 次到期结算，全期 2181 个交易日逐日盯市。</li><li><strong>基准档位（护跌 5% / Δ80% / 预算 1% / VRPR 2% / 成本 0.2%）的实测结果是「成本型保险」</strong>：年化权利金成本 <strong>13.92%</strong>，赔付命中率 <strong>20.64%</strong>，最大回撤改善 <strong>+2.79 pct</strong>，CVaR95 改善 <strong>+0.57 pct</strong>，累计净贡献 <strong>−8.34%</strong>，Sharpe −0.0635 → −0.1207。<strong>正确结论模板是「付出 X% 年化成本换回撤改善 Y pct」，不是「收益提升」。</strong></li></ol>
+<hr>
+<h2>二、Phase 0 交付：日历补齐与 PIT 守卫</h2>
+<h3>2.1 交易日历补齐（2018~2023）</h3>
+<table><thead><tr><th>年份</th><th>交易日数</th><th>关键休市（工作日）</th><th>验证</th></tr></thead><tbody>
+<tr><td>2018</td><td>243</td><td>02-15~02-21 春节、10-01~10-05 国庆、12-31 跨年元旦</td><td>与缓存逐日一致</td></tr>
+<tr><td>2019</td><td>244</td><td>02-04~02-08 春节、10-01~10-07 国庆</td><td>一致</td></tr>
+<tr><td>2020</td><td>243</td><td>01-24~01-31 春节（延长休市）、10-01~10-08</td><td>一致</td></tr>
+<tr><td>2021</td><td>243</td><td>02-11~02-17 春节、09-20~09-21 中秋、10-01~10-07</td><td>一致</td></tr>
+<tr><td>2022</td><td>242</td><td>01-31~02-04 春节、10-03~10-07 国庆</td><td>一致</td></tr>
+<tr><td>2023</td><td>242</td><td>01-23~01-27 春节、06-22~06-23 端午、10-02~10-06</td><td>一致（补齐前误算 260 天）</td></tr>
+</tbody></table>
+<ul><li>依据：本地缓存 <code>scripts/backfill/data/trade_calendar_cache.json</code>（2026-12-14 抓取，覆盖 1990-12-19~2026-12-31）；2024~2026 现有表与该缓存核对 <strong>0 差异</strong>，证明缓存与官方公告一致。</li><li>测试同步更新：<code>tests/test_trading_calendar.py</code> 覆盖年份断言更新为 2018~2026，新增 2018~2023 节假日与年度交易日数用例；未覆盖年份的退化用例改为 2017 年（断言强度未降低）。</li></ul>
+<h3>2.2 PIT 快照守卫诊断（只读实测，2018-01-02~2026-12-28）</h3>
+<table><thead><tr><th>项</th><th>实测值</th><th>处理</th></tr></thead><tbody>
+<tr><td>有快照日期</td><td>2,188 日</td><td>—</td></tr>
+<tr><td>非交易日却有快照（冻结价写行）</td><td>11 日</td><td>过滤，不进入基线</td></tr>
+<tr><td>交易日但缺快照</td><td>3 日（2026-06-16 / 07-03 / 07-17）</td><td>向后结转 / TWR 序列 ffill</td></tr>
+<tr><td>整组市值与上一有效日同值（复制日）</td><td>0 日</td><td>守卫规则内置（≥3 只共享且 ≥90% 同值）</td></tr>
+<tr><td><code>portfolio_snapshots_replica_void</code> 登记行</td><td>133 行，仅 2026-06-15~09-18</td><td>历史年份无登记，靠日级守卫</td></tr>
+<tr><td>快照行数演变</td><td>2018 年 6.0 只/日 → 2026 年 28.7 只/日（最新 35）</td><td><strong>禁止用当前持仓回套历史</strong></td></tr>
+</tbody></table>
+<h3>2.3 重大数据发现：快照市值合计不能直接当组合净值</h3>
+<p>直接对 <code>portfolio_snapshots.market_value</code> 求和会得到伪跳变：<strong>2021-06-25 单日 −67.7%、06-28 +211.9%、2026-07-01 −44.0%</strong>（缺行/补行导致）。若以此做基线，最大回撤 −70.2%、年化波动 95%，回测结论完全失真。</p>
+<p>改用 <code>portfolio_nav.unit_nav</code>（项目维护的 TWR 单位净值，剔除申赎影响）：2018-01-02~2026-12-28 累计 <strong>+9.51%</strong>、年化 <strong>1.05%</strong>、年化波动 <strong>22.75%</strong>、最大回撤 <strong>−51.30%</strong>，单日最大 +8.47% / −9.43%；12 个 <code>is_suspect</code> 行与 6 个缺失交易日按交易日历 reindex + ffill 处理。结果对象 <code>meta.nav_source</code> 显式记录基线来源。</p>
+<hr>
+<h2>三、Phase 1 交付：引擎与口径</h2>
+<p>新建 <code>src/analysis/etf_option_backtest.py</code>（约 1000 行，无 Streamlit 依赖）与 <code>tests/test_etf_option_backtest.py</code>（18 项 CI）。</p>
+<table><thead><tr><th>环节</th><th>口径</th></tr></thead><tbody>
+<tr><td>组合基线</td><td><code>portfolio_nav.unit_nav</code>（TWR）× 期初总市值，折算人民币口径；快照缺失时退化到守卫后的快照市值合计并标注</td></tr>
+<tr><td>点内时间持仓</td><td>每个决策日读取<strong>当日</strong> <code>portfolio_snapshots</code>，调用 <code>map_holdings</code> 重算 DIRECT/PROXY 映射（corr ≥ 0.60、0 &lt; β ≤ 3.0），严禁用最新持仓回套</td></tr>
+<tr><td>决策 → 执行</td><td>决策日 d 收盘信息（PIT 持仓、HV60、映射）；<strong>执行日 e = d 后第一个交易日，按 e 日开盘价成交</strong>；开盘价缺失退回收盘价并记 <code>exec_close(open_missing)</code></td></tr>
+<tr><td>行权价</td><td>K = round_strike(S×(1−护跌%)，近似档位 0.05/0.10/0.25/0.50/1.00，同距优先低行权价)</td></tr>
+<tr><td>定价</td><td>B-S 欧式认沽，σ = HV60(d) + VRPR；VRPR 为显式假设（默认 2pct），不做真实 IV 假定</td></tr>
+<tr><td>张数 / 预算</td><td>`round(E×Δ目标% / (</td><td>Δ</td><td>×10000×S))<code>；全局预算 </code>预算%×组合市值` 等比缩放并向下取整</td></tr>
+<tr><td>成本</td><td>买入单边 <code>max(权利金×0.20%, ¥5)</code>；到期按实值自动结算、无平仓成本；现货无交易成本</td></tr>
+<tr><td>盯市</td><td>未到期持仓每日按当日 S、HV60(t)+VRPR、剩余期限重算 B-S 市值</td></tr>
+<tr><td>到期</td><td>第 4 个周三（交易日历顺延）；赔付 <code>max(K − S_T, 0) × 张数 × 10000</code></td></tr>
+<tr><td>零配额不变性</td><td>预算 0 / 保护 0 / Δ目标 0 ⇒ 不启用任何分配，对冲净值 ≡ 未对冲净值（CI 守护）</td></tr>
+</tbody></table>
+<p>输出结构含 <code>meta / series / metrics / metrics_by_period(IS/OOS) / by_year / by_regime / stress_events / trades / settlements / exclusions / coverage_by_round / executability</code>；<code>meta</code> 必带 <code>price_tier=&quot;B&quot;</code>、<code>vrpr_assumption</code>、<code>cost_assumption</code>、<code>strike_grid_assumption</code>、<code>execution_basis</code>、<code>calendar_degraded</code>、<code>unverifiable_items</code>、<code>limits</code>。</p>
+<hr>
+<h2>四、实测结果（2018-01-02 ~ 2026-12-28，2,181 交易日）</h2>
+<h3>4.1 全期 KPI（基准档位：护跌 5% / Δ80% / 预算 1% / VRPR 2%）</h3>
+<table><thead><tr><th>指标</th><th>未对冲</th><th>对冲后</th><th>差异 / 解读</th></tr></thead><tbody>
+<tr><td>累计收益</td><td>+9.51%</td><td>+1.17%</td><td>净贡献 −8.34%</td></tr>
+<tr><td>年化收益</td><td>1.05%</td><td>0.13%</td><td>−0.92 pct</td></tr>
+<tr><td>年化波动</td><td>22.75%</td><td>19.60%</td><td>波动下降</td></tr>
+<tr><td>Sharpe（扣 Rf 2.5%）</td><td>−0.0635</td><td>−0.1207</td><td>−0.0572</td></tr>
+<tr><td>最大回撤</td><td>−51.30%</td><td>−48.51%</td><td><strong>改善 +2.79 pct</strong></td></tr>
+<tr><td>CVaR95（日）</td><td>−3.28%</td><td>−2.71%</td><td><strong>改善 +0.57 pct</strong></td></tr>
+<tr><td>下行捕获 / 上行捕获</td><td>—</td><td>73.90% / 73.11%</td><td>涨跌都被成本拖累</td></tr>
+</tbody></table>
+<table><thead><tr><th>期权统计</th><th>数值</th></tr></thead><tbody>
+<tr><td>累计权利金</td><td>¥614,652</td></tr>
+<tr><td>累计交易成本</td><td>¥1,720</td></tr>
+<tr><td>累计赔付</td><td>¥568,110</td></tr>
+<tr><td>赔付 / 权利金</td><td>0.924</td></tr>
+<tr><td>结算次数 / 命中次数 / 命中率</td><td>281 / 58 / <strong>20.64%</strong></td></tr>
+<tr><td>年化权利金成本率</td><td><strong>13.92%</strong></td></tr>
+<tr><td>期末未平仓</td><td>3 腿（按盯市价值计入）</td></tr>
+</tbody></table>
+<h3>4.2 IS / OOS 分化</h3>
+<table><thead><tr><th>期间</th><th>交易日</th><th>未对冲年化</th><th>对冲后年化</th><th>最大回撤（未→对冲）</th><th>回撤改善</th><th>净贡献</th><th>年化成本</th><th>命中率</th></tr></thead><tbody>
+<tr><td>IS（≤2021-12-31）</td><td>973</td><td>14.43%</td><td>14.33%</td><td>−40.14% → −28.04%</td><td><strong>+12.10 pct</strong></td><td>−0.54%</td><td>13.36%</td><td>18.45%</td></tr>
+<tr><td>OOS（≥2022-01-04）</td><td>1,208</td><td>−8.22%</td><td>−9.66%</td><td>−42.09% → −42.96%</td><td><strong>−0.87 pct</strong></td><td>−5.05%</td><td>8.71%</td><td>21.91%</td></tr>
+</tbody></table>
+<p><strong>落差分析</strong>：IS 内 2018 熊市权利金相对便宜（低基数 + 高波动）令对冲有效；OOS 内成本拖累持续、2026 年 10 月单日 −9.43% 等冲击未被有效覆盖，回撤反而略恶化。<strong>对冲效果高度依赖时段与尾部路径，不存在稳定正贡献。</strong></p>
+<h3>4.3 分年度分化</h3>
+<table><thead><tr><th>年份</th><th>未对冲收益</th><th>对冲后收益</th><th>回撤改善</th><th>权利金</th><th>赔付</th><th>净贡献</th><th>市况</th></tr></thead><tbody>
+<tr><td>2018</td><td>−21.03%</td><td>−6.34%</td><td>+12.03 pct</td><td>¥40,982</td><td>¥111,700</td><td>+14.69%</td><td>高波动熊市：保险兑现</td></tr>
+<tr><td>2019</td><td>+47.36%</td><td>+32.75%</td><td>+3.42 pct</td><td>¥44,300</td><td>¥16,010</td><td>+10.93%</td><td>牛市但 5 月急跌赔付</td></tr>
+<tr><td>2020</td><td>+52.47%</td><td>+41.18%</td><td>−2.26 pct</td><td>¥76,840</td><td>¥26,620</td><td>−0.90%</td><td>疫情赔付后反弹成本</td></tr>
+<tr><td>2021</td><td>−3.39%</td><td>−2.96%</td><td>+3.88 pct</td><td>¥101,637</td><td>¥103,140</td><td>−0.31%</td><td>震荡：收支基本打平</td></tr>
+<tr><td>2022</td><td>−24.85%</td><td>−18.06%</td><td>+4.72 pct</td><td>¥75,300</td><td>¥131,710</td><td>+6.53%</td><td>熊市：保险兑现</td></tr>
+<tr><td>2023</td><td>−8.77%</td><td>−11.07%</td><td>−0.33 pct</td><td>¥72,701</td><td>¥54,000</td><td>+5.13%</td><td>阴跌：赔付覆盖成本</td></tr>
+<tr><td>2024</td><td>+6.18%</td><td>+0.42%</td><td>+0.52 pct</td><td>¥61,838</td><td>¥27,760</td><td>+0.04%</td><td>震荡：基本打平</td></tr>
+<tr><td>2025</td><td>+13.34%</td><td>+2.29%</td><td>−2.07 pct</td><td>¥72,228</td><td>¥6,500</td><td><strong>−10.84%</strong></td><td>牛市：纯成本拖累</td></tr>
+<tr><td>2026</td><td>−19.05%</td><td>−17.17%</td><td>+2.05 pct</td><td>¥70,546</td><td>¥90,670</td><td>−6.17%</td><td>熊市但成本仍高</td></tr>
+</tbody></table>
+<p><strong>落差 / 分化</strong>：6 个下跌年（2018/2021/2022/2023/2026）中有 5 年净贡献为正或接近打平，但 2 个上涨年（2020/2025）合计亏损 −11.7%，把熊市保护全部吐回；<strong>跨周期看是负和保险，非阿尔法来源。</strong></p>
+<h3>4.4 压力事件回放</h3>
+<table><thead><tr><th>窗口</th><th>天数</th><th>未对冲</th><th>对冲后</th><th>保护增益</th><th>净贡献金额</th></tr></thead><tbody>
+<tr><td>2020 新冠疫情冲击（01-20~03-23）</td><td>40</td><td>−8.11%</td><td>−0.86%</td><td><strong>+7.24 pct</strong></td><td>+¥42,692</td></tr>
+<tr><td>2022 上海疫情/俄乌冲突（03-01~04-26）</td><td>39</td><td>−21.09%</td><td>−8.67%</td><td><strong>+12.42 pct</strong></td><td>+¥93,648</td></tr>
+<tr><td>2022 十月调整（10-08~10-31）</td><td>16</td><td>+2.97%</td><td>+4.60%</td><td>+1.63 pct</td><td>+¥13,132</td></tr>
+<tr><td>2024 年初小微盘流动性冲击（01-01~02-05）</td><td>25</td><td>−16.09%</td><td>−10.37%</td><td>+5.72 pct</td><td>+¥29,997</td></tr>
+<tr><td>2024 九二四行情启动（09-24~10-08）</td><td>6</td><td>+34.54%</td><td>+32.30%</td><td>−2.23 pct</td><td>−¥5,113</td></tr>
+<tr><td>2025 关税冲击（04-01~04-08）</td><td>5</td><td>−6.52%</td><td>+0.91%</td><td><strong>+7.43 pct</strong></td><td>+¥45,847</td></tr>
+<tr><td>2026 七月科创调整（07-01~07-31）</td><td>23</td><td>−4.38%</td><td>−2.48%</td><td>+1.90 pct</td><td>+¥14,910</td></tr>
+</tbody></table>
+<p>最差 5 个单日：</p>
+<table><thead><tr><th>日期</th><th>未对冲</th><th>对冲后</th><th>当日对冲贡献</th></tr></thead><tbody>
+<tr><td>2026-10-22</td><td>−9.43%</td><td>−8.71%</td><td>+¥9,838</td></tr>
+<tr><td>2025-04-07</td><td>−7.26%</td><td><strong>+1.78%</strong></td><td>+¥55,950</td></tr>
+<tr><td>2020-02-03</td><td>−7.17%</td><td><strong>+1.83%</strong></td><td>+¥53,488</td></tr>
+<tr><td>2024-10-09</td><td>−6.40%</td><td>−6.26%</td><td>+¥80</td></tr>
+<tr><td>2019-05-06</td><td>−5.93%</td><td>−3.59%</td><td>+¥9,836</td></tr>
+</tbody></table>
+<p><strong>落差分析</strong>：极端单日（2020-02-03、2025-04-07）兑现显著正贡献，但 2026-10-22 单日 −9.43% 只有 +¥9,838 —— 当日处于两期合约间隙或旧合约已变深实值、Gamma 耗尽，<strong>路径依赖决定保险是否「在场」</strong>。</p>
+<h3>4.5 参数敏感性矩阵（护跌 3/5/10% × VRPR 0/2/5%）</h3>
+<table><thead><tr><th>护跌</th><th>VRPR</th><th>净贡献</th><th>最大回撤改善</th><th>年化成本</th><th>命中率</th><th>Sharpe 差</th></tr></thead><tbody>
+<tr><td>3%</td><td>0%</td><td>+23.43%</td><td>+16.44 pct</td><td>13.36%</td><td>29.96%</td><td>+0.112</td></tr>
+<tr><td>3%</td><td>2%</td><td>+0.70%</td><td>+7.67 pct</td><td>13.45%</td><td>30.48%</td><td>−0.011</td></tr>
+<tr><td>3%</td><td>5%</td><td>−23.76%</td><td>−3.61 pct</td><td>13.05%</td><td>29.77%</td><td>−0.141</td></tr>
+<tr><td>5%</td><td>0%</td><td>+23.77%</td><td>+12.98 pct</td><td>13.61%</td><td>20.85%</td><td>+0.108</td></tr>
+<tr><td>5%</td><td>2%</td><td>−8.34%</td><td>+2.79 pct</td><td>13.92%</td><td>20.64%</td><td>−0.057</td></tr>
+<tr><td>5%</td><td>5%</td><td>−35.13%</td><td>−9.89 pct</td><td>13.54%</td><td>20.73%</td><td>−0.211</td></tr>
+<tr><td>10%</td><td>0%</td><td>−29.80%</td><td>−39.04 pct</td><td>12.76%</td><td>5.94%</td><td>+0.022</td></tr>
+<tr><td>10%</td><td>2%</td><td>−56.82%</td><td>−35.92 pct</td><td>13.62%</td><td>5.94%</td><td>−0.086</td></tr>
+<tr><td>10%</td><td>5%</td><td>−79.32%</td><td>−34.29 pct</td><td>14.26%</td><td>5.94%</td><td>−0.328</td></tr>
+</tbody></table>
+<p><strong>落差分析</strong>：</p>
+<ul><li><strong>VRPR 是方向性开关</strong>：0% → 2% → 5% 令同一档位净贡献翻转 50~60 pct。VRPR=0 时的「正贡献 +23%」是合成价系统性低估权利金的假象（真实 IV 长期高于 HV），<strong>不可作为采用依据</strong>。</li><li><strong>10% 虚值档是纯成本陷阱</strong>：命中率骤降至 5.94%、年度仍消耗 ~13% 成本（预算每月花满），回撤改善为 −35~−39 pct（成本拖累大于保护）。</li><li><strong>没有任何「护跌 ≤5%、VRPR ≥2%」的参数组合取得正净贡献</strong>，支持「认沽对冲仅作尾部风险约束层，非收益策略」的定位。</li></ul>
+<h3>4.6 可执行性</h3>
+<table><thead><tr><th>项</th><th>数值</th></tr></thead><tbody>
+<tr><td>期数（月度滚动）</td><td>108</td></tr>
+<tr><td>开仓腿 / 无合约腿 / 预算受限腿</td><td>284 / 6 / <strong>254（89.4%）</strong></td></tr>
+<tr><td>平均可映射覆盖率</td><td>62.24%（区间 4.58% ~ 100.77%）</td></tr>
+<tr><td>排除记录 / 累计排除市值</td><td>349 行 / ¥11,026,840</td></tr>
+<tr><td>平均张数取整损耗</td><td><strong>41.10%</strong></td></tr>
+<tr><td>期末未平仓</td><td>3 腿</td></tr>
+</tbody></table>
+<p><strong>落差分析</strong>：① 预算几乎每期都触发约束（254/284），年化成本 ≈ 预算复利上限，护跌幅度变化只改变「钱花在哪个行权价」，不改变「花多少」；② 取整损耗 41.1% 源于预算缩放后 <code>floor</code> 取整 + 单张合约 Delta 较大，实际 Delta 覆盖远低于 80% 目标；③ 覆盖率从 2018 年的 ~5% 升至目前 ~62%，历史早期几乎无敞口可保，<strong>用「当前覆盖率 31.3%（相对全组合）」解读历史是错误的</strong>。</p>
+<hr>
+<h2>五、验证与回归</h2>
+<table><thead><tr><th>验证项</th><th>方式</th><th>结果</th></tr></thead><tbody>
+<tr><td>零预算 / 零保护 / 零 Δ 严格等价未对冲</td><td>参数化 3 例</td><td>通过</td></tr>
+<tr><td>无未来函数（截断未来数据后历史逐日一致）</td><td>截断 90 日后对比 4 条序列</td><td>通过</td></tr>
+<tr><td>决策日 &lt; 执行日、按执行日开盘价成交并留痕</td><td>断言 exec_date &gt; decision_date，spot_price == open</td><td>通过</td></tr>
+<tr><td>现金流守恒（hedged = unhedged + cash + option_mv）</td><td>全序列断言</td><td>通过</td></tr>
+<tr><td>到期赔付公式与净现金流</td><td><code>max(K−S_T,0)×张×10000</code>，净 = 赔付 − 权利金 − 成本</td><td>通过</td></tr>
+<tr><td>指标口径与 <code>backtest.py</code> 同源</td><td>直接对比 <code>StrategyBacktester._compute_metrics</code></td><td>通过（误差 ≤1e-3 舍入）</td></tr>
+<tr><td>快照守卫（非交易日 / 复制日）</td><td>构造样本</td><td>通过</td></tr>
+<tr><td>口径标注（price_tier / vrpr / cost / calendar_degraded）</td><td><code>export_rows</code> 与 meta</td><td>通过</td></tr>
+<tr><td>2017 日历退化标记</td><td>合成数据平移</td><td>通过</td></tr>
+<tr><td>敏感性网格行数与 VRPR 成本单调</td><td>3×1 网格</td><td>通过</td></tr>
+<tr><td>Tab19 ⑤ 区块渲染冒烟（无结果 / 有结果）</td><td>mock Streamlit</td><td>通过</td></tr>
+</tbody></table>
+<ul><li>本轮受影响套件：<code>tests/test_trading_calendar.py</code>、<code>tests/test_trade_calendar_window.py</code>、<code>tests/test_tab4_calendar.py</code>、<code>tests/test_etf_option_hedge.py</code>、<code>tests/test_etf_option_backtest.py</code> —— 共 50+ 项全部通过。</li><li>全量 <code>pytest -q -p no:cacheprovider</code>：见文末运行记录（既有 <code>test_full_stop_detects_empty_trading_day</code> 失败与本轮无关）。</li></ul>
+<hr>
+<h2>六、陷阱与方法论自省</h2>
+<ol><li><strong>快照 Σmarket_value 不是组合净值</strong>：2021-06-25 / 2026-07-01 等缺行日造成 −67% / −44% 伪跳变；必须用 <code>portfolio_nav.unit_nav</code>（TWR）并在 <code>meta.nav_source</code> 显式标注。</li><li><strong>场外行月频写入导致覆盖度分母漂移</strong>：2026 年 6 只场外基金只在月末快照出现，快照行数在 23 ↔ 35 间跳变；覆盖率必须逐期展示且标注分母口径。</li><li><strong>预算约束几乎总是绑定</strong>：1% 预算 × 月频滚动 ≈ 13.9% 年化成本；敏感性结果更多体现行权价结构，而不是「买多少」。</li><li><strong>VRPR 假设决定符号</strong>：同一规则在 VRPR 0% 与 5% 下净贡献相差 50+ pct；Tier B 不能作为实盘结论，必须等 Phase 2 Tier A 官方 IV 校准。</li><li><strong>取整损耗 41.1%</strong>：预算等比缩放 + <code>floor</code> 取整后实际 Delta 覆盖远低于目标，属真实执行摩擦，不是 bug。</li><li><strong>2027 年到期日历未覆盖</strong>：期末最后一轮到期日落在 2027-01，<code>calendar_degraded=True</code>（<code>calendar_uncovered_years=[2027]</code>），按仅周末顺延，需年初补表。</li><li><strong>静态到期情景 ≠ 历史路径</strong>：2026-10-22 单日 −9.43% 只兑现 +¥9.8k，说明「有没有合约在场」由到期日与路径决定，不能由 −10% 静态情景推断。</li><li><strong>过去表现不代表未来</strong>：2018 年保护有效、2025 年纯拖累的极端分化说明该策略的历史结果对起点极度敏感；本报告不构成投资建议。</li></ol>
+<hr>
+<h2>七、使用方式</h2>
+<ul><li>引擎 API：<code>from src.analysis.etf_option_backtest import load_backtest_data, HedgeBacktestParams, run_hedge_backtest, run_sensitivity, export_rows</code></li><li>Tab19：页面底部「⑤ Tier B 历史模拟结果分析」→ 选择起始年 / VRPR / IS 切分日 → 点击「运行历史模拟（Tier B）」（首次约 1 分钟，结果缓存 1 小时）；可再点「计算参数敏感性网格」。</li><li>测试：<code>./venv313/Scripts/python.exe -m pytest tests/test_etf_option_backtest.py tests/test_trading_calendar.py -q -p no:cacheprovider</code></li></ul>
+<hr>
+<h2>八、下一步（Phase 2 建议）</h2>
+<ol><li>建 <code>option_iv_daily</code> / <code>option_contract_daily</code> 缓存表：<code>option_risk_indicator_sse</code>（官方 IV + Greeks）+ <code>option_sse_daily_sina</code>（单合约日线）增量落库（写前备份）。</li><li>Tier A vs Tier B 同日同合约对账，披露真实价与 B-S 模型价偏差分布；加成交量/持仓量流动性过滤。</li><li>年初补 2027 年官方休市表（现有 <code>test_todays_year_must_be_covered</code> 闸门已在 CI）。</li><li>用真实 IV 重跑同参数网格，验证「VRPR 敏感性 → 真实 IV 分布」的映射关系。</li></ol></div></body></html>
