@@ -114,6 +114,15 @@ def round_strike(target: float, ref_price: float) -> float:
     return round(max(units, 0) * step, 4)
 
 
+def _valid_iv(v) -> bool:
+    """上交所风险指标含 0 值（深度实值/异常合约）；仅接受正且合理的年化 IV。"""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(f) and 0.005 <= f <= 2.0
+
+
 def next_roll_expiry(d: date, min_days: int = 7) -> date:
     """决策日 d 之后最近一个可用于新仓的到期日（第 4 个周三顺延，至少剩 min_days 天）"""
     from src.analysis.etf_option_pricing import option_expiry_date
@@ -360,10 +369,12 @@ def _build_entry_plan(
     entry_round: int,
     plan_cache: Optional[dict] = None,
     budget_base_mv: Optional[float] = None,
+    iv_lookup: Optional[dict] = None,
 ) -> Tuple[List[dict], List[dict], dict]:
     """生成一期建仓计划：返回 (trades, excluded, coverage)
 
     plan_cache 仅缓存与定价参数无关的 PIT 映射结果（敏感性分析复用，避免重复算相关性）。
+    iv_lookup 非 None 时启用 Tier A 官方 IV 定价（严格模式：无官方 IV ⇒ 不开仓，不回退 Tier B）。
     """
     holdings = _snapshot_holdings_frame(snapshots, holdings_date)
     if holdings.empty:
@@ -436,31 +447,66 @@ def _build_entry_plan(
                 "effective_exposure": round(exposure, 2), "avg_corr": round(avg_corr, 3) if avg_corr else None,
             })
             continue
-        sigma_iv = max(sigma + params.vrpr, 0.01)
         target_strike = S_exec * (1.0 - params.protection_pct / 100.0)
         K = round_strike(target_strike, S_exec)
         if K <= 0:
             continue
-        price = bs_put_price(S_exec, K, T, params.risk_free_rate, sigma_iv)
+        tier_a_info: Optional[dict] = None
+        if iv_lookup is not None:
+            bucket = iv_lookup.get((exec_date, u, expiry.isoformat())) or {}
+            strikes = bucket.get("strikes") or {}
+            if strikes:
+                tol = max(0.05, S_exec * 0.005)
+                matched_k = min(strikes.keys(), key=lambda k: abs(k - K))
+                if abs(matched_k - K) <= tol:
+                    tier_a_info = {"K": matched_k, **strikes[matched_k]}
+            if tier_a_info is None or not _valid_iv(tier_a_info.get("iv")):
+                trades.append({
+                    "round": entry_round, "decision_date": holdings_date, "exec_date": exec_date,
+                    "underlying": u, "status": "no_valid_contract",
+                    "reason": "Tier A 严格模式：执行日无可用官方 IV 合约",
+                    "effective_exposure": round(exposure, 2),
+                    "avg_corr": round(avg_corr, 3) if avg_corr else None,
+                })
+                continue
+            K = float(tier_a_info["K"])
+            sigma_iv = float(tier_a_info["iv"])
+            price = tier_a_info.get("price")
+            price = float(price) if price is not None and float(price) > 0 else bs_put_price(
+                S_exec, K, T, params.risk_free_rate, sigma_iv)
+            price_basis = "sina_real_price" if tier_a_info.get("price") else "bs_at_official_iv"
+        else:
+            sigma_iv = max(sigma + params.vrpr, 0.01)
+            price = bs_put_price(S_exec, K, T, params.risk_free_rate, sigma_iv)
+            price_basis = "bs_hv_plus_vrpr"
         greeks = bs_put_greeks(S_exec, K, T, params.risk_free_rate, sigma_iv)
-        delta = greeks.get("delta")
+        delta = tier_a_info.get("official_delta") if tier_a_info and tier_a_info.get("official_delta") is not None else greeks.get("delta")
         per_contract_delta = abs(delta) * CONTRACT_MULTIPLIER * S_exec if delta is not None else None
         target_delta_amount = exposure * (params.target_delta_ratio / 100.0)
         if per_contract_delta and per_contract_delta > 0 and target_delta_amount > 0:
             contracts = int(round(target_delta_amount / per_contract_delta))
         else:
             contracts = 0
-        raw.append({
+        row = {
             "round": entry_round, "decision_date": holdings_date, "exec_date": exec_date,
             "underlying": u, "expiry_date": expiry.isoformat(), "days_to_expiry": T_days,
             "effective_exposure": exposure, "avg_corr": avg_corr,
             "spot_price": S_exec, "exec_basis": basis, "strike": K, "target_strike": round(target_strike, 4),
             "hv60": sigma, "vrpr": params.vrpr, "sigma_used": sigma_iv,
-            "put_price": price, "delta": delta,
+            "put_price": price, "price_basis": price_basis, "delta": delta,
             "per_contract_delta_cny": per_contract_delta,
             "contracts": contracts,
             "premium": contracts * CONTRACT_MULTIPLIER * price,
-        })
+        }
+        if tier_a_info:
+            row.update({
+                "iv_source": "official_sse", "official_iv": sigma_iv,
+                "vrpr_implied": sigma_iv - sigma,
+                "contract_id": tier_a_info.get("contract_id"),
+                "security_id": tier_a_info.get("security_id"),
+                "exec_volume": tier_a_info.get("volume"),
+            })
+        raw.append(row)
 
     # 全局预算：等比缩放并向下取整（预算基数 = 组合 TWR 口径市值，与净值序列一致）
     budget_cap = budget_base * (params.budget_pct / 100.0)
@@ -495,10 +541,12 @@ def run_hedge_backtest(
     data: dict,
     params: Optional[HedgeBacktestParams] = None,
     plan_cache: Optional[dict] = None,
+    iv_lookup: Optional[dict] = None,
 ) -> dict:
-    """执行 Tier B 认沽对冲历史模拟，返回完整结果对象
+    """执行认沽对冲历史模拟，返回完整结果对象
 
     plan_cache：可选的 PIT 映射缓存（供敏感性网格复用，不影响单次调用的结果）。
+    iv_lookup：非 None 时启用 Tier A 官方 IV 定价与盯市（严格模式，无 IV 不开仓）。
     """
     params = params or HedgeBacktestParams()
     close_panel = data["close_panel"]
@@ -579,8 +627,15 @@ def run_hedge_backtest(
             if T_days <= 0:
                 val += max(p["strike"] - S, 0.0) * p["contracts"] * CONTRACT_MULTIPLIER
                 continue
-            hv = _annualized_vol_window(hv_panel, t, p["underlying"])
-            sig = max((hv if hv is not None else p["sigma_used"]) + params.vrpr, 0.01)
+            sig = None
+            if iv_lookup is not None:
+                bucket = iv_lookup.get((t, p["underlying"], p["expiry_date"])) or {}
+                strikes = bucket.get("strikes") or {}
+                if p["strike"] in strikes and _valid_iv(strikes[p["strike"]].get("iv")):
+                    sig = float(strikes[p["strike"]]["iv"])
+            if sig is None:
+                hv = _annualized_vol_window(hv_panel, t, p["underlying"])
+                sig = max((hv if hv is not None else p["sigma_used"]) + params.vrpr, 0.01)
             val += (p["contracts"] * CONTRACT_MULTIPLIER
                     * bs_put_price(S, p["strike"], T_days / 365.0, params.risk_free_rate, sig))
         return val
@@ -646,6 +701,7 @@ def run_hedge_backtest(
                 close_panel, open_panel, hv_panel, entry_round,
                 plan_cache=plan_cache,
                 budget_base_mv=float(unhedged_nav.iloc[max(i - 1, 0)]),
+                iv_lookup=iv_lookup,
             )
             cov["round"] = entry_round
             cov["decision_date"] = pending_decision
@@ -687,8 +743,11 @@ def run_hedge_backtest(
         dates, unhedged_nav, hedged_nav, cash_series, opt_series,
         trades_all, settlements, exclusions_all, coverage_by_round, open_at_end,
         params, guard, hv_panel, snapshots, data,
+        price_tier="A" if iv_lookup is not None else "B",
     )
     result["meta"]["nav_source"] = nav_source
+    if iv_lookup is not None:
+        result["meta"]["tier_a_strict_mode"] = "执行日无官方 IV 不开仓（不回退 HV60+VRPR）；盯市用当日官方 IV"
     return result
 
 
@@ -777,6 +836,7 @@ def _assemble_result(
     coverage_by_round: List[dict], open_at_end: List[dict],
     params: HedgeBacktestParams, guard: dict, hv_panel: pd.DataFrame,
     snapshots: pd.DataFrame, data: dict,
+    price_tier: str = "B",
 ) -> dict:
     unhedged = pd.Series(unhedged.values, index=dates, dtype=float)
     hedged = pd.Series(hedged_nav, index=dates, dtype=float)
@@ -856,8 +916,12 @@ def _assemble_result(
     calendar_degraded = bool(calendar_missing)
 
     meta = {
-        "price_tier": "B",
-        "pricing_model": "B-S 欧式认沽合成价：sigma = HV60 + VRPR（显式假设，非真实成交 IV）",
+        "price_tier": price_tier,
+        "pricing_model": (
+            "上交所官方日风险指标 IV（option_iv_daily）+ B-S 盯市（Tier A）"
+            if price_tier == "A" else
+            "B-S 欧式认沽合成价：sigma = HV60 + VRPR（显式假设，非真实成交 IV）"
+        ),
         "sample_start": dates[0],
         "sample_end": dates[-1],
         "n_trading_days": len(dates),

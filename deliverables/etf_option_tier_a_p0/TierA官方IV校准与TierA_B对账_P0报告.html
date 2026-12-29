@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TierA官方IV校准与TierA_B对账_P0报告</title><style>
+body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;
+ background:#f6f8fa;margin:0;padding:32px 16px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;background:#fff;border:1px solid #d0d7de;
+ border-radius:10px;padding:36px 44px;box-shadow:0 2px 12px rgba(31,35,40,.06)}
+h1{font-size:26px;color:#0969da;border-bottom:2px solid #d0d7de;padding-bottom:12px}
+h2{font-size:20px;color:#1f2328;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+h3{font-size:16px;color:#24292f;margin-top:24px}
+blockquote{background:#ddf4ff;border-left:4px solid #0969da;margin:16px 0;padding:10px 16px;color:#0550ae}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th,td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#24292f}
+tr:nth-child(even) td{background:#fafbfc}
+code{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:1px 5px;font-size:12.5px;color:#953800}
+ul,ol{padding-left:24px}li{margin:5px 0}
+p{margin:8px 0}
+hr{border:none;border-top:1px solid #d0d7de;margin:24px 0}
+</style></head>
+<body><div class="wrap"><h1>ETF 认沽对冲 Phase 2 P0：Tier A 官方 IV 缓存与 Tier A/B 对账</h1>
+<blockquote>分析区间 2019-12-23 ~ 2026-12-28；标的 510300, 510500, 588000；只读生产库 <code>data/database/portfolio.db</code>，写前已备份（见下文）。本报告不构成投资建议。</blockquote>
+<h2>一、结论摘要</h2>
+<ol><li><strong>数据层达成</strong>：<code>option_iv_daily</code> 已落库 748,180 行、1702 个交易日（2019-12-20 ~ 2026-12-28），有效 IV 占比 88.69%；<code>option_contract_daily</code> 落库 56,476 行 / 863 只目标认沽合约。官方 IV 的 0 值与异常值未做任何静默填充，由分析侧显式过滤。</li><li><strong>IV 溢价量化</strong>：在 10,717 个同日同合约匹配样本中，官方 IV − HV60 的隐含 VRPR 中位数 0.0218（均值 0.0193，P10/P90 = -0.0598 / 0.1031），正值占比 68.06%、超 2 pct 占比 51.48%、超 5 pct 占比 29.78%。<strong>这意味着 Tier B 中 VRPR=2% 并非纯主观假设，而是可由官方 IV 直接校准的经验量。</strong></li><li><strong>策略结论符号</strong>：Tier A 严格模式净贡献 -5.92%，Tier B 基准档（VRPR 2%）-3.52%；两者同号，说明 Tier B 的负向结论在真实 IV 下成立。</li></ol>
+<hr>
+<h2>二、缓存表落地与完整性</h2>
+<table><thead><tr><th>项目</th><th>实测</th></tr></thead><tbody>
+<tr><td><code>option_iv_daily</code> 行数 / 交易日</td><td>748,180 / 1702</td></tr>
+<tr><td>日期范围</td><td>2019-12-20 ~ 2026-12-28</td></tr>
+<tr><td>有效 IV 占比（0.005 &lt; IV &lt; 2.0）</td><td>88.69%</td></tr>
+<tr><td><code>option_contract_daily</code> 行数 / 合约数</td><td>56,476 / 863</td></tr>
+<tr><td>写入方式</td><td>写前备份 + <code>INSERT OR IGNORE</code> 按 <code>(date, contract_id)</code> / <code>(date, security_id)</code> 幂等</td></tr>
+</tbody></table>
+<p>分标的官方认沽 IV 覆盖（仅有效 IV）：</p>
+<table><thead><tr><th>标的</th><th>行数</th><th>交易日</th><th>首日</th><th>末日</th></tr></thead><tbody>
+<tr><td>510300</td><td>100,450</td><td>1701</td><td>2019-12-23</td><td>2026-12-28</td></tr>
+<tr><td>510500</td><td>61,933</td><td>1036</td><td>2022-09-19</td><td>2026-12-28</td></tr>
+<tr><td>588000</td><td>48,993</td><td>866</td><td>2023-06-05</td><td>2026-12-28</td></tr>
+</tbody></table>
+<blockquote>覆盖边界：510300 期权自 2019-12-23、510500 自 2022-09-19、588000/588080 自 2023-06-05 挂牌，故 Tier A 无法覆盖 2018~2019 年全组合，早期只能由 Tier B 外推；该缺口属交易所历史边界，非采集失败。</blockquote>
+<h3>关键口径修正：未复权现货价反推</h3>
+<p><code>etf_price_history.close</code> 为前复权（qfq）价，而期权挂牌行权价、官方 IV/Delta 与新浪合约价均基于<strong>未复权</strong>现货价；早期年份两者相差可达 10%+。若直接把 qfq 价接入 Tier A，会形成「按虚值合约付权利金、按近值合约结算」的口径错配，产生巨额伪赔付。本轮用上交所官方 Delta + IV 对近月认沽做最小二乘反推未复权现货价：拟合点 3174 个，Delta 拟合 RMSE 中位数 0.00032、P95 0.01862、最大 0.02989；在 2026-12-28（qfq≡不复权）实测反推 3.970 vs 真实 3.971。反推系数按年度中位数：</p>
+<table><thead><tr><th>年份</th><th>510300</th><th>510500</th><th>588000</th></tr></thead><tbody>
+<tr><td>2019</td><td>1.1396</td><td>—</td><td>—</td></tr>
+<tr><td>2020</td><td>1.1209</td><td>—</td><td>—</td></tr>
+<tr><td>2021</td><td>1.0919</td><td>—</td><td>—</td></tr>
+<tr><td>2022</td><td>1.0937</td><td>1.0696</td><td>—</td></tr>
+<tr><td>2023</td><td>1.0790</td><td>1.0687</td><td>1.0002</td></tr>
+<tr><td>2024</td><td>1.0632</td><td>1.0688</td><td>1.0002</td></tr>
+<tr><td>2025</td><td>1.0546</td><td>1.0347</td><td>1.0002</td></tr>
+<tr><td>2026</td><td>1.0002</td><td>1.0175</td><td>1.0002</td></tr>
+</tbody></table>
+<blockquote>Tier A 与同区间 Tier B 对账均在<strong>未复权</strong>价空间进行；HV60 仍取 qfq 收益率（百分比波动不受复权因子影响，且避免分红跳变抬高波动率）。</blockquote>
+<hr>
+<h2>三、官方 IV vs HV60 对账（VRPR 实证分布）</h2>
+<p>匹配口径：同执行日、同标的、近月到期（≥7 日）、行权价按 Tier B 规则选最近挂牌档；HV60 取前一交易日 60 日年化波动；共 10,717 条匹配，其中 10,717 条有 HV60、6,583 条有新浪真实开盘价。</p>
+<table><thead><tr><th>分组</th><th>N</th><th>均值</th><th>中位数</th><th>P10 / P90</th><th>正值占比</th><th>&gt;2 pct</th><th>&gt;5 pct</th></tr></thead><tbody>
+<tr><td><strong>全样本</strong></td><td>10717</td><td>0.0193</td><td>0.0218</td><td>-0.0598 / 0.1031</td><td>68.06%</td><td>51.48%</td><td>29.78%</td></tr>
+<tr><td>2019</td><td>21</td><td>0.0126</td><td>0.0053</td><td>-0.0151 / 0.0433</td><td>52.38%</td><td>38.10%</td><td>9.52%</td></tr>
+<tr><td>2020</td><td>719</td><td>0.0063</td><td>0.0058</td><td>-0.0715 / 0.0768</td><td>54.66%</td><td>36.30%</td><td>17.52%</td></tr>
+<tr><td>2021</td><td>699</td><td>0.0165</td><td>0.0167</td><td>-0.0431 / 0.0687</td><td>67.67%</td><td>46.49%</td><td>18.31%</td></tr>
+<tr><td>2022</td><td>914</td><td>0.0244</td><td>0.0200</td><td>-0.0317 / 0.0843</td><td>68.71%</td><td>50.11%</td><td>27.13%</td></tr>
+<tr><td>2023</td><td>1878</td><td>0.0342</td><td>0.0298</td><td>-0.0109 / 0.0845</td><td>84.98%</td><td>60.97%</td><td>30.51%</td></tr>
+<tr><td>2024</td><td>2157</td><td>-0.0190</td><td>0.0084</td><td>-0.1706 / 0.0934</td><td>55.77%</td><td>41.40%</td><td>23.32%</td></tr>
+<tr><td>2025</td><td>2186</td><td>0.0354</td><td>0.0233</td><td>-0.0471 / 0.1271</td><td>65.14%</td><td>52.33%</td><td>36.09%</td></tr>
+<tr><td>2026</td><td>2143</td><td>0.0313</td><td>0.0336</td><td>-0.0486 / 0.1230</td><td>73.08%</td><td>59.87%</td><td>38.36%</td></tr>
+<tr><td>510300</td><td>5043</td><td>0.0214</td><td>0.0210</td><td>-0.0415 / 0.0904</td><td>70.91%</td><td>50.82%</td><td>26.12%</td></tr>
+<tr><td>510500</td><td>3078</td><td>0.0246</td><td>0.0248</td><td>-0.0608 / 0.1050</td><td>69.98%</td><td>54.29%</td><td>32.94%</td></tr>
+<tr><td>588000</td><td>2596</td><td>0.0087</td><td>0.0185</td><td>-0.1319 / 0.1270</td><td>60.25%</td><td>49.42%</td><td>33.13%</td></tr>
+</tbody></table>
+<p>B-S 定价链与官方 Greeks 交叉校验：</p>
+<table><thead><tr><th>校验项</th><th>N</th><th>均值</th><th>中位数</th><th>P10 / P90</th><th>正值占比</th><th>&gt;2 pct</th><th>&gt;5 pct</th></tr></thead><tbody>
+<tr><td>官方 Delta − B-S(官方 IV) Delta</td><td>10717</td><td>-0.0092</td><td>-0.0015</td><td>-0.0809 / 0.0535</td><td>46.68%</td><td>24.19%</td><td>10.82%</td></tr>
+<tr><td>B-S(官方 IV) 价 / 新浪开盘价</td><td>6583</td><td>0.9545</td><td>0.9279</td><td>0.6644 / 1.2041</td><td>100.00%</td><td>99.89%</td><td>99.88%</td></tr>
+<tr><td>B-S(官方 IV) 价 − 新浪开盘价</td><td>6583</td><td>-0.0011</td><td>-0.0004</td><td>-0.0052 / 0.0020</td><td>31.58%</td><td>0.58%</td><td>0.14%</td></tr>
+</tbody></table>
+<p>新浪成交量为 0 的匹配样本占比：0.00%。零成交量合约的收盘/开盘价不代表可成交价，Tier A 引擎当前仅把新浪开盘价作为参考价格源，不把零成交价当成无摩擦成交，该项留待 P1 流动性过滤处理。</p>
+<hr>
+<h2>四、Tier A 严格模式 vs Tier B 全区间重跑</h2>
+<p>同一 PIT 持仓映射、同一执行规则、同一成本假设，仅替换定价波动率来源：Tier A 使用上交所官方 IV（无 IV 则不开仓，不回退 HV60+VRPR）；Tier B 使用 <code>HV60 + 2%</code>。区间 2019-12-23 ~ 2026-12-28 （1701 交易日）。</p>
+<table><thead><tr><th>指标</th><th>Tier A（官方 IV）</th><th>Tier B（HV60+2%）</th><th>差</th></tr></thead><tbody>
+<tr><td>未对冲年化</td><td>0.10%</td><td>0.10%</td><td>+0.00%</td></tr>
+<tr><td>对冲后年化</td><td>-0.80%</td><td>-0.43%</td><td>-0.37%</td></tr>
+<tr><td>未对冲波动</td><td>21.84%</td><td>21.84%</td><td>+0.00%</td></tr>
+<tr><td>对冲后波动</td><td>21.36%</td><td>20.98%</td><td>+0.38%</td></tr>
+<tr><td>对冲后 Sharpe</td><td>-0.15%</td><td>-0.14%</td><td>-0.01%</td></tr>
+<tr><td>未对冲 MaxDD</td><td>-51.30%</td><td>-51.30%</td><td>+0.00%</td></tr>
+<tr><td>对冲后 MaxDD</td><td>-52.15%</td><td>-50.96%</td><td>-1.19%</td></tr>
+<tr><td>下行捕获</td><td>98.00%</td><td>96.44%</td><td>+1.56%</td></tr>
+<tr><td>上行捕获</td><td>97.05%</td><td>95.76%</td><td>+1.29%</td></tr>
+</tbody></table>
+<table><thead><tr><th>期权与执行统计</th><th>Tier A</th><th>Tier B</th></tr></thead><tbody>
+<tr><td>开仓腿数</td><td>176</td><td>242</td></tr>
+<tr><td>权利金总额</td><td>¥106,380.82</td><td>¥146,094.42</td></tr>
+<tr><td>成本总额</td><td>¥880.16</td><td>¥1,211.08</td></tr>
+<tr><td>赔付总额</td><td>¥67,884.06</td><td>¥121,577.48</td></tr>
+<tr><td>年化成本</td><td>2.60%</td><td>3.58%</td></tr>
+<tr><td>赔付/权利金</td><td>0.638</td><td>0.832</td></tr>
+<tr><td>结算次数 / 命中率</td><td>173 / 17.34%</td><td>239 / 19.25%</td></tr>
+<tr><td>净贡献</td><td>-5.92%（¥-36,167.23）</td><td>-3.52%（¥-21,490.90）</td></tr>
+</tbody></table>
+<blockquote>历史 Phase 1 口径参照（qfq 价空间、同起止日）：Tier B 净贡献 -15.46%、MaxDD 改善 +0.55%；与上表 Tier B 的差异仅来自价格复权口径，不代表策略变化。</blockquote>
+<p>IS / OOS 分化（净贡献与回撤改善）：</p>
+<table><thead><tr><th>期间</th><th>Tier A 净贡献</th><th>Tier A 回撤改善</th><th>Tier B 净贡献</th><th>Tier B 回撤改善</th></tr></thead><tbody>
+<tr><td>IS</td><td>-0.65%</td><td>+0.09%</td><td>-2.13%</td><td>+0.50%</td></tr>
+<tr><td>OOS</td><td>-3.90%</td><td>-1.05%</td><td>-2.32%</td><td>+0.59%</td></tr>
+</tbody></table>
+<hr>
+<h2>五、参数敏感性对照（Tier A 三档 vs Tier B VRPR 网格）</h2>
+<table><thead><tr><th>Tier A 护跌档</th><th>净贡献</th><th>回撤改善</th><th>Sharpe 差</th><th>年化成本</th><th>命中率</th><th>开仓腿</th></tr></thead><tbody>
+<tr><td>3%</td><td>-3.38%</td><td>+0.57%</td><td>-0.0273</td><td>2.76%</td><td>31.10%</td><td>167</td></tr>
+<tr><td>5%</td><td>-5.92%</td><td>-0.85%</td><td>-0.0444</td><td>2.60%</td><td>17.34%</td><td>176</td></tr>
+<tr><td>10%</td><td>-8.73%</td><td>-1.97%</td><td>-0.0629</td><td>2.29%</td><td>4.65%</td><td>175</td></tr>
+</tbody></table>
+<p>Tier B 同区间敏感性（护跌 × VRPR → 净贡献 / 回撤改善）：</p>
+<table><thead><tr><th>护跌</th><th>VRPR</th><th>净贡献</th><th>回撤改善</th></tr></thead><tbody>
+<tr><td>3%</td><td>0%</td><td>+3.51%</td><td>+3.14%</td></tr>
+<tr><td>3%</td><td>2%</td><td>-1.54%</td><td>+1.42%</td></tr>
+<tr><td>3%</td><td>5%</td><td>-5.42%</td><td>+0.10%</td></tr>
+<tr><td>5%</td><td>0%</td><td>+0.66%</td><td>+1.94%</td></tr>
+<tr><td>5%</td><td>2%</td><td>-3.52%</td><td>+0.34%</td></tr>
+<tr><td>5%</td><td>5%</td><td>-8.43%</td><td>-1.45%</td></tr>
+<tr><td>10%</td><td>0%</td><td>-2.60%</td><td>+0.77%</td></tr>
+<tr><td>10%</td><td>2%</td><td>-7.17%</td><td>-0.89%</td></tr>
+<tr><td>10%</td><td>5%</td><td>-12.11%</td><td>-2.54%</td></tr>
+</tbody></table>
+<hr>
+<h2>六、陷阱与方法论自省</h2>
+<ol><li><strong>🔴 前复权价与期权行权价口径错配（本轮最大陷阱）</strong>：<code>etf_price_history.close</code> 为 qfq，而期权行权价/官方 IV/新浪价均为未复权；首轮未修正时 Tier A 出现巨额伪正净贡献（赔付/权利金远大于 1），用官方 Delta + IV 反推未复权现货价后结论翻转。<strong>今后任何期权实盘价/IV 对接都必须先做该口径对齐。</strong></li><li><strong>官方 IV 含 0 值与异常值</strong>：上交所风险指标在深度实值/调整合约上出现 IV=0（本批有效占比见第二节），若直接代入 B-S 会给出荒谬权利金；本引擎以 <code>0.005 &lt; IV &lt; 2.0</code> 显式过滤，缺失即不开仓，绝不回退合成假设。</li><li><strong>合约代码不能按简称匹配</strong>：合约名前缀随年份与标的变更（300ETF/XD500E/科创50沽X），本缓存以 <code>CONTRACT_ID</code> 为键，解析 <code>^\d{6}[CP]\d{4}[A-Z]\d{5}$</code>（strike = 后 5 位 / 1000），全量 748,180 行解析失败 0 行；<code>A</code> 调整合约与 <code>M</code> 标准合约分别保留。</li><li><strong>零成交量价不等于可成交价</strong>：新浪单合约日线存在零成交日，其开盘/收盘价只能作参考；P0 尚未加流动性过滤，净贡献数字应视为「有官方 IV 但无流动性约束」上界，P1 必须补成交量/持仓量门控。</li><li><strong>B-S(官方 IV) 与真实期权价存在系统性差</strong>：交易所有买卖价差与离散档位，对账表中的 <code>price_ratio_bs_vs_sina</code> 量化了这一偏差；本轮 Tier A 引擎仅在有新浪开盘价时用真实价，其余仍用 B-S(官方 IV)，并逐腿留痕 <code>price_basis</code>。</li><li><strong>样本上市时间不齐</strong>：510300/510500/588000 期权挂牌年份不同，全区间对比早期只有单一标的，故 IS/OOS 与年度分化必须结合覆盖率一起读，禁止把 2019~2021 的 Tier B 结果外推为三标的结论。</li><li><strong>TWR 未对冲基线</strong>：沿用 <code>portfolio_nav.unit_nav</code>，避免快照缺行伪跳变；与历史 Tier B 报告同口径，可直接比较。</li><li><strong>过去表现不代表未来</strong>：统计结果对起点与 IV 水平高度敏感，本报告不构成投资建议。</li></ol>
+<hr>
+<h2>七、使用方式与下一步</h2>
+<ul><li>缓存脚本：<code>PYTHONPATH=. ./venv313/Scripts/python.exe scripts/backfill/backfill_option_tier_a.py --start 2019-12-20 --end 2026-12-28 --apply</code>（幂等，写前备份；<code>--contracts</code> 只补目标合约日线）。</li><li>严格模式 API：<code>run_hedge_backtest(data, params, iv_lookup=build_iv_lookup(conn))</code>，<code>result[&#x27;meta&#x27;][&#x27;price_tier&#x27;] == &#x27;A&#x27;</code>；无官方 IV 时 <code>status=&#x27;no_valid_contract&#x27;</code>，不回退 Tier B。</li><li>对账脚本：<code>reconcile_iv_vs_hv(conn, data, start, end)</code> 返回逐条匹配明细与分年/分标的 VRPR 分布。</li><li><strong>P1 建议</strong>（执行保真度）：当前预算受限与取整损耗仍主导净贡献；优先修合约数取整/行权价替代规则，并加零成交量流动性门控，再在真实 IV 下 A/B 测试状态依赖触发或 collar 结构，禁止在 OOS 上挑单点最优。</li><li><strong>运维</strong>：2027 年官方休市表待补（现有 CI 闸门会在跨年时红）；<code>test_full_stop_detects_empty_trading_day</code> 时钟漂移红灯待修；本轮新增两张缓存表后需关注数据库体积与备份保留策略。</li></ul>
+<hr>
+<h2>八、验证与回归</h2>
+<ul><li>新增 CI：<code>tests/test_option_tier_a_cache.py</code>（14 项）、<code>tests/test_option_tier_a_reconcile.py</code>（8 项），覆盖合约代码解析、缺失不填 0、幂等写入、失败显式化、选样、官方 IV 查表、未复权现货价反推、对账、严格模式无回退、零配额等价、截断不变性。</li><li>历史 Tier B 回归：<code>tests/test_etf_option_backtest.py</code>（18 项）保持不变全部通过；<code>iv_lookup=None</code> 时行为与 Phase 1 完全一致。</li><li>全量 <code>pytest -q -p no:cacheprovider</code>（2026-12-29 实跑，692.68s）：<strong>2526 passed / 4 skipped / 1 failed</strong>。唯一失败 <code>test_full_stop_detects_empty_trading_day</code> 为 60 天回溯窗时钟漂移的既有红灯，与本轮无关。</li></ul></div></body></html>
