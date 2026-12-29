@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF认沽对冲_P1执行保真度与条件触发_AB报告</title><style>
+body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;
+ background:#f6f8fa;margin:0;padding:32px 16px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;background:#fff;border:1px solid #d0d7de;
+ border-radius:10px;padding:36px 44px;box-shadow:0 2px 12px rgba(31,35,40,.06)}
+h1{font-size:26px;color:#0969da;border-bottom:2px solid #d0d7de;padding-bottom:12px}
+h2{font-size:20px;color:#1f2328;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+h3{font-size:16px;color:#24292f;margin-top:24px}
+blockquote{background:#ddf4ff;border-left:4px solid #0969da;margin:16px 0;padding:10px 16px;color:#0550ae}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th,td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#24292f}
+tr:nth-child(even) td{background:#fafbfc}
+code{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:1px 5px;font-size:12.5px;color:#953800}
+ul,ol{padding-left:24px}li{margin:5px 0}
+p{margin:8px 0}
+hr{border:none;border-top:1px solid #d0d7de;margin:24px 0}
+</style></head>
+<body><div class="wrap"><h1>ETF 认沽对冲 Phase 2 P1：执行保真度修复与条件触发 A/B</h1>
+<blockquote>分析区间 2019-12-23 ~ 2026-12-28；标的 510300, 510500, 588000；统一使用官方 IV（Tier A 严格模式）与未复权价空间，只读生产库。IS=2019-12-23~2021-12-31，OOS=2022-01-01~2026-12-28。本报告不构成投资建议。</blockquote>
+<h2>一、结论摘要</h2>
+<ol><li><strong>P0 存在重大口径缺陷，修复后负拖累放大约 4 倍</strong>：P0 为对齐未复权行权价，将整个 <code>close_panel</code> 替换为未复权价，使持仓映射（相关性/Beta）同时失准——映射覆盖率仅 <strong>7.26%</strong>、排除持仓市值 <strong>¥55,364,950</strong>。P1 将映射/HV 保持在复权价（<code>map_panel</code>），仅期权定价与盯市用未复权价后，覆盖率回升至 <strong>71.50%</strong>、排除市值降至 <strong>¥10,554,912</strong>（降幅 80.94%）。但正确映射把对冲规模放大约 10 倍，年化成本 2.60% → 13.12%，净贡献 <strong>-5.92% → -25.34%</strong>。<strong>P0 的温和负拖累是被低覆盖率掩盖的结果，其绝对值不可用于实盘推断。</strong></li><li><strong>执行精度改善不等于策略改善</strong>：预算内 Delta 贪心把取整损耗 37.56% → 22.85%，但开仓腿 178 → 139、净贡献 -25.34% → -31.08%。在负期望的保护结构上，更高的执行保真度只会更准确地兑现成本。</li><li><strong>真实价门控与成交量门控在本批数据上等价</strong>：L3 与 L4 的全部指标完全一致（开仓 81 腿、年化成本 6.57%、净贡献 -27.14% vs -27.14%），因为「无真实合约成交价」与「无成交量记录」在同一批标的上重合；剔除 B-S 回退价后成本减半，但仍深负。</li><li><strong>条件触发降低权利金但未扭转符号</strong>：回撤 10%/15%/20% 触发的年化成本降至 12.11% / 10.69% / 9.66%，但回撤改善全部为负（-9.26% / -10.31% / -8.10%），净贡献 -30.30% / -30.73% / -25.91%，且非单调——禁止按 OOS 挑单点阈值。</li><li><strong>符号结论稳健</strong>：10 个对照方案 + 6 个护跌档敏感性组合全部为负净贡献；Tier B 同口径对照 B1/B2 亦为 -27.81% / -23.20%。结论已不取决于 P0 口径缺陷或 VRPR 假设，而是「常年买入虚值认沽」本身的结构性成本。</li></ol>
+<h2>二、P1 实现与契约边界</h2>
+<table><thead><tr><th>修复项</th><th>实现</th><th>默认行为</th><th>守护契约</th></tr></thead><tbody>
+<tr><td>口径分离</td><td><code>data[&#x27;map_panel&#x27;]</code> 供持仓映射/HV；<code>close/open_panel</code> 供成交与盯市</td><td>不传 <code>map_panel</code> 时与 Phase 1 完全一致</td><td>合成数据注入除息断点，验证映射覆盖率与成交价来源</td></tr>
+<tr><td>预算内贪心</td><td><code>execution_mode=&#x27;budget_greedy&#x27;</code>：按单位权利金 Delta 保护效率逐张整数分配</td><td><code>legacy</code>（round + 等比 floor）</td><td>逐期权利金硬上限、实际 Delta 覆盖不低于 legacy、零配额等价</td></tr>
+<tr><td>真实价门控</td><td><code>require_real_price=True</code>：拒绝无当日真实成交价的 Tier A 合约</td><td><code>False</code></td><td>不回退 Tier B，无 IV/无价 ⇒ 不开仓</td></tr>
+<tr><td>流动性门控</td><td><code>min_exec_volume</code>：执行日成交量下限，缺失即拒</td><td><code>None</code></td><td>不回退 Tier B</td></tr>
+<tr><td>回撤触发</td><td><code>trigger_mode=&#x27;drawdown&#x27;</code> + <code>trigger_drawdown_pct</code>：未对冲净值距历史高点达阈值才排期</td><td><code>always</code>（每期滚动）</td><td>无回撤时零开仓且严格等价未对冲基线</td></tr>
+</tbody></table>
+<p>所有新参数保持 V1 协议：对称成本、Sharpe 扣 Rf 2.5% 且 ddof=1、IS/OOS 切分、无未来函数（决策日 &lt; 执行日）、零配额严格等价未对冲。新增 <code>tests/test_option_p1_execution.py</code> 11 项 CI，与原有 40 项期权测试合跑 51 passed。</p>
+<h2>三、口径分离实证（L0 → L1）</h2>
+<table><thead><tr><th>项</th><th>L0 P0 原口径（全未复权）</th><th>L1 口径分离（qfq 映射 + 未复权定价）</th></tr></thead><tbody>
+<tr><td>平均映射覆盖率</td><td>7.26%</td><td>71.50%</td></tr>
+<tr><td>覆盖率区间</td><td>3.35% ~ 10.18%</td><td>28.51% ~ 100.77%</td></tr>
+<tr><td>排除持仓行数</td><td>1332</td><td>336</td></tr>
+<tr><td>排除持仓市值</td><td>¥55,364,950</td><td>¥10,554,912</td></tr>
+<tr><td>开仓腿 / 无 IV 拒绝</td><td>176 / 63</td><td>178 / 63</td></tr>
+<tr><td>取整损耗</td><td>13.06%</td><td>37.56%</td></tr>
+<tr><td>年化成本</td><td>2.60%</td><td>13.12%</td></tr>
+<tr><td>赔付 / 权利金</td><td>0.638</td><td>0.705</td></tr>
+<tr><td>净贡献</td><td>-5.92%</td><td>-25.34%</td></tr>
+</tbody></table>
+<p><strong>落差分析</strong>：L0 的 7.26% 映射覆盖率并非策略本身的持仓集中度，而是「未复权价含分红除息跳变 → 滚动 60 日相关性低于 0.60 门限 → 绝大多数持仓被排除」的伪缺口。L1 修复后 Delta 目标从极少数标的扩散到全部可映射持仓，权利金与赔付同步放大；年化成本从 2.60% 升至 13.12%，净贡献由 -5.92% 恶化至 -25.34%，回撤改善亦由 -0.85% 变为 -7.38%。这证明 P0 的数字只是「买得太少所以亏得少」，<strong>P1 正确基线的负拖累远大于 P0 报告所示</strong>。</p>
+<h2>四、执行保真度 A/B（L1 / L2 / L3 / L4）</h2>
+<table><thead><tr><th>方案</th><th>净贡献</th><th>回撤改善</th><th>年化差(pct)</th><th>年化成本</th><th>命中率</th><th>开仓腿</th><th>取整损耗</th></tr></thead><tbody>
+<tr><td>L1_sep_legacy</td><td>-25.34%</td><td>-7.38%</td><td>-4.21</td><td>13.12%</td><td>17.14%</td><td>178</td><td>37.56%</td></tr>
+<tr><td>L2_sep_greedy</td><td>-31.08%</td><td>-9.05%</td><td>-5.33</td><td>13.63%</td><td>17.39%</td><td>139</td><td>22.85%</td></tr>
+<tr><td>L3_sep_greedy_realprice</td><td>-27.14%</td><td>-8.21%</td><td>-4.55</td><td>6.57%</td><td>12.50%</td><td>81</td><td>24.18%</td></tr>
+<tr><td>L4_sep_greedy_liq</td><td>-27.14%</td><td>-8.21%</td><td>-4.55</td><td>6.57%</td><td>12.50%</td><td>81</td><td>24.18%</td></tr>
+</tbody></table>
+<p><strong>分化分析</strong>：</p>
+<ul><li>贪心分配（L2 vs L1）：取整损耗 37.56% → 22.85%（改善 14.71%），但净贡献 -25.34% → -31.08%。贪心优先把预算投向单位权利金 Delta 最高的合约，减少了张数取整误差，却没有提高尾部赔付效率；在负期望结构下，更精确的执行反而更快兑现权利金损耗。</li><li>真实价门控（L3 vs L2）：开仓 139 → 81 腿，年化成本 13.63% → 6.57%，净贡献 -31.08% → -27.14%（少亏 3.94%）。剔除 B-S(官方 IV) 回退价相当于回避约 7.2% 的合成价偏差，但也暴露了另一事实：近半数目标腿当日没有真实成交价记录。</li><li>成交量门控（L4 vs L3）：两项指标完全一致（≥10,000 未额外剔除任何腿）。说明在本批选样中「无真实成交价」与「无成交量记录」等价；同时库中存在 <code>2147483647</code>（INT32 哨兵）成交量，门控不能替代盘口深度与买卖价差建模。</li></ul>
+<h3>IS / OOS 结构对照（L2 / L3）</h3>
+<table><thead><tr><th>方案</th><th>区间</th><th>净贡献</th><th>回撤改善</th><th>对冲后 MaxDD</th><th>年化成本</th></tr></thead><tbody>
+<tr><td>IS</td><td>-6.31%</td><td>+1.85%</td><td>-20.38%</td><td>14.80%</td></tr>
+<tr><td>OOS</td><td>-20.47%</td><td>-11.06%</td><td>-53.15%</td><td>8.67%</td></tr>
+<tr><td>IS</td><td>-2.56%</td><td>-0.32%</td><td>-22.55%</td><td>1.31%</td></tr>
+<tr><td>OOS</td><td>-17.87%</td><td>-9.63%</td><td>-51.72%</td><td>5.74%</td></tr>
+</tbody></table>
+<h2>五、条件触发 A/B（回撤阈值）</h2>
+<table><thead><tr><th>方案</th><th>触发条件</th><th>开仓腿</th><th>净贡献</th><th>回撤改善</th><th>年化成本</th><th>命中率</th><th>下行捕获</th></tr></thead><tbody>
+<tr><td>L2_sep_greedy</td><td>每期滚动</td><td>139</td><td>-31.08%</td><td>-9.05%</td><td>13.63%</td><td>17.39%</td><td>84.73%</td></tr>
+<tr><td>L5_sep_greedy_dd10</td><td>回撤 ≥10%</td><td>130</td><td>-30.30%</td><td>-9.26%</td><td>12.11%</td><td>17.83%</td><td>86.48%</td></tr>
+<tr><td>L6_sep_greedy_dd15</td><td>回撤 ≥15%</td><td>121</td><td>-30.73%</td><td>-10.31%</td><td>10.69%</td><td>18.33%</td><td>87.98%</td></tr>
+<tr><td>L7_sep_greedy_dd20</td><td>回撤 ≥20%</td><td>116</td><td>-25.91%</td><td>-8.10%</td><td>9.66%</td><td>18.26%</td><td>85.30%</td></tr>
+</tbody></table>
+<p><strong>分化分析</strong>：回撤触发的逻辑是「只在组合已受创、尾部风险抬升时买保险」，实测年化成本确有下降（13.63% → 9.66%~12.11%），但回撤改善全部为负、净贡献仍深负，且阈值与净贡献不单调（10% −30.30%、15% −30.73%、20% −25.91%）：触发滞后于回撤起点、而回撤区会连续数期买入，两种效应相互抵消。禁止在 OOS 上按净贡献挑选「最优」阈值。</p>
+<h2>六、保护幅度敏感性（真实 IV，只输出分布）</h2>
+<table><thead><tr><th>护跌档</th><th>方案</th><th>净贡献</th><th>回撤改善</th><th>Sharpe 差</th><th>年化成本</th><th>命中率</th><th>开仓腿</th><th>取整损耗</th></tr></thead><tbody>
+<tr><td>3%</td><td>L2_greedy</td><td>-1.09%</td><td>+7.25%</td><td>-0.0249</td><td>13.96%</td><td>30.53%</td><td>132</td><td>26.72%</td></tr>
+<tr><td>3%</td><td>L3_greedy_realprice</td><td>-13.53%</td><td>-2.33%</td><td>-0.1013</td><td>4.87%</td><td>26.98%</td><td>64</td><td>23.73%</td></tr>
+<tr><td>5%</td><td>L2_greedy</td><td>-31.08%</td><td>-9.05%</td><td>-0.1745</td><td>13.63%</td><td>17.39%</td><td>139</td><td>22.85%</td></tr>
+<tr><td>5%</td><td>L3_greedy_realprice</td><td>-27.14%</td><td>-8.21%</td><td>-0.1890</td><td>6.57%</td><td>12.50%</td><td>81</td><td>24.18%</td></tr>
+<tr><td>10%</td><td>L2_greedy</td><td>-73.17%</td><td>-33.03%</td><td>-0.1568</td><td>12.59%</td><td>2.92%</td><td>138</td><td>22.15%</td></tr>
+<tr><td>10%</td><td>L3_greedy_realprice</td><td>-70.62%</td><td>-31.70%</td><td>-0.1449</td><td>11.54%</td><td>2.52%</td><td>120</td><td>23.20%</td></tr>
+</tbody></table>
+<p><strong>单调分化</strong>：护跌越深越差，且真实价门控在每一档都减少亏损。3% 浅护跌是唯一出现正回撤改善的组合（L2 +7.25%、净贡献 -1.09%），10% 深护跌命中率仅 2.92%~2.52%、净贡献 −73.17% / −70.62%。结论：若一定要保险，成本可控的浅护跌远优于深 OTM；但所有档位仍为负，不支持滚动买入。</p>
+<h2>七、Tier B 对照（同口径分离 + 贪心）</h2>
+<table><thead><tr><th>方案</th><th>净贡献</th><th>回撤改善</th><th>年化成本</th><th>命中率</th><th>开仓腿</th></tr></thead><tbody>
+<tr><td>B1_sep_greedy_tierb</td><td>-27.81%</td><td>-6.09%</td><td>14.82%</td><td>17.62%</td><td>194</td></tr>
+<tr><td>B2_sep_greedy_dd10_tierb</td><td>-23.20%</td><td>-4.70%</td><td>13.18%</td><td>18.64%</td><td>178</td></tr>
+</tbody></table>
+<p>Tier B 与 Tier A 在口径分离后同号且量级接近，进一步确认负向结论不是真实 IV 缺失或 VRPR 假设造成的。</p>
+<h2>八、验证与回归</h2>
+<ul><li>新增 <code>tests/test_option_p1_execution.py</code> 11 项；与 <code>test_etf_option_backtest.py</code>(18) / <code>test_option_tier_a_reconcile.py</code>(8) / <code>test_option_tier_a_cache.py</code>(14) 合跑 <strong>51 passed</strong>。</li><li>全量 <code>pytest -q -p no:cacheprovider</code>：<strong>2536 passed / 4 skipped / 2 failed</strong>（943.46s）。两项失败均与本轮改动无关且未改断言：<code>test_full_stop_detects_empty_trading_day</code>（硬编码 2026-10-22/23 已滑出 60 天回溯窗，时钟漂移）；<code>test_full_history_exactly_two_known_conflicts</code>（<code>outputs/history.json</code> 为自动化运行时产物，断言历史冲突数 2，当前文件为 0，数据漂移）。</li></ul>
+<h2>九、方法论自省与已知边界</h2>
+<ol><li><strong>口径分离是硬前提，且低覆盖率会严重掩盖真实拖累</strong>：把期权未复权价与 ETF 前复权价混用，不仅会产生「虚值权利金 / 近值结算」的伪收益（P0 首轮 +204.82%），即使用官方 Delta 反推未复权价，若连带替换映射价也会把覆盖率压到 7.26%，制造「只亏 5.92%」的假象。映射/HV 用复权价、成交/盯市用未复权价，必须内聚进引擎。</li><li><strong>执行精度不是策略 alpha</strong>：取整损耗从 37.56% 降至 22.85% 并未改善净贡献，原因是标的本身是负期望的保险；执行保真度只保证「按设计兑现」，不保证设计正确。</li><li><strong>零成交量门控不等于流动性充分</strong>：本批目标合约无零成交，门控与真实价门控等价；但 <code>volume=2147483647</code> 的 INT32 哨兵与盘口价差、冲击成本仍未被建模，真实成交成本可能被低估。</li><li><strong>Tier A 盯市仍存在 IV 缺口回退</strong>：建仓严格无 IV 不开仓，但持仓存续期间若某日官方 IV 缺失，<code>_current_option_value</code> 会退用 HV60+VRPR 估值；该缺口比例需在下一轮显式量化。</li><li><strong>动态触发不是参数寻优出口</strong>：回撤阈值、护跌幅度、预算的组合在 OOS 上极易过拟合；本报告只呈现分布与机制差异，不给出单点「最优参数」。</li><li><strong>未建模项</strong>：提前平仓/移仓、行权交收、保证金、税费、现货交易成本、真实盘口深度与限价单未成交风险。</li></ol></div></body></html>
