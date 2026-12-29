@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-12-28T16:02:01",
+  "snapshot_date": "2026-12-25",
+  "source": "akshare_fund_open_fund_info_em_cum",
+  "mode": "write",
+  "universe": 35,
+  "etf_covered": 23,
+  "otc_candidates": 13,
+  "fetched": [
+    {
+      "code": "001194",
+      "name": "景顺长城稳健回报灵活配置混合A",
+      "rows": 2854,
+      "min_date": "2015-04-10",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 3.916,
+      "snapshot_unit_nav": 3.965,
+      "cum_over_unit_ratio": 0.9876,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "001323",
+      "name": "东吴移动互联混合A",
+      "rows": 2825,
+      "min_date": "2015-05-27",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 3.5847,
+      "snapshot_unit_nav": 4.0323,
+      "cum_over_unit_ratio": 0.889,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "001407",
+      "name": "景顺长城稳健回报灵活配置混合C",
+      "rows": 2817,
+      "min_date": "2015-06-08",
+      "max_date": "2026-12-25",
+      "first_nav": 1.019,
+      "last_nav": 3.786,
+      "snapshot_unit_nav": 3.834,
+      "cum_over_unit_ratio": 0.9875,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "001437",
+      "name": "易方达瑞享灵活配置混合I",
+      "rows": 2798,
+      "min_date": "2015-06-26",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 5.5474,
+      "snapshot_unit_nav": 6.3998,
+      "cum_over_unit_ratio": 0.8668,
+      "jumps_gt_20pct": 1
+    },
+    {
+      "code": "001765",
+      "name": "前海开源嘉鑫混合A类",
+      "rows": 2413,
+      "min_date": "2016-12-26",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 2.388,
+      "snapshot_unit_nav": 1.803,
+      "cum_over_unit_ratio": 1.3245,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "002152",
+      "name": "华宝核心优势混合",
+      "rows": 2663,
+      "min_date": "2016-01-21",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 3.476,
+      "snapshot_unit_nav": 4.076,
+      "cum_over_unit_ratio": 0.8528,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "007994",
+      "name": "华夏中证500指数增强A",
+      "rows": 1634,
+      "min_date": "2020-03-25",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 2.1497,
+      "snapshot_unit_nav": 2.0878,
+      "cum_over_unit_ratio": 1.0296,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "008269",
+      "name": "大成睿享混合A",
+      "rows": 1682,
+      "min_date": "2019-12-30",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 1.9519,
+      "snapshot_unit_nav": 1.7433,
+      "cum_over_unit_ratio": 1.1197,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "027293",
+      "name": "东吴产业趋势混合A",
+      "rows": 73,
+      "min_date": "2026-06-30",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 0.5069,
+      "snapshot_unit_nav": 0.5642,
+      "cum_over_unit_ratio": 0.8984,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "100032",
+      "name": "富国中证红利指数增强前端",
+      "rows": 4372,
+      "min_date": "2008-12-26",
+      "max_date": "2026-12-25",
+      "first_nav": 1.126,
+      "last_nav": 3.288,
+      "snapshot_unit_nav": 0.97,
+      "cum_over_unit_ratio": 3.3897,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "166301",
+      "name": "华商新趋势优选灵活配置混合型证券投资基",
+      "rows": 3474,
+      "min_date": "2012-09-06",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 10.776,
+      "snapshot_unit_nav": 10.719,
+      "cum_over_unit_ratio": 1.0053,
+      "jumps_gt_20pct": 0
+    },
+    {
+      "code": "519770",
+      "name": "交银优择回报灵活配置混合A",
+      "rows": 2557,
+      "min_date": "2016-04-22",
+      "max_date": "2026-12-25",
+      "first_nav": 1.0,
+      "last_nav": 3.8774,
+      "snapshot_unit_nav": 3.7954,
+      "cum_over_unit_ratio": 1.0216,
+      "jumps_gt_20pct": 0
+    }
+  ],
+  "failures": [
+    {
+      "code": "880013",
+      "name": "天添利",
+      "reason": "JSEvalException: <anonymous>:1: ReferenceError: Data_ACWorthTrend is not defined\nJSON.stringify((function(){return (Data_ACWorthTrend)})())\n                           ^\n\nReferen"
+    }
+  ],
+  "total_rows": 30162,
+  "backup": "D:\\HuaweiMoveData\\Users\\HUAWEI\\Documents\\lingxi-claw\\portfolio_tracker\\data\\backups\\portfolio_pre_otc_nav_20261228_160201.db",
+  "verify": {
+    "rows": 30162,
+    "codes": 12,
+    "max_date": "2026-12-25",
+    "expected_rows": 30162
+  }
+}

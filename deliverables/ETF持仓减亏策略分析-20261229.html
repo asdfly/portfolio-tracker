@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>22只ETF持仓走势与减亏策略分析 · 2026-12-29</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1b2430;--sub:#5a6675;--line:#e3e8ef;--up:#c62828;--down:#1b8a4b;--accent:#244b8a;--warn:#b26a00;--ok:#1c7a5a;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:30px 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+h3{font-size:15px;margin:18px 0 8px;color:var(--accent)}
+.meta{color:var(--sub);font-size:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,40,70,.04)}
+.tldr{background:linear-gradient(135deg,#eef4ff 0%,#ffffff 65%);border-left:5px solid var(--accent)}
+.tldr b{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--sub)}.kpi .v{font-size:21px;font-weight:700;margin-top:3px}.kpi .s{font-size:11px;color:var(--sub);margin-top:2px}
+.up{color:var(--up)}.down{color:var(--down)}.num{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 9px;border-bottom:1px solid var(--line)}
+th{background:#f0f4fa;color:#32425a;font-weight:600;text-align:left}th.num{text-align:right}
+tr:hover td{background:#fafcff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.tag-warn{background:#fff1e6;color:#a65300}.tag-ok{background:#e8f6ef;color:#176b4b}
+.notice{background:#fff8e8;border:1px solid #f2dfa8;border-radius:8px;padding:12px 14px;font-size:13px;color:#6b4c00}
+.chart{width:100%;height:380px}.chart-sm{width:100%;height:300px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.rule{border-left:3px solid var(--accent);padding:8px 14px;background:#f5f8fd;margin:10px 0}
+.foot{font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:26px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>22 只 ETF 持仓走势诊断与减亏策略</h1>
+<div class="meta">数据时点：持仓/多周期收益截至 2026-12-28 收盘（生产库只读核算）；盘中市场数据 2026-12-29 10:32（交易中）；截图口径核对见下文</div>
+
+<div class="card tldr">
+<h3 style="margin-top:0">核心结论：不建议被动「等市场回暖」，也不建议一刀切清仓；应采取「去重降维 + 结构减仓 + 保留防御底仓 + 处理场外深套」的分层行动</h3>
+<p><b>三条最关键的事实：</b></p>
+<ol>
+<li><b>亏损的大头不在截图里的 22 只 ETF。</b>全账户 35 只持仓浮亏 <b class="down">-229,515 元（-15.05%）</b>，其中 22 只 ETF 仅浮亏 <b class="down">-51,035 元</b>（占 22.2%），其余 13 只场外主动基金浮亏 <b class="down">-178,481 元</b>，占全账户亏损的 <b>77.76%</b>。只盯截图做减亏，是分母错位。</li>
+<li><b>22 只 ETF 存在严重「伪分散」。</b>电池三只 60 日日收益相关性 0.970–0.991、创新药两只 0.993、航天与军工 0.961、沪深300两只 0.981——本质是同一笔仓位的拆分。22 只标的对应的独立风险因子远少于 22 个，且军工航天单一主题占 ETF 市值 17.90%、浮亏 -46,399 元。</li>
+<li><b>下跌是「风格与赛道错配」，不是单纯的大盘低迷。</b>近 60 日红利低波/港股红利/政金债/国开债均为正收益（+0.07%~+5.27%），而电池/新能源 -18.5%、航天 -15.9%、创业板50 -34.25%。等「成长赛道回本」意味着需要 +37%~+40% 的反弹，被动等待的资金占用与时间成本极高。</li>
+</ol>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="l">全账户浮亏（35 只）</div><div class="v down">-229,515</div><div class="s">市值 1,295,382 · 收益率 -15.05%</div></div>
+<div class="kpi"><div class="l">22 只 ETF 浮亏</div><div class="v down">-51,035</div><div class="s">市值 843,341 · 占总仓位 65.10%</div></div>
+<div class="kpi"><div class="l">场外基金浮亏（13 只）</div><div class="v down">-178,481</div><div class="s">占总亏损 77.76% · 真正主战场</div></div>
+<div class="kpi"><div class="l">防御资产占 ETF 仓位</div><div class="v">27.25%</div><div class="s">红利+债券 5 只 · 浮盈 +9,878 元</div></div>
+</div>
+
+<div class="notice">
+<b>口径核对与方法论自省（先说清楚再看结论）：</b>截图中「昨涨幅%」与生产库 2026-12-28 收盘逐位一致（159267 航天 +1.01%、588000 科创50 -2.06%、563020 红利低波 +0.41%、510500 中证500 -0.16%、159949 创业板50 +0.42%），可确认截图为 2026-12-29 盘中界面；「昨涨幅」为 12-28 收盘，而 3/5/10/20/30/60 日与年初至今按盘中实时价计算，因此与本库截至 12-28 收盘的核算存在约 0.1–0.7pct 差异，属正常时点口径差。本报告所有持仓盈亏与相关性均取自生产库 <code>data/database/portfolio.db</code> 2026-12-28 只读快照，收盘价序列取自 <code>etf_price_history</code>；盘中指数与宽度取自 neodata（2026-12-29 10:32）。<b>截图未给出每张 ETF 的仓位占比与成本，本报告用生产库实际持仓补齐，前提假设见第 5 节。</b>
+</div>
+
+<h2>一、组合总体画像：你实际拿的是什么</h2>
+<div class="card">
+<div class="grid2">
+<div id="c1" class="chart-sm"></div>
+<div id="c3" class="chart-sm"></div>
+</div>
+<table>
+<thead><tr><th>主题分组</th><th class="num">只数</th><th class="num">市值(元)</th><th class="num">占 ETF 仓位</th><th class="num">浮盈亏(元)</th><th class="num">相对成本收益率</th></tr></thead>
+<tbody><tr><td><b>红利债基防御</b></td><td class="num">5</td><td class="num">229,836</td><td class="num">27.25%</td><td class="num up">+9878</td><td class="num up">+4.49%</td></tr>
+<tr><td><b>医药创新药</b></td><td class="num">3</td><td class="num">195,025</td><td class="num">23.13%</td><td class="num down">-18100</td><td class="num down">-8.49%</td></tr>
+<tr><td><b>军工航天</b></td><td class="num">2</td><td class="num">150,922</td><td class="num">17.90%</td><td class="num down">-46399</td><td class="num down">-23.51%</td></tr>
+<tr><td><b>证券非银</b></td><td class="num">1</td><td class="num">99,098</td><td class="num">11.75%</td><td class="num down">-18906</td><td class="num down">-16.02%</td></tr>
+<tr><td><b>宽基指数</b></td><td class="num">6</td><td class="num">90,677</td><td class="num">10.75%</td><td class="num up">+37372</td><td class="num up">+70.11%</td></tr>
+<tr><td><b>电池新能源</b></td><td class="num">3</td><td class="num">61,045</td><td class="num">7.24%</td><td class="num down">-28379</td><td class="num down">-31.74%</td></tr>
+<tr><td><b>科技主题</b></td><td class="num">2</td><td class="num">16,738</td><td class="num">1.98%</td><td class="num up">+13500</td><td class="num up">+416.92%</td></tr></tbody>
+</table>
+<p style="font-size:12px;color:var(--sub)">数据来源：portfolio.db 2026-12-28 持仓快照（只读）；分组按标的跟踪指数/主题归属，非基金公司分类。</p>
+</div>
+
+<h2>二、走势分层：哪些是趋势性下行，哪些只是当日反弹</h2>
+<div class="card">
+<p>12-28 有 12 只 ETF 昨收红，但把窗口拉到 60 日与年初至今，结论完全反转：<b>单日红盘不构成趋势修复</b>。按「60 日 + 年初至今」把 22 只分成三档：</p>
+<div id="c2" class="chart"></div>
+<details style="margin:10px 0"><summary style="cursor:pointer;color:var(--accent);font-weight:600">展开/收起 22 只 ETF 精确数据表（图 / 表切换）</summary>
+<table style="margin-top:8px">
+<thead><tr><th>代码</th><th>名称</th><th class="num">市值(元)</th><th class="num">持仓收益率</th><th class="num">成本价</th><th class="num">5日%</th><th class="num">60日%</th><th class="num">年初至今%</th><th class="num">浮盈亏(元)</th></tr></thead>
+<tbody><tr><td>159267</td><td>航天ETF华安</td><td class="num">118,102</td><td class="num down">-23.84%</td><td class="num">0.974</td><td class="num down">-3.72%</td><td class="num down">-15.90%</td><td class="num down">-40.24%</td><td class="num down">-46699</td></tr>
+<tr><td>159796</td><td>电池ETF汇添富</td><td class="num">15,225</td><td class="num down">-29.84%</td><td class="num">0.922</td><td class="num down">-2.40%</td><td class="num down">-18.58%</td><td class="num down">-37.98%</td><td class="num down">-7825</td></tr>
+<tr><td>561910</td><td>电池ETF招商</td><td class="num">13,546</td><td class="num down">-29.29%</td><td class="num">0.784</td><td class="num down">-2.43%</td><td class="num down">-18.47%</td><td class="num down">-37.83%</td><td class="num down">-6838</td></tr>
+<tr><td>516160</td><td>新能源ETF南方</td><td class="num">32,274</td><td class="num down">-24.97%</td><td class="num">2.555</td><td class="num down">-2.98%</td><td class="num down">-18.57%</td><td class="num down">-37.29%</td><td class="num down">-13716</td></tr>
+<tr><td>159949</td><td>创业板50ETF华安</td><td class="num">4,800</td><td class="num up">+337.76%</td><td class="num">-2.720</td><td class="num down">-8.31%</td><td class="num down">-34.25%</td><td class="num down">-36.93%</td><td class="num up">+18400</td></tr>
+<tr><td>512810</td><td>军工ETF华宝</td><td class="num">32,820</td><td class="num up">+5.70%</td><td class="num">0.542</td><td class="num down">-3.70%</td><td class="num down">-14.40%</td><td class="num down">-31.28%</td><td class="num up">+300</td></tr>
+<tr><td>512100</td><td>中证1000ETF南方</td><td class="num">27,634</td><td class="num down">-11.34%</td><td class="num">2.874</td><td class="num down">-5.80%</td><td class="num down">-19.04%</td><td class="num down">-20.90%</td><td class="num down">-5416</td></tr>
+<tr><td>515010</td><td>证券ETF华夏</td><td class="num">99,098</td><td class="num down">-12.22%</td><td class="num">1.317</td><td class="num down">-0.45%</td><td class="num down">-6.19%</td><td class="num down">-20.26%</td><td class="num down">-18906</td></tr>
+<tr><td>159819</td><td>人工智能ETF易方达</td><td class="num">7,578</td><td class="num up">+120.12%</td><td class="num">-0.292</td><td class="num down">-9.59%</td><td class="num down">-24.87%</td><td class="num down">-17.56%</td><td class="num up">+9330</td></tr>
+<tr><td>511380</td><td>可转债ETF博时</td><td class="num">7,959</td><td class="num up">+9.80%</td><td class="num">11.175</td><td class="num down">-3.96%</td><td class="num down">-12.79%</td><td class="num down">-16.78%</td><td class="num up">+136</td></tr>
+<tr><td>510300</td><td>沪深300ETF华泰柏瑞</td><td class="num">15,884</td><td class="num up">+26.18%</td><td class="num">3.315</td><td class="num down">-2.31%</td><td class="num down">-10.10%</td><td class="num down">-14.23%</td><td class="num up">+2624</td></tr>
+<tr><td>510500</td><td>中证500ETF南方</td><td class="num">14,616</td><td class="num up">+199.66%</td><td class="num">2.201</td><td class="num down">-3.83%</td><td class="num down">-14.58%</td><td class="num down">-13.85%</td><td class="num up">+9554</td></tr>
+<tr><td>159770</td><td>机器人ETF天弘</td><td class="num">9,160</td><td class="num up">+85.10%</td><td class="num">0.499</td><td class="num down">-2.86%</td><td class="num down">-1.40%</td><td class="num down">-13.18%</td><td class="num up">+4170</td></tr>
+<tr><td>159300</td><td>沪深300ETF富国</td><td class="num">8,512</td><td class="num up">+117.32%</td><td class="num">2.066</td><td class="num down">-2.39%</td><td class="num down">-10.14%</td><td class="num down">-13.05%</td><td class="num up">+4380</td></tr>
+<tr><td>588000</td><td>科创50ETF华夏</td><td class="num">19,230</td><td class="num up">+97.31%</td><td class="num">0.760</td><td class="num down">-8.95%</td><td class="num down">-21.97%</td><td class="num down">-9.53%</td><td class="num up">+7830</td></tr>
+<tr><td>515120</td><td>创新药ETF广发</td><td class="num">42,825</td><td class="num down">-9.24%</td><td class="num">0.663</td><td class="num down">-4.03%</td><td class="num down">-9.08%</td><td class="num down">-8.64%</td><td class="num down">-6900</td></tr>
+<tr><td>159992</td><td>创新药ETF银华</td><td class="num">38,200</td><td class="num down">-6.52%</td><td class="num">0.862</td><td class="num down">-4.38%</td><td class="num down">-9.59%</td><td class="num down">-8.06%</td><td class="num down">-4900</td></tr>
+<tr><td>512010</td><td>医药ETF易方达</td><td class="num">114,000</td><td class="num down">-3.52%</td><td class="num">0.401</td><td class="num down">-1.81%</td><td class="num up">+1.06%</td><td class="num up">+0.53%</td><td class="num down">-6300</td></tr>
+<tr><td>159220</td><td>港股通红利低波ETF华宝</td><td class="num">46,880</td><td class="num down">-2.65%</td><td class="num">0.581</td><td class="num up">+3.17%</td><td class="num up">+1.38%</td><td class="num up">+1.03%</td><td class="num up">+400</td></tr>
+<tr><td>159650</td><td>国开债ETF博时</td><td class="num">54,100</td><td class="num up">+2.23%</td><td class="num">105.575</td><td class="num up">+0.09%</td><td class="num up">+0.07%</td><td class="num up">+1.29%</td><td class="num up">+1312</td></tr>
+<tr><td>511520</td><td>政金债ETF富国</td><td class="num">59,948</td><td class="num up">+3.58%</td><td class="num">114.838</td><td class="num up">+0.18%</td><td class="num up">+0.96%</td><td class="num up">+4.55%</td><td class="num up">+2528</td></tr>
+<tr><td>563020</td><td>红利低波ETF易方达</td><td class="num">60,950</td><td class="num up">+9.88%</td><td class="num">1.109</td><td class="num up">+2.18%</td><td class="num up">+5.27%</td><td class="num up">+5.45%</td><td class="num up">+5500</td></tr></tbody>
+</table>
+</details>
+<ol>
+<li><b>第一档 · 趋势性下行（需结构性处理）：</b>电池/新能源三只（YTD -37%~-38%、60日 -18.5%）、航天ETF华安 159267（YTD -40.24%、60日 -15.90%）、创业板50ETF华安 159949（YTD -36.93%、60日 -34.25%）。这些标的 20/30/60 日全为负，且 12-28 的 +0.42%~+1.01% 单日反弹不足以改变下行结构。</li>
+<li><b>第二档 · 弱修复/高波动（观察与控仓）：</b>证券ETF华夏 515010（YTD -20.26%、60日 -6.19%、浮亏 -18,906 元）、创新药两只（YTD -8%~-9%、60日 -9%）、医药ETF易方达 512010（YTD +0.53%、60日 +1.06%，是医药链中唯一走稳的一只）、科创50/AI/机器人近 5 日回撤 -8%~-9.6% 但持仓浮盈丰厚（+8,730~+18,400 元），属「利润垫保护」而非「解套」问题。</li>
+<li><b>第三档 · 防御稳增（组合唯一持续正贡献）：</b>红利低波ETF易方达 563020（YTD +5.45%、60日 +5.27%）、港股通红利低波 159220（YTD +1.03%、60日 +1.38%）、政金债ETF富国 511520（YTD +4.55%）、国开债ETF博时 159650（YTD +1.29%）。与科创50 的 60 日日收益相关性 <b>-0.561</b>，是组合内真实有效的对冲资产。</li>
+</ol>
+<p style="font-size:12px;color:var(--sub)">图表口径：截至 2026-12-28 收盘，基于 etf_price_history 收盘价计算 5 日/60 日/年初至今（基期 2025-12-31 收盘）涨跌幅；A 股惯例红涨绿跌。</p>
+</div>
+
+<h2>三、结构性缺陷：伪分散与重复暴露（量化证据）</h2>
+<div class="card">
+<p>22 只 ETF 看似分散，但基于近 60 个交易日日收益的相关性系数显示，多处为「同源复制」：</p>
+<div class="grid2">
+<div id="c4" class="chart-sm"></div>
+<div>
+<table>
+<thead><tr><th>标的对</th><th class="num">相关系数</th><th>判定</th></tr></thead>
+<tbody><tr><td>159796 vs 561910 电池双基</td><td class="num">0.991</td><td><span class="tag tag-warn">同源</span></td></tr>
+<tr><td>515120 vs 159992 创新药双基</td><td class="num">0.993</td><td><span class="tag tag-warn">同源</span></td></tr>
+<tr><td>159796 vs 516160 电池/新能源</td><td class="num">0.970</td><td><span class="tag tag-warn">同源</span></td></tr>
+<tr><td>510300 vs 159300 沪深300双基</td><td class="num">0.981</td><td><span class="tag tag-warn">同源</span></td></tr>
+<tr><td>159267 vs 512810 航天/军工</td><td class="num">0.961</td><td><span class="tag tag-warn">同源</span></td></tr>
+<tr><td>588000 vs 159819 科创50/AI</td><td class="num">0.892</td><td><span class="tag tag-warn">高相关</span></td></tr>
+<tr><td>563020 vs 159220 A股/港股红利</td><td class="num">0.434</td><td><span class="tag tag-ok">有效分散</span></td></tr>
+<tr><td>511520 vs 159650 政金债/国开债</td><td class="num">0.376</td><td><span class="tag tag-ok">有效分散</span></td></tr>
+<tr><td>563020 vs 588000 红利/科创50</td><td class="num">-0.561</td><td><span class="tag tag-ok">负相关对冲</span></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:var(--sub)">阈值口径：≥0.95 视作同源重复；0.8–0.95 高相关；&lt;0.5 有效分散；负值对冲。</p>
+</div>
+</div>
+<p><b>结构性点名：</b>① 军工航天 159267 + 512810 合计 150,922 元，占 ETF 仓位 17.90%，单一主题过度集中且浮亏 -46,399 元；② 电池三只合计 61,045 元，三只相关性 ≥0.97，属「一笔仓位拆三份」；③ 创新药两只相关性 0.993，医药链合计 195,025 元（23.13%），其中创新药与医药ETF走势分化明显（0.835）；④ 沪深300两只 0.981；⑤ 22 只标的已超过个人投资者有效跟踪上限（约 15 只），管理与再平衡成本显著。</p>
+</div>
+
+<h2>四、市场环境：现在是「等回暖」还是「换结构」</h2>
+<div class="card">
+<table>
+<thead><tr><th>维度</th><th>2026-12-28 收盘</th><th>2026-12-29 10:32 盘中</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>指数</td><td>沪 -0.11% / 深 -0.34% / 创 +0.23% / 科创50 -1.83%</td><td>沪 +0.07% / 深 +0.27% / 创 +0.45% / 科创50 +0.33% / 沪深300 +0.31%</td><td>盘中弱反弹，非放量反转</td></tr>
+<tr><td>市场广度</td><td>2,030 涨 / 3,355 跌 / 200 平，涨停 54 / 跌停 61</td><td>2,569 涨 / 2,819 跌 / 197 平，上涨占比 45%，涨停 34 / 跌停 27</td><td>指数红但广度未过半，赚钱效应一般</td></tr>
+<tr><td>成交额</td><td>两市 11,346.11 亿，较前日 -918.86 亿</td><td>10:32 两市 5,128.46 亿，较昨日同时点 -749.99 亿</td><td>持续缩量，增量资金不足</td></tr>
+<tr><td>行业资金</td><td>31 行业主力合计 -97.46 亿（参考 -97.49 亿，偏差 0.03%）；通信 +19.51 / 电力设备 +14.51 居前，电子 -36.53 / 计算机 -19.61 居后</td><td>—</td><td>资金仍在「硬件出、通信电力设备回补」的结构切换</td></tr>
+<tr><td>风格罗盘</td><td>{x:33.8, y:64.5}，大盘价值区间，较 12-25 横摆 +28.6 / 纵摆 -18.4</td><td>—</td><td>小盘成长端尚未回归，价值防御占优</td></tr>
+</tbody>
+</table>
+<p style="font-size:12px;color:var(--sub)">收盘数据来源：本仪表盘 history.json 2026-12-28（neodata + 数据宝 stcn 4398501 + 东财 datacenter）；盘中数据来源：neodata quote_and_kline / market_breadth，2026-12-29 10:32，交易中。</p>
+<div class="rule"><b>判断：</b>当前处于「缩量弱修复 + 大盘价值占优」的切换档，而非全面进攻档。这意味着：<b>单纯等待「市场整体回暖」无法解决本组合的问题</b>——本组合的核心亏损来自军工航天、电池新能源与场外主动基金，而近 60 日走强的是红利与债券。若风格不切回小盘成长/高弹性赛道，即使指数企稳，这些深套仓位仍可能继续跑输。</div>
+</div>
+
+<h2>五、前提与策略框架：条件 → 操作 → 风险提示</h2>
+<div class="card">
+<p><b>前置说明（前提显式）：</b>仓位占比与成本已从生产库 2026-12-28 快照补齐；但你的<b>风险承受能力、资金期限、是否需保留场内 ETF 做 T+0/融资融券、是否接受场外基金转换</b>未提供。以下按「中等风险承受、资金期限 1–3 年、允许分批调仓」的基准假设给出框架；若资金期限短于 1 年或风险偏好偏低，应把 B 类减仓比例上调；若坚定看好军工/新能源 3 年以上，则把 B 类改为「合并去重 + 控制单一赛道上限」而不清仓。</p>
+
+<h3>A. 先做「不增加净风险」的合并去重（第一步，立即执行）</h3>
+<ul>
+<li>电池：<b>159796 电池ETF汇添富</b> 与 <b>561910 电池ETF招商</b> 相关性 0.991，合并为一只（保留流动性/规模更优者），不与 516160 新能源南方重复叠加三份。</li>
+<li>创新药：<b>515120 创新药ETF广发</b> 与 <b>159992 创新药ETF银华</b> 相关性 0.993，合并为一只。</li>
+<li>宽基：<b>510300 沪深300ETF华泰柏瑞</b> 与 <b>159300 沪深300ETF富国</b> 相关性 0.981，合并为一只。</li>
+<li><b>收益：</b>标的数量从 22 降至 19，方向敞口不变，消除伪分散带来的假安全感，便于后续按主题设仓位上限。</li>
+</ul>
+
+<h3>B. 结构性减仓：处理「趋势破坏 + 高集中 + 深套」（第二步，分批）</h3>
+<table>
+<thead><tr><th>对象</th><th class="num">当前市值</th><th class="num">浮亏</th><th>触发条件（可量化）</th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>159267 航天ETF华安</td><td class="num">118,102</td><td class="num down">-46,699</td><td>连续 2 个交易日收盘低于 12-28 收盘价 0.698；或 20 日涨幅未收窄至 -5% 以内</td><td>先减 1/3，若军工航天合计仍超总账户 10% 再减 1/3；不设「回本价」为卖出条件</td></tr>
+<tr><td>159796 / 561910 / 516160 电池新能源</td><td class="num">61,045</td><td class="num down">-28,379</td><td>合并后若电力设备行业主力资金未连续 2 日净流入且 20 日涨幅仍 &lt; -5%</td><td>合并后降至单一赛道 ≤ 总账户 5%（约 6.5 万元）</td></tr>
+<tr><td>515010 证券ETF华夏</td><td class="num">99,098</td><td class="num down">-18,906</td><td>非银金融主力资金连续 2 日净流出且 20 日涨幅转负扩大</td><td>维持观察，不新增；若跌破 12-28 收盘价 1.106 并连续 2 日确认则减半</td></tr>
+</tbody>
+</table>
+<p><b>纪律依据：</b>价格/逻辑/时间三维止损，确认方式为「连续 2 日收盘确认」以过滤插针；触发后先减半再评估，禁止事后放宽标准。<b>脱锚提示：</b>159267 成本 0.974、现价 0.698，需上涨 <b>+39.5%</b> 才回本；电池三只需 <b>+42%~+47%</b>；「等回本再卖」不是市场变量，是心理锚。</p>
+
+<h3>C. 保留稳定器，不用盈利资产去补亏损赛道</h3>
+<p><b>563020 红利低波ETF易方达、159220 港股通红利低波ETF华宝、511520 政金债ETF富国、159650 国开债ETF博时</b> 合计 221,878 元（占总账户 17.1%），近 60 日全部正收益，且红利与科创50 相关性 -0.561。这部分是组合回撤控制的核心，<b>不因「涨得慢」而卖出换成长仓位</b>——那是典型的「卖赢家、补输家」反向操作。</p>
+
+<h3>D. 利润垫保护（浮盈品种，不是减亏对象但防回吐）</h3>
+<p>510500 中证500ETF南方（+9,554 元）、588000 科创50ETF华夏（+7,830 元）、159819 人工智能ETF易方达（+9,330 元）、159770 机器人ETF天弘（+4,170 元）、159949 创业板50ETF华安（+18,400 元）、510300/159300 沪深300双基（合计 +7,004 元）均为正贡献，但 588000/159819/159949 近 5 日回撤 -8.31%~-9.59%。<b>条件：</b>若连续 2 日收盘跌破 20 日低点且电子/计算机主力资金连续 2 日净流出，减半锁定利润，保留底仓。</p>
+
+<h3>E. 真正的减亏主战场：13 只场外主动基金（-178,481 元）</h3>
+<p>浮亏最深的 6 只全部在场外：001437 易方达瑞享混合I (-48.95%, -33,970 元)、001323 东吴移动互联混合A (-47.34%, -41,089 元)、027293 东吴产业趋势混合A (-43.99%, -21,995 元)、001407 景顺长城稳健回报混合C (-42.42%, -37,241 元)、519770 交银优择回报混合A (-36.77%, -31,920 元)、002152 华宝核心优势混合 (-34.26%, -17,882 元)。<b>建议单独做一次场外持仓体检</b>：核对其近 3 年同类排名、风格漂移、与现有 ETF 的持仓重合度；对长期跑输基准且风格漂移的标的，分批转换至低成本宽基或红利指数，而不是在 ETF 端做腾挪来掩盖场外亏损。</p>
+</div>
+
+<h2>六、执行优先级与可验证的「回补/加仓」触发条件</h2>
+<div class="card">
+<ol>
+<li><b>优先级 1（本周）：</b>合并 3 组重复 ETF；对 13 只场外基金做同类排名与风格漂移体检，列出候选转换清单。</li>
+<li><b>优先级 2（触发式）：</b>按第 5 节 B 表对 159267 航天与电池新能源执行分批降仓，单一主题仓位上限：军工航天 ≤ 总账户 10%、电池新能源 ≤ 5%、创新药医药 ≤ 15%。</li>
+<li><b>优先级 3（保留）：</b>红利债基防御底仓不动；利润垫品种仅在破位条件触发时锁利。</li>
+</ol>
+<div class="rule"><b>何时可以重新加回高弹性成长？</b>需同时满足以下至少 3 项（均可用本仪表盘每日数据机器验证）：① 两市成交额连续 2 日回升至 1.3 万亿以上；② 31 行业主力资金合计连续 2 日转正，且电子/计算机净流出收窄至 -10 亿以内；③ 风格罗盘 x 坐标从 33.8 回升至 &gt;60（小盘端回归）；④ 目标 ETF 20 日涨幅收窄至 -3% 以内且连续 2 日收红。<b>未满足前不主动补仓深套赛道，避免「摊低成本」变成「放大暴露」。</b></div>
+</div>
+
+<h2>七、方法论自省：四个容易踩的坑</h2>
+<div class="card">
+<ol>
+<li><b>单日红盘 ≠ 趋势反转：</b>12-28 截图中有多只 ETF 昨涨幅为正，但 60 日/年初至今仍深跌 -15%~-40%。判断位置必须看 20/60 日与资金流，不看单日。</li>
+<li><b>成本锚定偏差：</b>「回到成本价再卖」把个人买入价当成市场变量。正确顺序是先问「这个标的现在的基本面、估值、趋势与资金是否还支持持有」，再决定动作。</li>
+<li><b>分母错位：</b>只统计截图 22 只 ETF 的 -5.1 万，会低估实际亏损 4.5 倍；复核任何「减亏」方案前必须先对齐口径与分母。</li>
+<li><b>把重复当分散：</b>0.97–0.99 的相关性意味着 3 只电池 ETF 是同一笔风险，而非三笔独立仓位；真正的分散来自红利/债券这类低相关或负相关资产（相关性 -0.561 / 0.376 / 0.434）。</li>
+</ol>
+</div>
+
+<div class="foot">
+<b>数据来源与时点汇总：</b>持仓成本/市值/浮亏、22 只 ETF 60 日日收益相关性、多周期涨跌幅 — <code>data/database/portfolio.db</code> 2026-12-28 收盘只读快照与 <code>etf_price_history</code>；12-28 指数、行业资金、市场宽度、风格罗盘 — <code>outputs/history.json</code> 2026-12-28（neodata、数据宝 stcn 4398501、东财 datacenter）；12-29 盘中指数与宽度 — neodata 2026-12-29 10:32 CST（交易中，非收盘值）。<br>
+<b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+</div>
+</div>
+<script>
+var C_UP = '#c62828', C_DOWN = '#1b8a4b', C_BLUE = '#244b8a';
+var gNames = ["红利债基防御", "医药创新药", "军工航天", "证券非银", "宽基指数", "电池新能源", "科技主题"], gMv = [229836.5, 195025.0, 150921.6, 99097.6, 90677.0, 61045.0, 16738.0], gPnl = [9877.5, -18100.0, -46399.2, -18905.6, 37371.7, -28379.0, 13500.0];
+var labels = ["159267 航天", "159796 电池", "561910 电池", "516160 新能源", "159949 创业板50", "512810 军工", "512100 中证1000", "515010 证券", "159819 人工智能", "511380 可转债", "510300 沪深300", "510500 中证500", "159770 机器人", "159300 沪深300", "588000 科创50", "515120 创新药", "159992 创新药", "512010 医药", "159220 港股通红利低", "159650 国开债", "511520 政金债", "563020 红利低波"], ytd = [-40.24, -37.98, -37.83, -37.29, -36.93, -31.28, -20.9, -20.26, -17.56, -16.78, -14.23, -13.85, -13.18, -13.05, -9.53, -8.64, -8.06, 0.53, 1.03, 1.29, 4.55, 5.45], d60 = [-15.9, -18.58, -18.47, -18.57, -34.25, -14.4, -19.04, -6.19, -24.87, -12.79, -10.1, -14.58, -1.4, -10.14, -21.97, -9.08, -9.59, 1.06, 1.38, 0.07, 0.96, 5.27], d5 = [-3.72, -2.4, -2.43, -2.98, -8.31, -3.7, -5.8, -0.45, -9.59, -3.96, -2.31, -3.83, -2.86, -2.39, -8.95, -4.03, -4.38, -1.81, 3.17, 0.09, 0.18, 2.18];
+var corrNames = ["159796 vs 561910 电池双基", "515120 vs 159992 创新药双基", "159796 vs 516160 电池/新能源", "510300 vs 159300 沪深300双基", "159267 vs 512810 航天/军工", "588000 vs 159819 科创50/AI", "563020 vs 159220 A股/港股红利", "511520 vs 159650 政金债/国开债", "563020 vs 588000 红利/科创50"], corrVals = [0.991, 0.993, 0.97, 0.981, 0.961, 0.892, 0.434, 0.376, -0.561];
+var c1 = echarts.init(document.getElementById('c1'));
+c1.setOption({
+  title: { text: '主题分组：市值 vs 浮盈亏', left: 'center', textStyle: { fontSize: 14 } },
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['市值(元)', '浮盈亏(元)'], bottom: 0 },
+  grid: { left: 55, right: 55, top: 45, bottom: 55 },
+  xAxis: { type: 'category', data: gNames, axisLabel: { rotate: 25, fontSize: 10 } },
+  yAxis: [
+    { type: 'value', name: '市值(元)' },
+    { type: 'value', name: '浮盈亏(元)' }
+  ],
+  series: [
+    { name: '市值(元)', type: 'bar', data: gMv, itemStyle: { color: C_BLUE } },
+    { name: '浮盈亏(元)', type: 'bar', yAxisIndex: 1, data: gPnl.map(function(v){ return {value: v, itemStyle: {color: v >= 0 ? C_UP : C_DOWN}}; }) }
+  ]
+});
+var c3 = echarts.init(document.getElementById('c3'));
+c3.setOption({
+  title: { text: '全账户浮亏来源占比', left: 'center', textStyle: { fontSize: 14 } },
+  tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)' },
+  legend: { bottom: 0 },
+  series: [{
+    type: 'pie', radius: ['40%', '68%'], center: ['50%', '48%'],
+    data: [
+      { name: '22只ETF', value: 51034.600000000006, itemStyle: { color: '#d9822b' } },
+      { name: '13只场外基金', value: 178480.68, itemStyle: { color: C_DOWN } }
+    ],
+    label: { formatter: '{b}\n{d}%' }
+  }]
+});
+var c2 = echarts.init(document.getElementById('c2'));
+c2.setOption({
+  title: { text: '22 只 ETF 多周期涨跌幅对比（截至 2026-12-28 收盘）', left: 'center', textStyle: { fontSize: 14 } },
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['年初至今%', '60日%', '5日%'], bottom: 0 },
+  grid: { left: 55, right: 20, top: 45, bottom: 90 },
+  xAxis: { type: 'category', data: labels, axisLabel: { rotate: 55, fontSize: 9 } },
+  yAxis: { type: 'value', name: '涨跌幅(%)' },
+  series: [
+    { name: '年初至今%', type: 'bar', data: ytd.map(function(v){ return {value: v, itemStyle: {color: v >= 0 ? C_UP : C_DOWN}}; }) },
+    { name: '60日%', type: 'line', data: d60, lineStyle: { color: C_BLUE }, itemStyle: { color: C_BLUE }, symbol: 'none' },
+    { name: '5日%', type: 'line', data: d5, lineStyle: { color: '#8e6cbb' }, itemStyle: { color: '#8e6cbb' }, symbol: 'none' }
+  ]
+});
+var c4 = echarts.init(document.getElementById('c4'));
+c4.setOption({
+  title: { text: '同源重复 vs 有效分散（60日日收益相关系数）', left: 'center', textStyle: { fontSize: 14 } },
+  tooltip: { trigger: 'axis' },
+  grid: { left: 155, right: 40, top: 45, bottom: 25 },
+  xAxis: { type: 'value', min: -0.7, max: 1.05, name: '相关系数' },
+  yAxis: { type: 'category', data: corrNames, axisLabel: { fontSize: 10 } },
+  series: [{
+    type: 'bar', data: corrVals.map(function(v){ return {value: v, itemStyle: {color: v >= 0.8 ? '#d9822b' : (v < 0 ? C_BLUE : C_DOWN)}}; }),
+    label: { show: true, position: 'right', formatter: '{c}' }
+  }]
+});
+</script>
+</body>
+</html>

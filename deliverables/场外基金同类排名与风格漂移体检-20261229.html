@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 只场外基金同类排名与风格漂移体检 · 候选转换清单</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1b2430;--sub:#5a6675;--line:#e3e8ef;--up:#c62828;--down:#1b8a4b;--accent:#244b8a;--warn:#b26a00;--ok:#1c7a5a;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}
+.wrap{max-width:1220px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:30px 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+h3{font-size:15px;margin:18px 0 8px;color:var(--accent)}
+.meta{color:var(--sub);font-size:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,40,70,.04)}
+.tldr{background:linear-gradient(135deg,#eef4ff 0%,#ffffff 65%);border-left:5px solid var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--sub)}.kpi .v{font-size:21px;font-weight:700;margin-top:3px}.kpi .s{font-size:11px;color:var(--sub);margin-top:2px}
+.up{color:var(--up)}.down{color:var(--down)}.num{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--line)}
+th{background:#f0f4fa;color:#32425a;font-weight:600;text-align:left}th.num{text-align:right}tr:hover td{background:#fafcff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.tag-warn{background:#fff1e6;color:#a65300}.tag-ok{background:#e8f6ef;color:#176b4b}.tag-blue{background:#e8f0fe;color:#244b8a}
+.notice{background:#fff8e8;border:1px solid #f2dfa8;border-radius:8px;padding:12px 14px;font-size:13px;color:#6b4c00}
+.chart{width:100%;height:400px}.chart-sm{width:100%;height:330px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.rule{border-left:3px solid var(--accent);padding:8px 14px;background:#f5f8fd;margin:10px 0}
+.foot{font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:26px}
+code{background:#f0f3f8;padding:1px 4px;border-radius:3px;font-size:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>13 只场外基金：同类排名与风格漂移体检 · 候选转换清单</h1>
+<div class="meta">持仓与浮亏：生产库 <code>data/database/portfolio.db</code> 2026-12-28 收盘只读快照；同类排名：东方财富妙想 2026-12-29（近1年/近3年）与 2026-12-22~12-29（近1周）；区间收益：NeoData 2026-12-28；重仓持仓：NeoData 2026Q3（2026-10-27 披露）与 2025Q3 对照；产品档案：NeoData 基金综合档案</div>
+
+<div class="card tldr">
+<h3 style="margin-top:0">核心结论：场外 13 只的问题不是「选基能力」，而是「8 只基金押注同一条 AI 算力硬件因子」</h3>
+<ol>
+<li><b>亏损高度集中且同源。</b>13 只场外基金市值 <b>452,041 元</b>、浮亏 <b class="down">-178,481 元</b>（占全账户亏损 77.76%）。其中 8 只与 AI 算力/电子通信高度绑定的基金占场外市值 <b>68.14%</b>，贡献浮亏 <b class="down">-186,096 元</b>；因其余 5 只合计浮盈 +7,615 元对冲，该 8 只亏损占场外净亏损 <b>104.27%</b>（&gt;100% 属分母净额效应，非统计错误）。</li>
+<li><b>同类排名揭示「三年优等生 → 一年落后者」的系统性反转。</b>001323 近3年同类前 <b>5.37%</b> → 近1年后 <b>2.36%</b>（分位跃迁 <b class="down">-92.27pp</b>）；001437 前 1.00% → 后 16.64%（-82.36pp）；002152 前 1.06% → 后 11.08%（-87.86pp）；001194/001407 前 0.04%/0.05% → 后 28.87%/28.50%（约 -71pp）。这不是随机回撤，而是同一风格因子从拥挤到出清。</li>
+<li><b>两处显性重复直接可修：</b>① 001407 与 001194 为同一基金 A/C 类，2026Q3 重仓股逐只相同；② 027293 与 001323 同为刘元海管理、前十大重合 ≥7 只。另有「名实背离」：001323「移动互联」零互联网重仓，001407/001194/519770「稳健回报」近 6 月 -45%~-52%、电子+通信占比 57%–63%。</li>
+</ol>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="l">13 只场外基金市值 / 浮亏</div><div class="v down">-178,481</div><div class="s">市值 452,041 元 · 占全账户亏损 77.76%</div></div>
+<div class="kpi"><div class="l">AI 算力集群（8 只）市值占比</div><div class="v">68.14%</div><div class="s">308,025 元 · 浮亏 -186,096 元</div></div>
+<div class="kpi"><div class="l">最严重排名跃迁</div><div class="v down">-92.27pp</div><div class="s">东吴移动互联A（近3年 → 近1年分位）</div></div>
+<div class="kpi"><div class="l">显性重复 / 名实背离</div><div class="v">2 组 / 4 只</div><div class="s">A/C 同基 1 组 · 同经理复制 1 组</div></div>
+</div>
+
+<div class="notice">
+<b>口径核对与方法论自省（先看口径再审结论）：</b>
+① <b>同类排名分母跨期不同</b>：东方财富「同类基金区间收益排名」近1年分母 30,184、近3年 31,404、近1周 29,495，属全市场非货币公募区间排名口径，并非严格二级分类；因此统一换算为<b>百分位</b>比较，且「1 = 收益最高」已用 519770（近1年 +8.74% → 831/30184）与 001323（近1年 -40.42% → 29471/30184）双向核验。
+② <b>持仓浮亏 ≠ 区间收益</b>：519770 近1年同类前 2.75% 却仍浮亏 -36.77%，源于持仓成本高于当前净值，二者不矛盾；不能用浮亏倒推管理能力。
+③ <b>净值口径</b>：生产库 <code>fund_nav_history</code> 为累计净值（akshare），本机快照 <code>current_price</code> 与 NeoData 单位/累计净值存在个别差异（如 001407 快照 3.834 vs 单位净值 3.690）；报告中的区间收益一律采用 NeoData 复权区间收益，不用快照价自算。
+④ <b>持仓滞后</b>：重仓明细截至 2026Q3（2026-10-27 披露），距体检日约 2 个月，Q4 调仓未纳入；结论作为结构性证据，不替代实时净值监控。
+⑤ <b>分母同类性</b>：8 只算力集群亏损占「场外净浮亏」104.27% 是因其他 5 只净浮盈 +7,615 元；若以「亏损基金合计亏损」为分母则为 100% 归属。
+</div>
+
+<h2>一、同类排名体检：三年与一年的分位断裂</h2>
+<div class="card">
+<p>以「近3年同类分位 − 近1年同类分位」衡量风格有效性衰减（负值越大表示近1年相对同类越落后）。除 519770、008269、027293 因成立未满3年或数据未覆盖外，其余 9 只均为显著负跃迁，且跌幅最深的 4 只全部是算力硬件高集中基金。</p>
+<div id="c1" class="chart-sm"></div>
+<p style="font-size:12px;color:var(--sub)">来源：东方财富妙想 2026-12-29 同类基金区间收益排名；横轴越小排名越靠前。空缺柱表示成立未满区间或源端无3年排名。</p>
+</div>
+
+<h2>二、多周期收益：近1月/3月/6月/1年的同步塌陷</h2>
+<div class="card">
+<div id="c2" class="chart"></div>
+<p>近 6 月有 <b>9 只跌超 20%</b>，001437 达 <b>-61.95%</b>、027293 <b>-41.72%</b>、001323 <b>-57.09%</b>；同期仅 008269（+5.20%）、100032（+8.19%）为正。近 1 月唯一正收益为 001765（+7.51%）与 100032（+2.63%）、008269（+1.12%），显示资金已明显从算力切向红利价值与小盘汽车链。</p>
+<p style="font-size:12px;color:var(--sub)">来源：NeoData 基金净值行情与区间收益率，截止交易日 2026-12-28；A股惯例红涨绿跌。</p>
+</div>
+
+<h2>三、风格漂移量化：前十大集中度 × 电子通信占比</h2>
+<div class="card">
+<div class="grid2">
+<div id="c3" class="chart-sm"></div>
+<div id="c4" class="chart-sm"></div>
+</div>
+<p><b>跨基金重仓重合：</b>剔除 A/C 重复的 001407 后，<b>新易盛、中际旭创各出现在 6 只基金前十大</b>，东山精密 5 只，生益科技与长鑫科技各 4 只。这意味着持有多只「不同公司」的场外基金，实际是在重复买入同一组算力硬件股票——不是分散，是杠杆化的单一押注。</p>
+<p style="font-size:12px;color:var(--sub)">来源：NeoData 基金持仓 2026Q3（报告期 20260930，发布 20261027）；「电子+通信占比」按前十大中申万一级电子/通信个股的占净值比例加总，港股重仓未归类不计入，故为下界估计。</p>
+</div>
+
+<h2>四、逐只漂移判决</h2>
+<div class="card">
+<table>
+<thead><tr><th>漂移等级</th><th>基金代码与简称</th><th>量化与持仓证据</th><th>处理方向</th></tr></thead>
+<tbody><tr><td><span class="tag tag-warn">极高</span></td><td>001323 / 027293 / 001407 / 001194</td><td>前十大 60.86%–83.67% 全为电子+通信算力硬件；001323 与 027293 同经理刘元海、重仓高度重合；001407 与 001194 为同一基金 A/C 类、持仓逐只相同；001323 名称含「移动互联」却零互联网重仓；001407/001194 名称「稳健回报」却近 6 月 -52%</td><td><b>合并去重 + 优先转出</b></td></tr>
+<tr><td><span class="tag tag-warn">高</span></td><td>001437 / 519770</td><td>001437 前十大 75.04%（长芯博创/源杰/中际旭创/新易盛/长飞光纤）近 3 月 -50.68%；519770「稳健回报」2025Q3→2026Q3 前十大 50.83%→62.73%、电子+通信约 44%→57.35%、国债 5.78%→3.77%，名实背离</td><td><b>分批降仓 / 519770 减半锁利</b></td></tr>
+<tr><td><span class="tag tag-ok">中高</span></td><td>002152</td><td>前十大 69.15%，算力+电池+医药多赛道高 Beta；近 1 年同类后 11.1% vs 近 3 年前 1.06%，波动显著放大</td><td><b>分批转出</b></td></tr>
+<tr><td><span class="tag tag-ok">中</span></td><td>166301 / 001765</td><td>166301 前十大 36.35% 相对分散但算力半导体占比升至 22.63%；001765 集中汽车/机器人 64.10%，与算力集群低相关且近 3 月 +15.45%</td><td><b>166301 观察 / 001765 保留</b></td></tr>
+<tr><td><span class="tag tag-ok">低（风格锚）</span></td><td>008269 / 100032 / 007994 / 880013</td><td>008269 医药+港股红利+价值、零算力重合、前十大 38.82%；100032 跟踪中证红利、前十大 20.38%；007994 中证500 指增、前十大 11.36%；880013 货币现金管理</td><td><b>保留 / 作为转入承接</b></td></tr></tbody>
+</table>
+</div>
+
+<h2>五、13 只全量明细表（可展开/收起）</h2>
+<div class="card">
+<details open><summary style="cursor:pointer;color:var(--accent);font-weight:600">点击折叠/展开明细</summary>
+<div style="overflow-x:auto"><table style="margin-top:8px">
+<thead><tr><th>代码</th><th>简称</th><th>经理</th><th class="num">市值(元)</th><th class="num">浮盈亏(元)</th><th class="num">收益率</th>
+<th class="num">近1月%</th><th class="num">近3月%</th><th class="num">近6月%</th><th class="num">近1年%</th><th class="num">近3年%</th>
+<th class="num">近1年排名</th><th class="num">近3年排名</th><th class="num">分位跃迁</th></tr></thead>
+<tbody><tr><td><b>166301</b></td><td>华商新趋势优选</td><td>童立</td><td class="num">56,528</td><td class="num down">-1092</td><td class="num down">-1.90%</td><td class="num down">-5.12%</td><td class="num down">-26.03%</td><td class="num">down</td><td class="num -44.06%">-26.07%</td><td class="num down">-26.07%</td><td class="num up">+21.81%</td><td class="num 26799/30184 (88.8%)">5777/31404 (18.4%)</td><td class="num down">-70.4pp</td></tr>
+<tr><td><b>519770</b></td><td>交银优择回报A</td><td>高扬</td><td class="num">54,879</td><td class="num down">-31920</td><td class="num down">-36.77%</td><td class="num down">-3.12%</td><td class="num down">-31.91%</td><td class="num">down</td><td class="num -45.68%">+8.74%</td><td class="num up">+8.74%</td><td class="num up">+174.51%</td><td class="num 831/30184 (2.8%)">—</td><td class="num ">—</td></tr>
+<tr><td><b>008269</b></td><td>大成睿享A</td><td>徐彦</td><td class="num">52,399</td><td class="num up">+6480</td><td class="num up">+14.11%</td><td class="num up">+1.12%</td><td class="num down">-3.34%</td><td class="num">up</td><td class="num +5.20%">-0.43%</td><td class="num down">-0.43%</td><td class="num up">+30.53%</td><td class="num 12476/30184 (41.3%)">—</td><td class="num ">—</td></tr>
+<tr><td><b>001407</b></td><td>景顺稳健回报C</td><td>江山</td><td class="num">50,560</td><td class="num down">-37241</td><td class="num down">-42.42%</td><td class="num down">-11.15%</td><td class="num down">-33.01%</td><td class="num">down</td><td class="num -51.99%">-13.38%</td><td class="num down">-13.38%</td><td class="num up">+183.19%</td><td class="num 21583/30184 (71.5%)">16/31404 (0.1%)</td><td class="num down">-71.5pp</td></tr>
+<tr><td><b>007994</b></td><td>华夏中证500指增A</td><td>孙蒙,叶津佐</td><td class="num">49,219</td><td class="num up">+2600</td><td class="num up">+5.58%</td><td class="num up">+0.89%</td><td class="num down">-11.91%</td><td class="num">down</td><td class="num -20.79%">-11.36%</td><td class="num down">-11.36%</td><td class="num up">+29.10%</td><td class="num 20298/30184 (67.2%)">4089/31404 (13.0%)</td><td class="num down">-54.2pp</td></tr>
+<tr><td><b>001323</b></td><td>东吴移动互联A</td><td>刘元海</td><td class="num">45,711</td><td class="num down">-41089</td><td class="num down">-47.34%</td><td class="num down">-17.22%</td><td class="num down">-41.33%</td><td class="num">down</td><td class="num -57.09%">-40.42%</td><td class="num down">-40.42%</td><td class="num up">+50.35%</td><td class="num 29471/30184 (97.6%)">1686/31404 (5.4%)</td><td class="num down">-92.3pp</td></tr>
+<tr><td><b>001437</b></td><td>易方达瑞享I</td><td>武阳</td><td class="num">35,430</td><td class="num down">-33970</td><td class="num down">-48.95%</td><td class="num down">-14.39%</td><td class="num down">-50.68%</td><td class="num">down</td><td class="num -61.95%">-20.77%</td><td class="num down">-20.77%</td><td class="num up">+100.30%</td><td class="num 25160/30184 (83.4%)">313/31404 (1.0%)</td><td class="num down">-82.4pp</td></tr>
+<tr><td><b>002152</b></td><td>华宝核心优势</td><td>郑英亮</td><td class="num">34,319</td><td class="num down">-17882</td><td class="num down">-34.26%</td><td class="num down">-14.47%</td><td class="num down">-37.04%</td><td class="num">down</td><td class="num -44.99%">-26.19%</td><td class="num down">-26.19%</td><td class="num up">+97.64%</td><td class="num 26840/30184 (88.9%)">334/31404 (1.1%)</td><td class="num down">-87.9pp</td></tr>
+<tr><td><b>027293</b></td><td>东吴产业趋势A</td><td>刘元海</td><td class="num">28,006</td><td class="num down">-21995</td><td class="num down">-43.99%</td><td class="num down">-16.64%</td><td class="num down">-41.72%</td><td class="num">up</td><td class="num —">—</td><td class="num up">—</td><td class="num up">—</td><td class="num 30020/30184 (99.5%)">—</td><td class="num ">—</td></tr>
+<tr><td><b>001765</b></td><td>前海开源嘉鑫A</td><td>吴国清</td><td class="num">19,032</td><td class="num down">-3469</td><td class="num down">-15.42%</td><td class="num up">+7.51%</td><td class="num up">+15.45%</td><td class="num">down</td><td class="num -4.36%">-6.65%</td><td class="num down">-6.65%</td><td class="num up">+72.12%</td><td class="num 17682/30184 (58.6%)">738/31404 (2.4%)</td><td class="num down">-56.2pp</td></tr>
+<tr><td><b>100032</b></td><td>富国中证红利指增</td><td>徐幼华,方旻</td><td class="num">13,915</td><td class="num up">+1577</td><td class="num up">+12.78%</td><td class="num up">+2.63%</td><td class="num up">+2.41%</td><td class="num">up</td><td class="num +8.19%">+1.78%</td><td class="num up">+1.78%</td><td class="num up">+20.33%</td><td class="num 6546/30184 (21.7%)">6210/31404 (19.8%)</td><td class="num ">-1.9pp</td></tr>
+<tr><td><b>880013</b></td><td>招商智远天添利</td><td>曾琦,陈功谋</td><td class="num">9,451</td><td class="num up">+426</td><td class="num up">+0.00%</td><td class="num up">—</td><td class="num up">—</td><td class="num">up</td><td class="num —">—</td><td class="num up">—</td><td class="num up">—</td><td class="num —">—</td><td class="num ">—</td></tr>
+<tr><td><b>001194</b></td><td>景顺稳健回报A</td><td>江山</td><td class="num">2,593</td><td class="num down">-906</td><td class="num down">-25.90%</td><td class="num down">-11.15%</td><td class="num down">-32.98%</td><td class="num">down</td><td class="num -51.95%">-13.23%</td><td class="num down">-13.23%</td><td class="num up">+184.85%</td><td class="num 21471/30184 (71.1%)">14/31404 (0.0%)</td><td class="num down">-71.1pp</td></tr></tbody>
+</table></div>
+<p style="font-size:12px;color:var(--sub)">浮盈亏与收益率来自 2026-12-28 生产库快照；区间收益来自 NeoData 20261228；排名来自东方财富妙想 2026-12-29（近1年/近3年）。</p>
+</details>
+</div>
+
+<h2>六、候选转换清单（分档执行）</h2>
+<div class="card">
+<p><b>执行原则：</b>先「去重」（不换风险因子、只消除重复份额）→ 再「降因子」（算力集群整体降权）→ 最后「换载体」（转入与算力低相关且同类排名靠前的价值/红利/中盘/现金资产）。<b>换基不换因子是最大陷阱</b>：转入标的前十大若仍含新易盛/中际旭创/东山精密/生益科技/长鑫科技，等于原地踏步。</p>
+<table>
+<thead><tr><th>档位</th><th>转出标的</th><th class="num">市值(元)</th><th class="num">浮盈亏(元)</th><th>候选动作</th><th>目的</th></tr></thead>
+<tbody><tr><td><b>A1</b></td><td>001407 景顺稳健回报C</td><td class="num">50,559.57</td><td class="num down">-37,240.54</td><td>与 001194（同主代码、持仓逐只相同）二选一合并，消除同基双份额；按实际持有期限与费率核对后保留 A 或 C</td><td>消除 100% 重复；释放 2,593–50,560 元</td></tr>
+<tr><td><b>A2</b></td><td>027293 东吴产业趋势A</td><td class="num">28,005.86</td><td class="num down">-21,994.67</td><td>与 001323 同经理、前十大重合 ≥7 只、近 1 年排名后 0.54%；合并至 001323 或直接转出算力集群</td><td>消除同经理复制敞口</td></tr>
+<tr><td><b>A3</b></td><td>001323 东吴移动互联A</td><td class="num">45,710.96</td><td class="num down">-41,089.19</td><td>近 1 年分位 97.64% vs 近 3 年 5.37%（跃迁 -92.27pp），前十大 83.67% 纯算力硬件；作为算力集群主减仓对象</td><td>单因子降维，降低 -40% 级回撤暴露</td></tr>
+<tr><td><b>B1</b></td><td>001437 易方达瑞享I</td><td class="num">35,429.61</td><td class="num down">-33,970.31</td><td>近 3 月 -50.68% 全组最差、前十大 75.04%；分 2–3 批向低相关价值/红利/现金迁移</td><td>降低尾部回撤</td></tr>
+<tr><td><b>B2</b></td><td>002152 华宝核心优势</td><td class="num">34,318.66</td><td class="num down">-17,881.73</td><td>近 1 年分位 88.92% vs 近 3 年 1.06%，高 Beta 多赛道；分 2–3 批转出</td><td>消除重复算力因子</td></tr>
+<tr><td><b>B3</b></td><td>519770 交银优择回报A</td><td class="num">54,879.05</td><td class="num down">-31,920.48</td><td>近 1 年同类前 2.75% 但近 6 月 -45.68%、名实背离；先减半锁定相对收益，余下设「连续 2 月跑输同类」退出阈值</td><td>兼顾短期强势与风格风险</td></tr>
+<tr><td><b>B4</b></td><td>001194 景顺稳健回报A</td><td class="num">2,593.47</td><td class="num down">-906.50</td><td>随 A1 与 C 类合并处理，不单独保留</td><td>收口重复份额</td></tr>
+<tr><td><b>C-观察</b></td><td>166301 华商新趋势优选</td><td class="num">56,527.72</td><td class="num down">-1,092.16</td><td>浮亏仅 -1.9%、集中度 36.35%，暂留；若近 1 年分位持续 >85% 则转入价值锚</td><td>不急于处置低亏损品种</td></tr>
+<tr><td><b>C-保留</b></td><td>008269 / 100032 / 007994 / 001765 / 880013</td><td class="num">144,016.01</td><td class="num up">+7,614.91</td><td>价值锚、红利指增、中证500 分散 Beta、汽车/机器人低相关、货币现金；作为主要承接方向</td><td>组合稳定器，禁止一并卖出</td></tr></tbody>
+</table>
+<div class="rule"><b>转入禁区与承接方向：</b>优先承接 = 组合内已持有的 008269 大成睿享A（近1年同类前 41.33%、零算力重合）、100032 富国中证红利指增（前 21.69%、近1周前 4.1%）、880013 现金管理，或场内红利低波/政金债/国开债 ETF（563020/159220/511520/159650）；中盘 Beta 用 007994 或 510500 承接。<b>禁止</b>转入前十大重仓上述算力个股的主动权益基金；单次转换金额建议不超过场外总市值的 15%，分 2–3 批完成以控制择时风险。</div>
+<div class="rule"><b>与仪表盘「四项切换确认监测」联动：</b>本清单的 A 档去重与 C 档保留可立即执行；B 档中<b>把降下来的仓位回补进攻型资产</b>须等待仪表盘每日监测满足「①②③④ 至少 3 项」后再启动。四项均未满足时，转出资金仅停在 880013 或红利/债券类稳定器，不做同因子腾挪。</div>
+</div>
+
+<h2>七、方法论自省与局限</h2>
+<div class="card">
+<ol>
+<li><b>同类排名的「同类」并不严格同类。</b>30,184 只分母覆盖全市场混合+股票型，001323/519770 等灵活配置与 007994/100032 指数增强同池比较；因此排名用于识别<b>相对衰减幅度</b>，不能作为跨类绝对优劣判决。</li>
+<li><b>三年排名优秀不构成持有理由。</b>001437/002152/001194 三年前均在前 1.1%，近 1 年全部跌至后 11%–29%；历史超额来自同一风格beta，风格反转时同步失效。</li>
+<li><b>近1年排名第一也不等于低风险。</b>519770 近1年同类前 2.75%，但近 6 月 -45.68%、前十大 62.73% 为算力硬件，属于「高位回吐尚未反映到滚动1年窗口」的滞后指标。</li>
+<li><b>转换有摩擦成本与税费。</b>场外基金赎回费随持有期递减，A/C 类费率结构不同；合并前须在销售平台核对实际费率与持有天数，本清单不编造具体费率。</li>
+<li><b>不构成择时建议。</b>本报告给出条件化的结构降低与承接框架，具体买卖时点须结合个人风险承受能力与资金期限独立判断。</li>
+</ol>
+</div>
+
+<div class="foot">
+<b>数据来源汇总：</b>持仓/浮亏 = portfolio.db（2026-12-28 快照，只读）；同类排名 = 东方财富妙想 mx_fund_finance_data（2026-12-29，近1年/近3年；2026-12-22~12-29 近1周）；区间收益/净值/产品档案/基金经理/规模 = NeoData fund_quote_return、fund_profile（截止交易日 2026-12-28）；重仓持仓 = NeoData fund_portfolio（2026Q3，发布 2026-10-27；2025Q3 对照，发布 2025-10-28）。<br><br>
+<b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+</div>
+</div>
+<script>
+
+var c1 = echarts.init(document.getElementById('c1'));
+c1.setOption({
+  tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+  legend:{data:['近1年分位(%)','近3年分位(%)'],top:0},
+  grid:{left:44,right:20,top:36,bottom:86},
+  xAxis:{type:'category',data:["华商新趋势优选", "交银优择回报A", "大成睿享A", "景顺稳健回报C", "华夏中证500指增A", "东吴移动互联A", "易方达瑞享I", "华宝核心优势", "东吴产业趋势A", "前海开源嘉鑫A", "富国中证红利指增", "景顺稳健回报A"],axisLabel:{rotate:38,fontSize:10}},
+  yAxis:{type:'value',name:'分位%(越小越靠前)',max:100,inverse:true},
+  series:[
+    {name:'近1年分位(%)',type:'bar',data:[88.79, 2.75, 41.33, 71.5, 67.25, 97.64, 83.36, 88.92, 99.46, 58.58, 21.69, 71.13],itemStyle:{color:'#c62828'}},
+    {name:'近3年分位(%)',type:'bar',data:[18.4, "-", "-", 0.05, 13.02, 5.37, 1.0, 1.06, "-", 2.35, 19.77, 0.04],itemStyle:{color:'#244b8a'}}
+  ]
+});
+var c2 = echarts.init(document.getElementById('c2'));
+c2.setOption({
+  tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+  legend:{data:['近1月','近3月','近6月','近1年'],top:0},
+  grid:{left:50,right:20,top:36,bottom:92},
+  xAxis:{type:'category',data:["东吴移动互联A", "华宝核心优势", "华商新趋势优选", "易方达瑞享I", "景顺稳健回报C", "景顺稳健回报A", "华夏中证500指增A", "前海开源嘉鑫A", "大成睿享A", "富国中证红利指增", "交银优择回报A"],axisLabel:{rotate:38,fontSize:10}},
+  yAxis:{type:'value',name:'区间收益(%)'},
+  series:[
+    {name:'近1月',type:'bar',data:[-17.22, -14.47, -5.12, -14.39, -11.15, -11.15, 0.89, 7.51, 1.12, 2.63, -3.12],itemStyle:{color:'#e5a93c'}},
+    {name:'近3月',type:'bar',data:[-41.33, -37.04, -26.03, -50.68, -33.01, -32.98, -11.91, 15.45, -3.34, 2.41, -31.91],itemStyle:{color:'#d97a3a'}},
+    {name:'近6月',type:'bar',data:[-57.09, -44.99, -44.06, -61.95, -51.99, -51.95, -20.79, -4.36, 5.2, 8.19, -45.68],itemStyle:{color:'#1b8a4b'}},
+    {name:'近1年',type:'bar',data:[-40.42, -26.19, -26.07, -20.77, -13.38, -13.23, -11.36, -6.65, -0.43, 1.78, 8.74],itemStyle:{color:'#c62828'}}
+  ]
+});
+var c3 = echarts.init(document.getElementById('c3'));
+c3.setOption({
+  tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+  legend:{data:['前十大占净值%','前十大电子+通信%'],top:0},
+  grid:{left:44,right:20,top:36,bottom:92},
+  xAxis:{type:'category',data:["东吴移动互联A", "东吴产业趋势A", "易方达瑞享I", "交银优择回报A", "景顺稳健回报C", "景顺稳健回报A", "华宝核心优势", "华商新趋势优选", "前海开源嘉鑫A", "大成睿享A", "华夏中证500指增A", "富国中证红利指增"],axisLabel:{rotate:38,fontSize:10}},
+  yAxis:{type:'value',name:'占净值(%)'},
+  series:[
+    {name:'前十大占净值%',type:'bar',data:[83.67, 72.05, 75.04, 62.73, 60.86, 60.86, 69.15, 36.35, 64.1, 38.82, 11.36, 20.38],itemStyle:{color:'#244b8a'}},
+    {name:'前十大电子+通信%',type:'bar',data:[83.67, 72.05, 71.13, 57.35, 56.71, 56.71, 37.68, 22.63, 9.39, 0.0, 0.0, 0.0],itemStyle:{color:'#c62828'}}
+  ]
+});
+var c4 = echarts.init(document.getElementById('c4'));
+c4.setOption({
+  tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+  grid:{left:76,right:24,top:24,bottom:36},
+  xAxis:{type:'value',name:'出现在前十大基金数'},
+  yAxis:{type:'category',data:["胜宏科技", "长飞光纤", "药明康德", "睿创微纳", "寒武纪", "工业富联", "源杰科技", "长鑫科技", "生益科技", "东山精密", "中际旭创", "新易盛"],axisLabel:{fontSize:11}},
+  series:[{type:'bar',data:[2, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 6],itemStyle:{color:'#b26a00'},label:{show:true,position:'right'}}]
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+﻿排名,分层,策略名称,关联模块,G0可执行,G1数据,G2基线增量,G3信号密度,D1复杂成本(20%),D2操作边界(20%),D3收益质量(25%),D4统计OOS(20%),D5可验证(10%),D6容量适配(5%),总分,净年化超额,基线名称,Sharpe增量,最大回撤差,年换手,年成本/毛超额,年成交笔数,空仓贡献占比,OOS起止,试验次数,证据等级,下一步动作,失效条件,溯源与声明
+1,VETO(收益)/辅助风控,阈值/定期再平衡,src/analysis/rebalance_engine.py; src/analysis/backtest.py,P,P,FAIL,P,5,5,1,3,5,4,71,+0.21pct(5%档OOS),true_buy_and_hold(同内核零调仓),+0.005,0.00pct,0.01,0.0%,1次(5%档OOS),N/A,2022-01-04~2026-12-25,IS5+OOS10,OOS已验证,不部署收益策略；仅保留为组合纪律辅助,净超额<2.0pct或Sharpe增量<0.20(已触发),v1_rebalance_retest.json; 成本0.03%+0.05%单边/最低5元/T+1
+2,S(风控辅层),波动率/风险门禁,src/analysis/predictor/risk_gate.py; tabs/tab16_risk_outlook.py,P,P,P,N/A,,,,,,,,风控层(非收益),vol_20d外推,,,,,,,,,OOS已验证,保留为风险上限与预警；引用带面板与OOS限定,ΔIC HAC|t|<2.0或IC低于基线,面板>=2018-01-02；原OOS至2025-11-06
+3,VETO(收益)/执行纪律,均匀定投DCA,src/analysis/dca_backtest.py; deliverables/strategy_selection_framework/v1_dca_retest.py,P,P,FAIL,N/A,,,,,,,,-0.49pct(TWR年化OOS),同额现金一次性等权投入(Lump-Sum),-0.021,+4.47pct(单位净值),0(不调仓),0.5%/腿(最低佣金),11.85期/年(共59期),N/A,2022-01-04~2026-12-25,IS+OS+全期+生产34只,OOS已验证,不作收益策略；可作回撤缓释执行纪律(须先合并标的降最低佣金),TWR超额<2.0pct或Sharpe增量<0.20(已触发),v1_dca_retest.json; 每期6000元×6腿; TWR主口径/XIRR仅辅助
+4,A(纸面),波动率目标化仓位,待实现(复用risk预测),P,P,待复测,待复测,,,,,,,,待V1复测,等权/固定仓位,,,,,,,,,纯假设,先补回测再进纸面,波动率门禁失效,12_engineering_invariants列为P2
+5,B(复评),技术指标信号/多因子评分,src/analysis/signal_backtest.py; src/analysis/multi_factor_score.py,P,P,待复测,待复测,,,,,,,,待V1复测,常数/随机信号,,,,,,,,,样本内,按V1统一复测命中率与净超额,参数邻域普遍翻负,signal_confidence_current 143行至2026-12-25
+6,B(复评),风险平价/动量再平衡,src/analysis/backtest.py,P,P,待复测,待复测,,,,,,,,待V1复测,买入持有/等权再平衡,,,,,,,,,仅机制,统一回测后定级,净超额<=0或换手超限,策略枚举已定义但无实测
+7,B(补数后复评),行业轮动/资金流策略,申万二级124板块日更; sector_fund_flow,P,FAIL,待复测,待复测,,,,,,,,不可验证,行业等权,,,,,,,,,缺口,先过G1(口径对齐与资金流源核验),断采/口径不可比,10-15同花顺断采；门类与申万不可比
+8,B(补数后复评),估值定投/ERP,src/analysis/equity_risk_premium.py,P,FAIL,待复测,N/A,,,,,,,,不可验证,等额定投,,,,,,,,,缺口,补PE与10Y利率后复评,关键输入标「—」,六指数PE恒缺；10Y利率常缺
+9,VETO,±10%均线偏离(周频),deliverables/2026_ma_deviation_backtest/backtest.py,P,P,FAIL,FAIL,,,,,,,,0.00%~+0.74%(空仓主导),买入持有,,,,0,4笔(2026),高(0%~5.98%仓位),2026-01-05~12-25,多组阈值,样本内实测,否决为独立收益策略；可降级极端偏离观察器,±5%科创50跑输持有1.29~4.49pct；±15%零成交,4买0卖；10个卖出信号空转
+10,VETO,方向预测Tier0/Tier1,src/analysis/predictor/tier0.py; models.py,P,P,FAIL,N/A,,,,,,,,IC 0.006,随机/常数,,,,,,,OOS至2025-11-06,多折,OOS已验证,不上线；记入否决台账,IC<0.02或HAC|t|<2.0,面板>=2018-01-02后5/6 VETO；原6/6
+11,VETO,回撤幅度预测,src/analysis/predictor/models.py,P,P,FAIL,N/A,,,,,,,,R²全负,历史回撤基线,,,,,,,,,OOS已验证,降级历史回撤参照,R²<0,AUC 0.63~0.68
+12,VETO,行业门类盈亏归因,scripts/research/attribute_sector_exposure.py,P,FAIL,FAIL,N/A,,,,,,,,偏差-0.1967pct(方向相反),组合真实日回报,,,,,,,,,样本内实测,仅作门类结构快照；不用于盈亏归因,有效归因44.27%；场外41.25%无数据,持仓滞后6个月；映射信息损失
