@@ -66,6 +66,43 @@ class TestIsTradingDay:
         assert not is_trading_day("2024-10-03")   # 国庆
         assert is_trading_day("2024-10-08")
 
+    def test_2018_2023_holidays(self):
+        """Phase 0（2026-12-29）补齐的历史年份：官方休市工作日不再被误判为交易日。"""
+        # 2018
+        assert not is_trading_day("2018-01-01")
+        assert not is_trading_day("2018-02-15")   # 春节除夕
+        assert not is_trading_day("2018-10-05")
+        assert is_trading_day("2018-10-08")
+        assert not is_trading_day("2018-12-31")   # 跨年元旦
+        # 2019
+        assert not is_trading_day("2019-02-04")
+        assert not is_trading_day("2019-10-07")
+        assert is_trading_day("2019-10-08")
+        # 2020（春节延长休市 + 国庆长假）
+        assert not is_trading_day("2020-01-31")
+        assert not is_trading_day("2020-10-08")
+        assert is_trading_day("2020-10-09")
+        # 2021
+        assert not is_trading_day("2021-02-17")
+        assert is_trading_day("2021-02-18")
+        # 2022
+        assert not is_trading_day("2022-01-31")
+        assert not is_trading_day("2022-10-03")
+        assert is_trading_day("2022-10-10")
+        # 2023（补齐前 2023 全年曾多算 18 天）
+        assert not is_trading_day("2023-01-02")
+        assert not is_trading_day("2023-01-23")
+        assert not is_trading_day("2023-06-22")
+        assert not is_trading_day("2023-09-29")
+        assert is_trading_day("2023-10-09")
+
+    def test_2018_2023_yearly_trading_day_counts(self):
+        """各年交易日数应与交易所日历一致（缓存反推并逐日核对）。"""
+        expected = {2018: 243, 2019: 244, 2020: 243, 2021: 243, 2022: 242, 2023: 242}
+        for y, n in expected.items():
+            days = get_trading_days(f"{y}-01-01", f"{y}-12-31")
+            assert len(days) == n, (y, len(days), n)
+
 
 class TestNextPrevTradingDay:
     def test_friday_to_monday(self):
@@ -127,55 +164,56 @@ class TestCoverageAndDegradation:
     """
 
     def test_covered_years_are_exactly_the_builtin_table(self):
-        assert CALENDAR_COVERED_YEARS == (2024, 2025, 2026)
+        assert CALENDAR_COVERED_YEARS == (2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026)
         for y in CALENDAR_COVERED_YEARS:
             assert has_official_calendar(y) is True
 
     def test_uncovered_years_detects_both_ends(self):
-        assert has_official_calendar(2023) is False     # 历史侧：数据能回溯到 2012
+        assert has_official_calendar(2017) is False     # 历史侧：表只补到 2018
         assert has_official_calendar(2027) is False     # 未来侧：每年初需补表
-        assert uncovered_years("2023-01-01", "2023-12-31") == [2023]
-        assert uncovered_years("2023-12-01", "2024-02-01") == [2023]
-        assert uncovered_years("2024-01-01", "2026-12-31") == []
+        assert uncovered_years("2017-01-01", "2017-12-31") == [2017]
+        assert uncovered_years("2017-12-01", "2018-02-01") == [2017]
+        assert uncovered_years("2018-01-01", "2026-12-31") == []
         assert uncovered_years("2026-12-01", "2027-03-01") == [2027]
 
     def test_uncovered_year_answers_are_wrong_but_not_silent(self, caplog):
-        """2023 春节 01-23~01-27 是周一~周五，退化口径会把它们判成交易日。"""
+        """2017 春节 01-27（周五）无休市表，退化口径会把它判成交易日。"""
         with caplog.at_level(logging.WARNING, logger="src.utils.trading_calendar"):
-            assert is_trading_day("2023-01-23") is True, "退化口径：节假日被当成交易日"
-            assert is_trading_day("2023-10-02") is True
+            assert is_trading_day("2017-01-27") is True, "退化口径：节假日被当成交易日"
+            assert is_trading_day("2017-10-02") is True
         # 同样日期在覆盖年份里被正确判为非交易日（对照组）
+        assert is_trading_day("2023-01-23") is False    # 2023 春节（已补齐）
         assert is_trading_day("2024-02-12") is False    # 2024 春节
         assert is_trading_day("2026-10-05") is False    # 2026 国庆
         # 退化不是静默的：日志 + 可编程查询两条路都要有
-        assert "无 2023 年官方休市表" in caplog.text
-        assert 2023 in degraded_years()
+        assert "无 2017 年官方休市表" in caplog.text
+        assert 2017 in degraded_years()
 
     def test_get_trading_days_warns_with_reliability_count(self, caplog):
         """批量入口必须报出「返回多少天、其中多少天不可信」。"""
         with caplog.at_level(logging.WARNING, logger="src.utils.trading_calendar"):
-            days = get_trading_days("2023-01-01", "2023-01-31")
+            days = get_trading_days("2017-01-01", "2017-01-31")
         msgs = [r.getMessage() for r in caplog.records]
-        assert any("2023" in m and "退化口径" in m for m in msgs), msgs
-        # 2023-01-01(周日) 之外的工作日全被算进来，含元旦/春节整周
-        assert date(2023, 1, 2) in days      # 元旦补休（真实休市）
-        assert date(2023, 1, 23) in days     # 春节（真实休市）
+        assert any("2017" in m and "退化口径" in m for m in msgs), msgs
+        # 2017-01-01(周日) 之外的工作日全被算进来，含元旦/春节
+        assert date(2017, 1, 2) in days      # 元旦补休（真实休市）
+        assert date(2017, 1, 27) in days     # 春节（真实休市）
         assert all(d.weekday() < 5 for d in days)
 
     def test_get_trading_days_is_quiet_for_covered_range(self, caplog):
         with caplog.at_level(logging.WARNING, logger="src.utils.trading_calendar"):
-            get_trading_days("2024-01-01", "2026-12-31")
+            get_trading_days("2018-01-01", "2026-12-31")
         assert not any("无官方休市表" in r.getMessage() for r in caplog.records)
 
     def test_crossing_range_warns_even_if_every_year_is_covered(self, caplog):
-        """2023-12-30~2024-01-02 跨了缺表年，必须告警（哪怕只有 2 个工作日）。"""
+        """2017-12-29~2018-01-03 跨了缺表年，必须告警（哪怕只有 2 个工作日）。"""
         with caplog.at_level(logging.WARNING, logger="src.utils.trading_calendar"):
-            days = get_trading_days("2023-12-29", "2024-01-03")
-        assert any("2023" in r.getMessage() and "退化口径" in r.getMessage()
+            days = get_trading_days("2017-12-29", "2018-01-03")
+        assert any("2017" in r.getMessage() and "退化口径" in r.getMessage()
                    for r in caplog.records)
-        # 2024-01-01 是元旦（有表 → 正确排除）；2023-12-29 周五正常开市
-        assert date(2024, 1, 1) not in days
-        assert date(2023, 12, 29) in days
+        # 2018-01-01 是元旦（有表 → 正确排除）；2017-12-29 周五正常开市
+        assert date(2018, 1, 1) not in days
+        assert date(2017, 12, 29) in days
 
     def test_todays_year_must_be_covered(self):
         """年度维护闸门：当前年份不在覆盖表里就红，逼每年初补表，而不是静默退化。

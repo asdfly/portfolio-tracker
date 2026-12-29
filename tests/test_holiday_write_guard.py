@@ -68,12 +68,12 @@ class TestGuardSemantics:
         assert status == DENY
 
     def test_uncovered_year_is_degraded_not_deny(self):
-        """2023 无官方休市表 ⇒ 判不了，按旧行为放行，但状态必须与「判过了」区分。
+        """2017 无官方休市表（内置表 2018~2026）⇒ 判不了，按旧行为放行，但状态必须与「判过了」区分。
 
         🔴 反证：若这里返回 DENY，等于用「没有能力判断」冒充「判断结果是非交易日」，
-        会让历史回填在 2023 年整段静默断流。
+        会让历史回填在缺表年份整段静默断流。
         """
-        allow, status, reason = check_write_date("2023-10-02", table="test")
+        allow, status, reason = check_write_date("2017-10-02", table="test")
         assert allow is True
         assert status == ALLOW_DEGRADED
         assert "缺" in reason or "无官方休市表" in reason
