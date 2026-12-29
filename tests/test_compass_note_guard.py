@@ -106,8 +106,38 @@ def test_render_cap(x, y, expected):
     assert expected in cg.render_compass_cap(x, y)
 
 
-def test_full_history_exactly_two_known_conflicts():
-    out = cg.check_history(PROJECT_ROOT / "outputs" / "history.json")
+def test_full_history_exactly_two_known_conflicts(tmp_path):
+    """端到端 check_history：以隔离 fixture 固化两条已知历史矛盾 + 旧格式跳过。
+
+    不依赖运行时 outputs/history.json（该产物会被自动化修复/推进，导致断言随数据漂移假红）。
+    """
+    import json
+    rec_1125 = _rec(
+        5.1, 84.1,
+        "今日{x5.1, y84.1}：小盘端接近极限、价值端极端。较前一交易日11-24{x40.8,y45.8}纵摆+38.3、横摆-35.7。公式 x=50+45·tanh((中证2000−上证50)/1.06)、y=50+45·tanh((300价值−300成长)/2.55)。",
+        "风格罗盘 · 大盘极端价值区间",
+    )
+    rec_1211 = _rec(
+        80.6, 61.1,
+        "今日坐标{x:80.6, y:61.1}，较前一交易日12-10{x:91.2, y:36.2}横摆-10.6（小盘端小幅回落）、纵摆+24.9（价值端显著上摆）——指数普跌下成长领跌、价值红利抗跌，风格由小盘成长切向大盘价值防御。坐标公式：x=50+45·tanh((中证2000−上证50)/1.06)、y=50+45·tanh((300价值−300成长)/2.55)。",
+        "风格罗盘：小盘成长 → 大盘价值回摆",
+    )
+    clean = _rec(
+        5.2, 82.9,
+        "今日坐标{x:5.2, y:82.9}，较前一交易日12-24{x:87.2, y:38.1}横摆-82.0（由极端小盘端急摆至大盘端）、纵摆+44.8（由成长端摆回价值端）——单日风格剧烈切换，大金融红利护盘、科技成长与小微盘退潮。坐标公式：x=50+45·tanh((中证2000−上证50)/1.06)、y=50+45·tanh((300价值−300成长)/2.55)。",
+        "风格罗盘：大盘价值急速回归、小微盘成长重挫",
+    )
+    legacy = {"date": "2026-09-01", "compass": {"today": {"x": 36.0, "y": 77.7}},
+              "compassNote": "大盘价值占优，较前日小幅摆动。", "compassCap": "风格罗盘 · 大盘价值"}
+    snaps = [
+        {**legacy},
+        {"date": "2026-11-25", **rec_1125},
+        {"date": "2026-12-11", **rec_1211},
+        {"date": "2026-12-24", **clean},
+    ]
+    p = tmp_path / "history_fixture.json"
+    p.write_text(json.dumps({"snapshots": snaps}, ensure_ascii=False), encoding="utf-8")
+    out = cg.check_history(p)
     assert out["conflict_count"] == 2
     assert [c["date"] for c in out["conflicts"]] == ["2026-11-25", "2026-12-11"]
-    assert out["skipped_no_today_coord"] > 0
+    assert out["skipped_no_today_coord"] == 1

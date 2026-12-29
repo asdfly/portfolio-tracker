@@ -48,6 +48,8 @@ logger = logging.getLogger(__name__)
 
 TRADING_DAYS_PER_YEAR = 252
 RISK_FREE_RATE = DEFAULT_RISK_FREE_RATE  # 0.025，与 src/analysis/backtest.py 同口径
+# 新浪日线 volume 偶现 INT32_MAX 哨兵，非真实成交量：读取与门控均视为缺失，禁止当「天量」通过流动性门控
+VOLUME_SENTINEL_INT32_MAX = 2147483647
 
 # 默认使用本地有完整日线的三个期权标的（510050/588080/159919 本地 0 行行情）
 DEFAULT_UNDERLYINGS: Tuple[str, ...] = ("510300", "510500", "588000")
@@ -491,6 +493,9 @@ def _build_entry_plan(
                     vol_val = float(tier_a_info.get("volume"))
                 except (TypeError, ValueError):
                     vol_val = None
+                if vol_val is not None and vol_val >= VOLUME_SENTINEL_INT32_MAX:
+                    _reject(f"Tier A 流动性门控：执行日成交量 {int(vol_val)} 为 INT32_MAX 哨兵，视为缺失")
+                    continue
                 if vol_val is None or vol_val < params.min_exec_volume:
                     _reject(f"Tier A 流动性门控：执行日成交量 {vol_val} < {params.min_exec_volume}")
                     continue
@@ -662,6 +667,7 @@ def run_hedge_backtest(
     cash = 0.0
     option_mv = 0.0
     positions: List[dict] = []
+    mtm_stats = {"iv_hit_days": 0, "iv_fallback_days": 0}
     hedged_nav = []
     cash_series = []
     opt_series = []
@@ -687,14 +693,21 @@ def run_hedge_backtest(
                 val += max(p["strike"] - S, 0.0) * p["contracts"] * CONTRACT_MULTIPLIER
                 continue
             sig = None
+            iv_hit = False
             if iv_lookup is not None:
                 bucket = iv_lookup.get((t, p["underlying"], p["expiry_date"])) or {}
                 strikes = bucket.get("strikes") or {}
                 if p["strike"] in strikes and _valid_iv(strikes[p["strike"]].get("iv")):
                     sig = float(strikes[p["strike"]]["iv"])
+                    iv_hit = True
             if sig is None:
                 hv = _annualized_vol_window(hv_panel, t, p["underlying"])
                 sig = max((hv if hv is not None else p["sigma_used"]) + params.vrpr, 0.01)
+            if iv_lookup is not None:
+                if iv_hit:
+                    mtm_stats["iv_hit_days"] += 1
+                else:
+                    mtm_stats["iv_fallback_days"] += 1
             val += (p["contracts"] * CONTRACT_MULTIPLIER
                     * bs_put_price(S, p["strike"], T_days / 365.0, params.risk_free_rate, sig))
         return val
@@ -811,6 +824,7 @@ def run_hedge_backtest(
         trades_all, settlements, exclusions_all, coverage_by_round, open_at_end,
         params, guard, hv_panel, snapshots, data,
         price_tier="A" if iv_lookup is not None else "B",
+        mtm_stats=mtm_stats, iv_lookup=iv_lookup,
     )
     result["meta"]["nav_source"] = nav_source
     if iv_lookup is not None:
@@ -904,7 +918,10 @@ def _assemble_result(
     params: HedgeBacktestParams, guard: dict, hv_panel: pd.DataFrame,
     snapshots: pd.DataFrame, data: dict,
     price_tier: str = "B",
+    mtm_stats: Optional[dict] = None,
+    iv_lookup: Optional[dict] = None,
 ) -> dict:
+    stats = mtm_stats or {"iv_hit_days": 0, "iv_fallback_days": 0, "volume_sentinel_rejects": 0}
     unhedged = pd.Series(unhedged.values, index=dates, dtype=float)
     hedged = pd.Series(hedged_nav, index=dates, dtype=float)
     cash_s = pd.Series(cash_series, index=dates, dtype=float)
@@ -972,6 +989,16 @@ def _assemble_result(
         "n_excluded_rows": len(exclusions),
         "n_open_at_end": len(open_at_end),
         "avg_rounding_loss_pct": _rounding_loss(opened, params.target_delta_ratio),
+        # Tier A 持仓存续期逐日盯市的官方 IV 覆盖率（缺口即退用 HV60+VRPR，显式量化不静默）
+        "mtm_iv_hit_days": stats["iv_hit_days"],
+        "mtm_iv_fallback_days": stats["iv_fallback_days"],
+        "mtm_iv_fallback_pct": (
+            round(stats["iv_fallback_days"]
+                  / max(stats["iv_hit_days"] + stats["iv_fallback_days"], 1) * 100.0, 2)
+            if price_tier == "A" else None
+        ),
+        "n_volume_sentinel_rejects": sum(
+            1 for t in trades if "INT32_MAX 哨兵" in str(t.get("reason") or "")),
     }
 
     from src.utils.trading_calendar import CALENDAR_COVERED_YEARS
@@ -1009,6 +1036,12 @@ def _assemble_result(
             "mapping_and_hv": "map_panel（复权价，避免除息跳变破坏相关性）" if "map_panel" in data else "close_panel（默认，未分离）",
             "option_pricing_and_marking": "close_panel / open_panel（与行权价同口径的未复权价空间）",
         },
+        "volume_sentinel_policy": f"volume >= {VOLUME_SENTINEL_INT32_MAX}（INT32_MAX 哨兵）视为缺失，不通过流动性门控",
+        "n_volume_sentinel_in_lookup": (
+            sum(1 for b in iv_lookup.values() for info in (b.get("strikes") or {}).values()
+                if info.get("volume") is not None and float(info["volume"]) >= VOLUME_SENTINEL_INT32_MAX)
+            if iv_lookup is not None else 0
+        ),
         "calendar_degraded": calendar_degraded,
         "calendar_uncovered_years": calendar_missing,
         "is_end": params.is_end,
@@ -1154,6 +1187,7 @@ def run_sensitivity(
     data: dict,
     base: Optional[HedgeBacktestParams] = None,
     grid: Optional[dict] = None,
+    iv_lookup: Optional[dict] = None,
 ) -> List[dict]:
     """参数敏感性矩阵：保护幅度 × VRPR（输出分布与稳健区间，不输出单点最优参数）"""
     base = base or HedgeBacktestParams()
@@ -1164,7 +1198,7 @@ def run_sensitivity(
     for prot in grid.get("protection_pct", (base.protection_pct,)):
         for vrpr in grid.get("vrpr", (base.vrpr,)):
             p = replace(base, protection_pct=float(prot), vrpr=float(vrpr))
-            res = run_hedge_backtest(data, p, plan_cache=plan_cache)
+            res = run_hedge_backtest(data, p, plan_cache=plan_cache, iv_lookup=iv_lookup)
             m = res["metrics"]
             rows.append({
                 "protection_pct": float(prot),

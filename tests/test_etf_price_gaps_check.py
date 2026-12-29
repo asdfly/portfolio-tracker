@@ -45,14 +45,19 @@ def _ins_snap(conn, dates, codes=None):
 
 
 def test_full_stop_detects_empty_trading_day():
-    """全源停摆：价格表 0 行、但交易日历有节点的交易日 ⇒ 被第四判据捕获。"""
+    """全源停摆：价格表 0 行、但交易日历有节点的交易日 ⇒ 被第四判据捕获。
+
+    日期相对 today 生成，避免 60 自然日回溯窗随时钟漂移导致假红（断言语义不变）。
+    """
+    base = _dt.date.today() - _dt.timedelta(days=7)
+    d0, d1, d2, d3 = [(base + _dt.timedelta(days=k)).isoformat() for k in range(4)]
     conn = _mkdb()
     for x in CODES:
-        _ins_price(conn, x, ["2026-10-20", "2026-10-21"])
-    _ins_snap(conn, ["2026-10-20", "2026-10-21"])
-    cal = ["2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"]
+        _ins_price(conn, x, [d0, d1])
+    _ins_snap(conn, [d0, d1])
+    cal = [d0, d1, d2, d3]
     r = check.run_check(conn, CODES, trade_calendar=cal)
-    assert r["full_stop_gaps"] == ["2026-10-22", "2026-10-23"]
+    assert r["full_stop_gaps"] == [d2, d3]
 
 
 def test_full_stop_ignores_non_trading_day():

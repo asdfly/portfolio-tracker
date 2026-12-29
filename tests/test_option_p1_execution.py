@@ -20,8 +20,10 @@ PROJECT_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_DIR))
 
 from src.analysis.etf_option_backtest import (  # noqa: E402
-    HedgeBacktestParams, diagnose_snapshots, next_roll_expiry, round_strike, run_hedge_backtest,
+    HedgeBacktestParams, VOLUME_SENTINEL_INT32_MAX, diagnose_snapshots,
+    next_roll_expiry, round_strike, run_hedge_backtest,
 )
+from src.analysis.option_tier_a import _clean_volume  # noqa: E402
 
 U = ("510300", "510500", "588000")
 BASE = HedgeBacktestParams(
@@ -206,3 +208,30 @@ class TestDrawdownTrigger:
         first_exec = opened[0]["exec_date"]
         peak = float(nav.loc[:first_exec].max())
         assert float(nav.loc[:first_exec].iloc[-1]) / peak - 1.0 <= -p.trigger_drawdown_pct / 100.0 + 1e-6
+
+
+class TestP3EngineeringDebt:
+    def test_mtm_iv_fallback_ratio_quantified(self):
+        """Tier A 持仓期盯市 IV 缺口必须显式量化，而不是静默回退 HV60+VRPR。"""
+        data = _make_multi(n_days=140)
+        lk = _simple_iv_lookup(data)
+        for k in list(lk.keys())[::2]:
+            del lk[k]
+        res = run_hedge_backtest(data, BASE, iv_lookup=lk)
+        ex = res["executability"]
+        assert ex["mtm_iv_hit_days"] > 0 and ex["mtm_iv_fallback_days"] > 0
+        assert 0.0 < ex["mtm_iv_fallback_pct"] < 100.0
+        res_b = run_hedge_backtest(data, BASE)
+        assert res_b["executability"]["mtm_iv_fallback_pct"] is None
+
+    def test_int32_max_volume_sentinel_rejected(self):
+        """INT32_MAX 成交量哨兵在读取边界清洗、在门控处显式拒绝，不得当「天量」放行。"""
+        assert _clean_volume(VOLUME_SENTINEL_INT32_MAX) is None
+        assert _clean_volume(1000) == 1000.0
+        data = _make_multi(n_days=140)
+        lk = _simple_iv_lookup(data, volume=float(VOLUME_SENTINEL_INT32_MAX))
+        res = run_hedge_backtest(data, replace(BASE, min_exec_volume=1.0), iv_lookup=lk)
+        assert res["meta"]["n_volume_sentinel_in_lookup"] > 0
+        assert res["executability"]["n_volume_sentinel_rejects"] > 0
+        assert not [t for t in res["trades"] if t["status"] == "opened"]
+        assert any("哨兵" in str(t.get("reason")) for t in res["trades"])

@@ -21,7 +21,8 @@ import numpy as np
 import pandas as pd
 
 from src.analysis.etf_option_backtest import (
-    CONTRACT_MULTIPLIER, _annualized_vol_window, next_roll_expiry, round_strike,
+    CONTRACT_MULTIPLIER, VOLUME_SENTINEL_INT32_MAX, _annualized_vol_window,
+    next_roll_expiry, round_strike,
 )
 from src.analysis.etf_option_pricing import bs_put_greeks, bs_put_price, expiry_from_ym
 
@@ -34,6 +35,21 @@ def _to_f(v):
         return None if math.isnan(f) else f
     except (TypeError, ValueError):
         return None
+
+
+def _clean_volume(v):
+    """INT32_MAX 哨兵非真实成交量，统一清洗为缺失（None），禁止当「天量」通过流动性门控。"""
+    f = _to_f(v)
+    return None if (f is None or f >= VOLUME_SENTINEL_INT32_MAX) else f
+
+
+def _sentinel_row_count(conn: sqlite3.Connection) -> int:
+    try:
+        return int(pd.read_sql_query(
+            f"SELECT COUNT(*) AS n FROM option_contract_daily WHERE volume >= {VOLUME_SENTINEL_INT32_MAX}",
+            conn).iloc[0]["n"])
+    except pd.errors.DatabaseError:
+        return 0
 
 
 def build_iv_lookup(
@@ -69,7 +85,7 @@ def build_iv_lookup(
             for r in cd.to_dict("records"):
                 contract_map[(str(r["date"]), str(r["security_id"]))] = {
                     "open": _to_f(r["open"]), "close": _to_f(r["close"]),
-                    "volume": _to_f(r["volume"]),
+                    "volume": _clean_volume(r["volume"]),
                 }
         except pd.errors.DatabaseError:
             contract_map = {}
@@ -279,6 +295,7 @@ def reconcile_iv_vs_hv(
         "n_with_hv": int(len(valid)),
         "n_with_sina": int(df["price_sina_open"].notna().sum()) if not df.empty else 0,
         "n_with_volume": int(df["volume_sina"].notna().sum()) if not df.empty else 0,
+        "n_volume_sentinel_in_db": _sentinel_row_count(conn),
         "vrpr_implied_all": _q(valid["vrpr_implied"]) if not valid.empty else {"n": 0},
         "by_year": {str(y): _q(g["vrpr_implied"]) for y, g in valid.groupby("year")} if not valid.empty else {},
         "by_underlying": {str(u): _q(g["vrpr_implied"]) for u, g in valid.groupby("underlying")} if not valid.empty else {},

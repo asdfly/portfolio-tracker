@@ -36,6 +36,7 @@ from src.analysis.etf_option_backtest import (
     run_sensitivity,
 )
 from src.analysis.etf_option_pricing import expiry_from_ym
+from src.analysis.option_tier_a import build_iv_lookup
 from src.utils.database import get_db_connection
 
 
@@ -296,30 +297,37 @@ def render_tab19():
 # ---------------------------------------------------------------------------
 # ⑤ Tier B 历史模拟结果分析（2018 起，点内时间持仓 + B-S 合成价）
 # ---------------------------------------------------------------------------
-@st.cache_data(ttl=3600, show_spinner="正在运行 Tier B 历史模拟（首次约 1 分钟）…")
+@st.cache_data(ttl=3600, show_spinner="正在运行历史模拟（首次约 1 分钟）…")
 def _run_history_backtest(start: str, end: str, protection_pct: float, target_delta: float,
                           budget_pct: float, vrpr: float, include_otc: bool, min_corr: float,
-                          is_end: str):
+                          is_end: str, execution_mode: str = "legacy", trigger_mode: str = "always",
+                          trigger_drawdown_pct: float = 10.0, require_real_price: bool = False,
+                          min_exec_volume=None, price_tier: str = "B"):
     conn = get_db_connection()
     try:
         data = load_backtest_data(conn, start=start, end=end)
+        iv_lookup = build_iv_lookup(conn, start, end) if price_tier == "A" else None
     finally:
         conn.close()
     params = HedgeBacktestParams(
         start=start, end=end, protection_pct=protection_pct,
         target_delta_ratio=target_delta, budget_pct=budget_pct, vrpr=vrpr,
         include_otc=include_otc, min_corr=min_corr, is_end=is_end,
+        execution_mode=execution_mode, trigger_mode=trigger_mode,
+        trigger_drawdown_pct=trigger_drawdown_pct,
+        require_real_price=require_real_price, min_exec_volume=min_exec_volume,
     )
-    return run_hedge_backtest(data, params)
+    return run_hedge_backtest(data, params, iv_lookup=iv_lookup)
 
 
 @st.cache_data(ttl=3600, show_spinner="正在计算参数敏感性网格（3×3，约 1 分钟）…")
 def _run_history_sensitivity(start: str, end: str, protection_pct: float, target_delta: float,
                              budget_pct: float, vrpr: float, include_otc: bool, min_corr: float,
-                             is_end: str):
+                             is_end: str, price_tier: str = "B"):
     conn = get_db_connection()
     try:
         data = load_backtest_data(conn, start=start, end=end)
+        iv_lookup = build_iv_lookup(conn, start, end) if price_tier == "A" else None
     finally:
         conn.close()
     params = HedgeBacktestParams(
@@ -327,7 +335,7 @@ def _run_history_sensitivity(start: str, end: str, protection_pct: float, target
         target_delta_ratio=target_delta, budget_pct=budget_pct, vrpr=vrpr,
         include_otc=include_otc, min_corr=min_corr, is_end=is_end,
     )
-    return run_sensitivity(data, params, DEFAULT_SENSITIVITY_GRID)
+    return run_sensitivity(data, params, DEFAULT_SENSITIVITY_GRID, iv_lookup=iv_lookup)
 
 
 def _history_nav_chart(res: dict):
@@ -376,33 +384,64 @@ def _history_drawdown_chart(res: dict):
 
 def _render_history_block(protection_pct: float, target_delta: float, budget_pct: float,
                           include_otc: bool, min_corr: float):
-    """Tab19 ⑤ 历史模拟结果分析区块（按需运行，结果缓存 1 小时）"""
-    with st.expander("⑤ Tier B 历史模拟结果分析（点内时间持仓 + B-S 合成价，非实盘成交）",
+    """Tab19 ⑤ 历史模拟结果分析区块（Tier A/B + P1 执行保真参数，按需运行，结果缓存 1 小时）"""
+    with st.expander("⑤ 历史模拟结果分析（点内时间持仓 + Tier A 官方 IV / Tier B 合成价，非实盘成交）",
                      expanded=False):
         st.caption(
-            "对历史每个决策日按当日真实持仓重算映射，以 HV60+VRPR 合成认沽定价、"
-            "次一交易日开盘成交、逐日盯市、到期结算，回答「持续买入认沽保护，组合净值/回撤/成本如何」。"
-            "**Tier B 为机制量级评估，不构成投资建议，不得当作实盘可成交收益。**"
+            "对历史每个决策日按当日真实持仓重算映射，次一交易日开盘成交、逐日盯市、到期结算，"
+            "回答「持续买入认沽保护，组合净值/回撤/成本如何」。"
+            "Tier B 以 HV60+VRPR 合成价（机制量级评估）；Tier A 使用官方 IV 严格模式（无官方 IV 不开仓、不回退）。"
+            "**结果不构成投资建议，不得当作实盘可成交收益。**"
         )
         c1, c2, c3 = st.columns(3)
         with c1:
             start_year = st.selectbox("回测起始年", [2018, 2019, 2020, 2021, 2022],
                                       index=0, key="hist_start_year")
         with c2:
-            vrpr_pct = st.selectbox("波动率风险溢价 VRPR (%)", [0.0, 2.0, 5.0],
+            vrpr_pct = st.selectbox("波动率风险溢价 VRPR (%)（Tier B 生效）", [0.0, 2.0, 5.0],
                                     index=1, key="hist_vrpr")
         with c3:
             is_end = st.selectbox("IS/OOS 切分日", ["2021-12-31", "2022-12-31", "2023-12-31"],
                                   index=0, key="hist_is_end")
 
+        c4, c5, c6 = st.columns(3)
+        with c4:
+            price_tier_label = st.selectbox("价格口径", ["Tier B 合成价", "Tier A 官方 IV 严格模式"],
+                                            index=0, key="hist_price_tier")
+            price_tier = "A" if price_tier_label.startswith("Tier A") else "B"
+        with c5:
+            execution_mode = st.selectbox("张数分配", ["legacy（等比缩放）", "budget_greedy（预算内贪心）"],
+                                          index=0, key="hist_exec_mode")
+            execution_mode = "budget_greedy" if execution_mode.startswith("budget_greedy") else "legacy"
+        with c6:
+            trigger_mode = st.selectbox("开仓触发", ["always（每期滚动）", "drawdown（回撤触发）"],
+                                        index=0, key="hist_trigger_mode")
+            trigger_mode = "drawdown" if trigger_mode.startswith("drawdown") else "always"
+
+        c7, c8, c9 = st.columns(3)
+        with c7:
+            trigger_drawdown_pct = float(st.selectbox(
+                "回撤触发阈值 (%)（仅回撤触发生效）", [10.0, 15.0, 20.0], index=0, key="hist_dd_pct"))
+        with c8:
+            require_real_price = bool(st.checkbox(
+                "仅真实成交价开仓（Tier A）", value=False, key="hist_require_real_price"))
+        with c9:
+            min_vol = st.selectbox("执行日成交量下限（Tier A；0=不设限）",
+                                   [0, 1000, 10000, 50000], index=0, key="hist_min_vol")
+            min_exec_volume = int(min_vol) if int(min_vol) > 0 else None
+
         start = f"{int(start_year)}-01-01"
         end = "2026-12-31"
         vrpr = float(vrpr_pct) / 100.0
-        if st.button("运行历史模拟（Tier B）", key="hist_run_btn") is True:
-            with st.spinner("正在运行 Tier B 历史模拟…"):
+        if st.button(f"运行历史模拟（{price_tier_label}）", key="hist_run_btn") is True:
+            with st.spinner(f"正在运行 {price_tier_label} 历史模拟…"):
                 st.session_state["hist_result"] = _run_history_backtest(
                     start, end, protection_pct, target_delta, budget_pct, vrpr,
-                    include_otc, min_corr, is_end)
+                    include_otc, min_corr, is_end,
+                    execution_mode=execution_mode, trigger_mode=trigger_mode,
+                    trigger_drawdown_pct=trigger_drawdown_pct,
+                    require_real_price=require_real_price,
+                    min_exec_volume=min_exec_volume, price_tier=price_tier)
             st.session_state.pop("hist_sens", None)
 
         res = st.session_state.get("hist_result")
@@ -414,6 +453,10 @@ def _render_history_block(protection_pct: float, target_delta: float, budget_pct
         m = res["metrics"]
         st.warning(
             f"口径：price_tier={meta['price_tier']}（{meta['pricing_model']}）｜VRPR={meta['vrpr_assumption']*100:.1f}%｜"
+            f"执行={meta.get('execution_mode', 'legacy')}｜触发={meta.get('trigger_mode', 'always')}"
+            f"（阈值 {meta.get('trigger_drawdown_pct')}%）｜真实价门控={meta.get('require_real_price')}｜"
+            f"成交量下限={meta.get('min_exec_volume')}｜"
+            f"映射价空间={meta.get('price_spaces', {}).get('mapping_and_hv', '—')}｜"
             f"样本 {meta['sample_start']} ~ {meta['sample_end']}（{meta['n_trading_days']} 个交易日）｜"
             f"日历退化={meta['calendar_degraded']}｜{meta['cost_assumption']}"
         )
@@ -453,11 +496,15 @@ def _render_history_block(protection_pct: float, target_delta: float, budget_pct
                          width="stretch", hide_index=True)
 
         ex = res["executability"]
+        iv_fb = ex.get("mtm_iv_fallback_pct")
         st.caption(
             f"可执行性：共 {ex['n_rounds']} 期、开仓 {ex['n_opened_legs']} 腿（预算受限 {ex['n_budget_limited_legs']} 腿、"
             f"无合约 {ex['n_no_contract_legs']} 腿）；平均可映射覆盖率 {_fmt(ex['avg_coverage_pct'], 2, '%')}"
             f"（区间 {_fmt(ex['min_coverage_pct'], 1, '%')} ~ {_fmt(ex['max_coverage_pct'], 1, '%')}）；"
-            f"平均取整损耗 {_fmt(ex['avg_rounding_loss_pct'], 2, '%')}；期末未平仓 {ex['n_open_at_end']} 腿。"
+            f"平均取整损耗 {_fmt(ex['avg_rounding_loss_pct'], 2, '%')}；期末未平仓 {ex['n_open_at_end']} 腿"
+            + (f"；Tier A 盯市 IV 缺口回退 {_fmt(iv_fb, 2, '%')}（{ex.get('mtm_iv_fallback_days', 0)} / "
+               f"{ex.get('mtm_iv_hit_days', 0) + ex.get('mtm_iv_fallback_days', 0)} 持仓日）" if iv_fb is not None else "")
+            + f"；成交量哨兵拦截 {ex.get('n_volume_sentinel_rejects', 0)} 腿。"
         )
         with st.expander("历史模拟口径、不可核实项与限制", expanded=False):
             st.markdown(
@@ -474,7 +521,7 @@ def _render_history_block(protection_pct: float, target_delta: float, budget_pct
             with st.spinner("正在计算参数敏感性网格…"):
                 st.session_state["hist_sens"] = _run_history_sensitivity(
                     start, end, protection_pct, target_delta, budget_pct, vrpr,
-                    include_otc, min_corr, is_end)
+                    include_otc, min_corr, is_end, price_tier=price_tier)
         sens = st.session_state.get("hist_sens")
         if isinstance(sens, list) and sens:
             st.markdown("**参数敏感性矩阵（输出分布与稳健区间，不给出单点最优参数）**")

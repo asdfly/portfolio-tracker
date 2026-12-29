@@ -48,7 +48,7 @@ def row_variant(name):
 def period_row(name, key):
     v = V[name]["by_period"][key]
     d = v["delta"]
-    return (f"| {key.upper()} | {pct(d['net_contribution_pct'], True)} | "
+    return (f"| {name} | {key.upper()} | {pct(d['net_contribution_pct'], True)} | "
             f"{pct(d['max_drawdown_improvement_pct'], True)} | "
             f"{pct(v['hedged']['max_drawdown_pct'])} | "
             f"{pct(opt(v, 'annualized_cost_pct'))} |")

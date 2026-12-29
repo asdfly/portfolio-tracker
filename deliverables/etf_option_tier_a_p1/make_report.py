@@ -36,6 +36,8 @@ def render(md: str) -> str:
             out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in hdr)
                        + "</tr></thead><tbody>")
             for row in body:
+                if len(row) != len(hdr):
+                    raise ValueError(f"表格列数不一致：表头 {len(hdr)} 列，数据行 {len(row)} 列 {row}")
                 out.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in row) + "</tr>")
             out.append("</tbody></table>")
             continue
