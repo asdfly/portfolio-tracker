@@ -16,6 +16,7 @@ try:
     _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if _ROOT not in sys.path:
         sys.path.insert(0, _ROOT)
+    from src.analysis.otc_nav_guard import detect_aggregate_break
     from src.analysis.crossday_signals import (
         WATCH_SECTORS, watch_alignment, watch_missing_for_date, mil_top_state,
         sec_signal_state, sec_display_text, aero_signal_state,
@@ -30,6 +31,8 @@ try:
     )
 except Exception as _ce:
     print(f'[WARN] 跨日判据模块加载失败({_ce})，回退到内联常量（判据可能与写入方不同源）')
+    def detect_aggregate_break(prev_rows, curr_rows, codes, threshold=0.10):
+        return None
     WATCH_SECTORS = ['地面兵装Ⅱ', '航空装备Ⅱ', '军工电子Ⅱ', '航海装备Ⅱ', '航天装备Ⅱ',
                      '化学制药', '生物制品', '医疗服务', '证券Ⅱ', '电池', '光伏设备',
                      '半导体', '通信设备']
@@ -134,6 +137,43 @@ except Exception as _ce:
         return (f'口径切换点：自 {switch_date} 起，证券决策级资金面 primary 由 '
                 f'{legacy["primary"]} 口径（name=\'{legacy["name"]}\'，止于 {legacy["last_date"]}）'
                 f'切至 {label}；历史 {legacy["primary"]} 段不与新段拼 streak、不参与当前趋势判定{_dd}。')
+
+# 资金主线属性措辞派生（evolution #2026-12-15 P2 ①）：纯函数模块，可被 tests 单测。
+#   失败仅 WARN + 保守降级（不阻断报告），但语义断言随之失效——WARN 必须可见。
+try:
+    from src.analysis.narrative_tone import (
+        derive_mainline_tone, tone_consistency_issues, gainers_missing_issues,
+        gainers_wording, derive_index_phrase, main_fund_divergence_note,
+        GROWTH_SECTORS, DEFENSIVE_SECTORS, SIGNIFICANT_INFLOW_YI,
+    )
+except Exception as _nte:
+    print(f'[WARN] narrative_tone 模块加载失败({_nte})，主线措辞降级为中性（断言不可用）')
+    GROWTH_SECTORS, DEFENSIVE_SECTORS, SIGNIFICANT_INFLOW_YI = frozenset(), frozenset(), 10.0
+    def derive_mainline_tone(regime, main_in_yi, sec_in):
+        return {'short': '结构轮动主线', 'mid': '结构轮动主线，广度有限',
+                'kind': 'unknown', 'top_sector': None, 'top_yi': None}
+    def tone_consistency_issues(tone, text):
+        return []
+    def gainers_missing_issues(text):
+        return []
+    def gainers_wording(gainers_present, gain_txt_short, top_ind):
+        return {'cmp': f"价格涨幅取 {gain_txt_short}（两口径不同）" if gainers_present else '价格涨幅榜本轮缺失',
+                'inline_ctx': gain_txt_short if gainers_present else '涨幅榜接口返回空',
+                'top3_line': f"{gain_txt_short}（本地广度 top 行业：{top_ind}）。" if gainers_present
+                             else f"本轮缺失；本地广度 top 行业：{top_ind}。",
+                'rank_note': f"板块涨跌排行（{gain_txt_short} 等）" if gainers_present
+                             else "板块涨跌排行本轮缺失"}
+    def derive_index_phrase(values):
+        vals = [v for v in (values or []) if isinstance(v, (int, float))]
+        if not vals: return '指数数据不足'
+        up, down = any(v > 0 for v in vals), any(v < 0 for v in vals)
+        return '涨跌互现' if up and down else ('宽基普涨' if up else ('宽基普跌' if down else '宽基本平'))
+    def main_fund_divergence_note(local_yi, proxy_yi, local_date=None, proxy_date=None):
+        if not isinstance(local_yi, (int, float)) or not isinstance(proxy_yi, (int, float)):
+            return ''
+        if local_yi == 0 or proxy_yi == 0 or (local_yi > 0) == (proxy_yi > 0):
+            return ''
+        return f'⚠ 主力资金口径背离：代理 {proxy_yi:+.1f} 亿与本地真值 {local_yi:+.1f} 亿方向相反'
 
 # 生产库路径。GEN_COMBO_DB 仅供**离线验证**（造塌缩库验熔断），默认不设 ⇒ 行为零变更。
 DB = os.environ.get('GEN_COMBO_DB') or r'data/database/portfolio.db'
@@ -712,6 +752,24 @@ HOLD_N = len(hold)
 OTC_CODES = OTC_ACTIVE | OTC_INDEX | OTC_MONEY
 OTC_N = sum(1 for r in hold if r[0] in OTC_CODES)
 ETF_N = HOLD_N - OTC_N
+# C6（2026-12-18）：OTC 聚合市值跳变显式标为口径断点，禁止读作真实亏损。
+_OTC_PREV_SNAP = cur.execute(
+    'SELECT MAX(date) FROM portfolio_snapshots WHERE date<?', (DATA_DATE,)).fetchone()[0]
+_OTC_BREAK = None
+if _OTC_PREV_SNAP:
+    _q = ('SELECT code,market_value FROM portfolio_snapshots WHERE date=? AND code IN (%s)'
+          % ','.join('?' * len(OTC_CODES)))
+    _prev_otc = cur.execute(_q, (_OTC_PREV_SNAP, *sorted(OTC_CODES))).fetchall()
+    _curr_otc = cur.execute(_q, (DATA_DATE, *sorted(OTC_CODES))).fetchall()
+    _OTC_BREAK = detect_aggregate_break(_prev_otc, _curr_otc, OTC_CODES)
+_OTC_BREAK_TXT = ''
+if _OTC_BREAK:
+    _OTC_BREAK_TXT = (
+        f'⚠ 场外基金口径断点：{_OTC_PREV_SNAP}→{DATA_DATE} OTC 市值 '
+        f'{_OTC_BREAK["prev_total"]:,.2f}→{_OTC_BREAK["curr_total"]:,.2f}'
+        f'（{_OTC_BREAK["change_pct"]:+.2f}%），至少 {len(_OTC_BREAK["moved_codes"])} 只同向跳变；'
+        f'疑似分红除权/份额折算，差额禁止读作真实亏损。')
+    print(f'[WARN] {_OTC_BREAK_TXT}')
 
 # 未覆盖代码显式告警：项目准则「要么显式标记，要么显式拒绝，不许静默」。
 # 旧版 CLS.get(c, ('其他','其他')) 会把任何未登记代码静默归入「其他」，此处补日志 + 产物内显式标注。
@@ -815,12 +873,29 @@ else:
 # 主线（来自 gainers + 本地广度 top_industry + 资金流）
 gainers = MKT_NEO.get('sector_gainers', [])
 top_gain_names = '、'.join(f"{g[0]}{g[1]:+.2f}%" for g in gainers[:3])
+# gainers 空时的显式降级文案（evolution #2026-12-02 ②）：NeoData 涨幅榜接口长期间歇返回空，
+#   原实现直接插值 ⇒ 渲染出「价格涨幅居前为 （NeoData 申万价格口径）」的空白句，读者会误判为渲染故障。
+#   纪律：接口空属「数据缺失」，必须显式声明，不得留白、不得用其他口径冒充涨幅榜排序。
+_GAIN_MISSING_TXT = '本轮缺失（NeoData 涨幅榜接口返回空）'
+_gain_txt_short = top_gain_names if gainers else '—（涨幅榜接口返回空）'
 top_ind = BL.get('top_industry', '—')
 # 资金流入前 3 板块（本地）
 sec_in = sorted([(k, v) for k, v in sec_flow.items() if v is not None], key=lambda x: -x[1])[:3]
 sec_out = sorted([(k, v) for k, v in sec_flow.items() if v is not None], key=lambda x: x[1])[:3]
 money_in_txt = '、'.join(f"{n}{v:+.1f}亿" for n, v in sec_in) or '—'
 money_out_txt = '、'.join(f"{n}{v:+.1f}亿" for n, v in sec_out) or '—'
+# 资金主线属性措辞（evolution #2026-12-15 P2 ①）：由 sec_in top1 板块属性派生，
+#   替换原「非普涨一律主线偏防御/事件驱动」静态 else（成长主线却标防御 ⇒ 自相矛盾）。
+_tone = derive_mainline_tone(REGIME, main_in_yi, sec_in)
+_tone_short = _tone['short']
+_tone_mid = _tone['mid']
+# gainers 缺失降级模板（evolution #2026-12-15 P2 ②）：接口空须走独立模板（纯函数派生，可单测），
+#   不得再把「—（涨幅榜接口返回空）」拼接「（两口径不同）」（连续双括号 + 失效限定）。
+_gw = gainers_wording(bool(gainers), _gain_txt_short, top_ind)
+_gain_cmp_txt = _gw['cmp']
+_gain_inline_ctx = _gw['inline_ctx']
+_gain_top3_line = _gw['top3_line']
+_gain_rank_note = _gw['rank_note']
 
 # 量能
 amt2 = (idx['上证指数'][2] + idx['深证成指'][2]) / 1e12  # 万亿
@@ -1375,6 +1450,36 @@ _prev_run_date = _prev_state.get('run_date') if _prev_state else None
 _prev_data_date = _prev_state.get('date') if _prev_state else None
 _continuity = continuity_basis(RUN_DATE, _prev_run_date, DATA_DATE, _prev_data_date,
                                is_backfill=(RUN_DATE != datetime.now().strftime('%Y-%m-%d')))
+# C5（2026-12-18）：数据日间隔同时记录日历日与库内交易日数，缺口闭合时不伪装连续。
+_data_gap_calendar_days = None
+_data_gap_trading_days = None
+if _prev_data_date and DATA_DATE:
+    try:
+        from datetime import date as _dt
+        _data_gap_calendar_days = (_dt.fromisoformat(DATA_DATE) - _dt.fromisoformat(_prev_data_date)).days
+        _data_gap_trading_days = cur.execute(
+            'SELECT COUNT(DISTINCT date) FROM index_quotes WHERE date>? AND date<=?',
+            (_prev_data_date, DATA_DATE)).fetchone()[0]
+    except Exception as _gap_exc:
+        print(f'[WARN] 数据日间隔计算失败：{_gap_exc}')
+signal_state['prev_data_date'] = _prev_data_date
+signal_state['data_gap_calendar_days'] = _data_gap_calendar_days
+signal_state['data_gap_trading_days'] = _data_gap_trading_days
+signal_state['continuity_caveat'] = bool(
+    _data_gap_trading_days is not None and _data_gap_trading_days > 1)
+# C7（2026-12-18）：休市日且数据日与上期相同 ⇒ 冗余运行，不生成完整 HTML/TLDR/sidecar。
+if (not RUN_DATE_IS_TRADING) and _prev_data_date and DATA_DATE == _prev_data_date:
+    _msg = (f'[SKIP_REDUNDANT] RUN_DATE={RUN_DATE} 休市日，DATA_DATE={DATA_DATE} '
+            f'与上期 {_prev_run_date} 相同；未生成 HTML/TLDR/signals。')
+    print(_msg)
+    try:
+        os.makedirs('data/reports', exist_ok=True)
+        with open('data/reports/组合大盘综合视角_run.log', 'a', encoding='utf-8') as _rf:
+            _rf.write(f'{datetime.now():%Y-%m-%d %H:%M:%S} {_msg}\n')
+    except Exception as _log_exc:
+        print(f'[WARN] 冗余运行日志写入失败：{_log_exc}')
+    con.close()
+    raise SystemExit(0)
 # 上期为补跑日或本期同数据日 ⇒ 跨日「较上期」非上一真实交易日，须显式提示（3 次缺轮复发）。
 _prev_backfill_warn = ''
 if _continuity == 'backfill_run':
@@ -1472,7 +1577,11 @@ else:
         _cal_gap = (_dt.fromisoformat(DATA_DATE) - _dt.fromisoformat(_prev_date)).days
     except Exception:
         _cal_gap = None
-    if _cal_gap is not None and _cal_gap > 1:
+    if _data_gap_trading_days is not None and _data_gap_trading_days > 1:
+        _prev_gap_note = (f'上期待续接数据日为 {_prev_date}，与本期 {DATA_DATE} 间隔 '
+                          f'{_data_gap_trading_days} 个交易日（{_cal_gap} 日历日，缺口闭合）；'
+                          f'中间交易日无组合快照，连续性仅两端对比，勿读作逐日连续。')
+    elif _cal_gap is not None and _cal_gap > 1:
         _prev_gap_note = (f'上期待续接数据日为 {_prev_date}，与本期 {DATA_DATE} 间隔 {_cal_gap} 日历日，'
                           f'中间无新交易日数据，跨日对比已跳过。')
     else:
@@ -1860,6 +1969,17 @@ elif main_fund_date and main_fund_date != DATA_DATE:
     #    10-29」，补数后全类别 MAX 被 sector 推进到当日、标记又整体消失（FLOW_LAG=False）。
     #    两种形态都是「标注日 ≠ 数值真实来源日」，2026-10-30 补数连带修复。
     main_proxy_txt += f'（数据日 {main_fund_date}，较组合基准 {DATA_DATE} 滞后，非当日值）'
+# C3（2026-12-18）：本地真值与 NeoData 代理符号相反时并排警示，禁止只展示其中一口径。
+_MAIN_FUND_DIVERGENCE = main_fund_divergence_note(
+    main_in_yi, main_proxy, main_fund_date, main_proxy_date)
+if _MAIN_FUND_DIVERGENCE:
+    print(f'[WARN] {_MAIN_FUND_DIVERGENCE}')
+# C1（2026-12-18）：板块明细与主力合计可能不同日，明细段显式标自身取数日。
+_SECTOR_DETAIL_DATE_TXT = (f'（板块明细数据日 {SEC_FLOW_DATE}）' if SEC_FLOW_DATE else '（板块明细数据日未知）')
+_SECTOR_DETAIL_MISMATCH = bool(
+    SEC_FLOW_DATE and main_fund_date and SEC_FLOW_DATE != main_fund_date)
+_SECTOR_DETAIL_WARN = ('　⚠ 合计与明细口径日不同，勿相加/对账。'
+                       if _SECTOR_DETAIL_MISMATCH else '')
 # 主力资金措辞的日期感知（2026-10-30 审计 P0-6）：值为代理/陈旧数据时禁称「今日」
 _MAIN_FUND_WHEN = ('今日' if (main_fund_date and main_fund_date == DATA_DATE)
                    else (f'数据日 {main_fund_date}' if main_fund_date else '数据日未知'))
@@ -2014,7 +2134,8 @@ elif REGIME == '指数回调·个股分化':
     _idx_desc = (f"指数回调（{_TAG_IDX}上证 {idx['上证指数'][1]:+.2f}%、深成指 {idx['深证成指'][1]:+.2f}%、"
                  f"创业板指 {idx['创业板指'][1]:+.2f}%、沪深300 {idx['沪深300'][1]:+.2f}%）但上涨个股占比{_TAG_BD}{BR['up_pct']}%，呈<b>指数弱、个股分化</b>格局")
 else:
-    _idx_desc = (f"主要指数涨跌互现（{_TAG_IDX}上证 {idx['上证指数'][1]:+.2f}%、深成指 {idx['深证成指'][1]:+.2f}%、"
+    _idx_phrase = derive_index_phrase(_idx4.values())
+    _idx_desc = (f"主要指数{_idx_phrase}（{_TAG_IDX}上证 {idx['上证指数'][1]:+.2f}%、深成指 {idx['深证成指'][1]:+.2f}%、"
                  f"创业板指 {idx['创业板指'][1]:+.2f}%、沪深300 {idx['沪深300'][1]:+.2f}%），上涨占比{_TAG_BD}{BR['up_pct']}%，呈<b>震荡分化</b>格局")
 _main_line_sectors = '、'.join(n for n, v in sec_in[:2]) if sec_in else (top_ind if top_ind else '—')
 # 主线「双定义」显式分离（2026-10-27 落地 evolution #2026-09-10 / #2026-10-17）：
@@ -2035,8 +2156,13 @@ elif top_ind:
                     f"故<b>非资金口径</b>）")
 else:
     _ml_lead_txt = "当日主线线索缺失（本地 fund_flows 与 market_breadth 均无有效数据，未编造）"
-_main_line_txt = (f"{_ml_lead_txt}；而<b>价格涨幅</b>居前为 {top_gain_names}"
-                  f"（NeoData 申万价格口径）——各口径排序依据不同，<b>不构成同一排序</b>")
+if gainers:
+    _main_line_txt = (f"{_ml_lead_txt}；而<b>价格涨幅</b>居前为 {top_gain_names}"
+                      f"（NeoData 申万价格口径）——各口径排序依据不同，<b>不构成同一排序</b>")
+else:
+    # 涨幅榜接口返回空（evolution #2026-12-02 ②）：降级为显式说明句，禁用空占位
+    _main_line_txt = (f"{_ml_lead_txt}；而<b>价格涨幅榜</b>{_GAIN_MISSING_TXT}，"
+                      f"价格主线暂以重仓板块当日涨跌幅为准——<b>各口径不构成同一排序</b>")
 _mil = next((x for x in CROSS if x[0] == '军工系'), None)
 _mil_wind = _mil[4] if _mil else '—'
 _mil_av = _mil[5] if (_mil and _mil[5] is not None) else 0.0
@@ -2077,7 +2203,7 @@ if VS_APPLICABLE and vs300 >= 0:
     else:
         _perf_reason = (f"超配方向{'军工系（当日顺风）' if _mil_av > 0 else '防御端（债券+红利）'}支撑、其余方向逆风有限，相对宽基占优")
 else:
-    _perf_reason = (f"当日主线线索为 {_main_line_sectors}、价格涨幅居前为 {top_gain_names}（两口径不同），但组合科技系权重仅 {_tech_w:.1f}%、对组合拉动有限；"
+    _perf_reason = (f"当日主线线索为 {_main_line_sectors}、{_gain_cmp_txt}，但组合科技系权重仅 {_tech_w:.1f}%、对组合拉动有限；"
                     f"超配方向中军工系 {_mil_wind} {_mil_av:+.2f}%、证券 {chg(HP['证券Ⅱ'])}、红利 {idx['红利指数'][1]:+.2f}%，"
                     f"领涨主线权重偏低，故相对宽基落后")
 # 防御底仓（红利+债券）当日状态：由 CROSS_WIND 实算派生，禁止写死"稳定"
@@ -2163,7 +2289,7 @@ elif vs300 >= 0:
                     f"{'军工系顺风' if _mil_av>0 else '防御端（债券+红利）'}提供支撑，逆风方向（{_weak_sectors}）拖累有限，整体相对宽基占优。")
 else:
     _perf_detail = (f"真实当日回报 <b>{DRET_TXT}%</b>、且<b>{_vs_detail}</b>。"
-                    f"当日主线线索为 {_main_line_sectors}、价格涨幅居前为 {top_gain_names}（两口径不同），但组合科技系权重仅 {_tech_w:.1f}%、对组合拉动有限；"
+                    f"当日主线线索为 {_main_line_sectors}、{_gain_cmp_txt}，但组合科技系权重仅 {_tech_w:.1f}%、对组合拉动有限；"
         f"组合顺风方向为{_strong_sectors}（{_strong_body}）、逆风方向为{_weak_sectors}（{_weak_body}），"
         f"叠加领涨主线权重偏低，故相对宽基落后。")
 if not VS_APPLICABLE:
@@ -2424,7 +2550,7 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 {f'<li><b>⚠ 锚定提示</b>：代理加权估算 {est:+.2f}% 与组合真实回报 {d_ret:+.2f}% <b>方向相反</b>，代理法在本组合结构下方向亦不可信，<b>本报告一律以真值为准</b>。</li>' if (d_ret is not None and (est < 0) != (d_ret < 0)) else ''}
 <li><b>量价与资金结构</b>：主力资金{_MAIN_FUND_WHEN}{main_fund_span()}{main_proxy_txt}；两市量能 {amt2:.2f} 万亿较昨日 {amt_chg_txt}（{amt_dir}），{_amt_note}。</li>
 <li><b>组合最大集中度风险</b>：航天ETF华安 {aero_w:.2f}% 为单一最大持仓（{_aero_verdict} 10% 审慎线）；军工系 {mil_w:.1f}% + 医药系 {med_w:.1f}% + 证券 {sec_w:.1f}% 三方向合计 <b style="color:#e3a33c">{top3_w:.1f}%</b>；军工系 {_mil_wind}，当日板块/资金明细见第三章交叉验证。</li>
-<li><b>亮点/风险</b>：{_ml_lead_txt}；{'风险偏好回升' if (REGIME=='普涨' and main_in_yi and main_in_yi>0) else '主线偏防御/事件驱动'}；防御底仓（债券+红利+货币，{def_w:.1f}%）{_def_txt}；医药系{_med_wind}（化学制药 {chg(HP['化学制药'])}/生物制品 {chg(HP['生物制品'])}）{'拖累有限' if _med_av < 0 else '提供正向贡献'}。</li>
+<li><b>亮点/风险</b>：{_ml_lead_txt}；{_tone_short}；防御底仓（债券+红利+货币，{def_w:.1f}%）{_def_txt}；医药系{_med_wind}（化学制药 {chg(HP['化学制药'])}/生物制品 {chg(HP['生物制品'])}）{'拖累有限' if _med_av < 0 else '提供正向贡献'}。</li>
 <li><b>{_macro_head}</b>：制造业PMI整体 {_pmi_pct(PMI.get('mfg'))}{_pmi_zone(PMI.get('mfg'))}{_pmi_month_tag}；综合PMI产出 {_pmi_pct(PMI['composite'])}、非制造业 {_pmi_pct(PMI['nonmfg'])}{_pmi_zone(PMI['nonmfg'])}、服务业 {_pmi_pct(PMI['service'])}、建筑业 {_pmi_pct(PMI['construction'])}。</li>
 </ul>
 </div>
@@ -2453,9 +2579,9 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 主力资金 {main_fund_span()}{main_proxy_txt}。<br>
 <span class="mid">→ {_amt_note}，{'属增量温和延续（风险偏好回升）' if (REGIME=='普涨' and main_in_yi and main_in_yi>0) else '属存量博弈' if (main_in_yi and main_in_yi<0) else '观望'}。</span></div></div>
 <div class="fbox"><div class="h">② 催化 —— {_main_line_sectors}主线</div><div class="b">
-涨幅榜前 3：{top_gain_names}（本地广度 top 行业：{top_ind}）。<br>
+涨幅榜前 3：{_gain_top3_line}<br>
 资金印证（净流入）：{money_in_txt}；净流出：{money_out_txt}。<br>
-<span class="mid">→ 主线 {_main_line_sectors}（{top_gain_names}），{'资金净流入、广度扩散，风险偏好回升' if (REGIME=='普涨' and main_in_yi and main_in_yi>0) else '偏防御/事件驱动，广度有限'}。</span></div></div>
+<span class="mid">→ 主线 {_main_line_sectors}（{_gain_inline_ctx}），{_tone_mid}。</span></div></div>
 <div class="fbox"><div class="h">③ 结构 —— {REGIME}、个股{'同步走强' if REGIME=='普涨' else '同步走弱' if REGIME=='普跌回调' else '分化'}</div><div class="b">
 上涨 {BR['up']} : 下跌 {BR['down']}，涨停 {zt_show}、跌停 {dt_show}。<br>
 {_weak_body} 领跌 vs {_strong_body} 领涨。<br>
@@ -2480,7 +2606,7 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 <tbody>
 <tr><td>点位位置</td><td>上证 {idx['上证指数'][0]:,.0f}（{idx['上证指数'][1]:+.2f}%），处于{_box_pos_word}（{_box_range_txt}）；近 20 日区间位置约 {_pos*100:.0f}%（{_hist_dates}）</td><td class="mid">{_pos_label}</td></tr>
 <tr><td>量能</td><td>两市 {amt2:.2f} 万亿，较昨日 {amt_chg_txt}（{amt_dir}）</td><td class="mid">{'普涨增量温和' if REGIME=='普涨' else ('回调，量能方向待定' if amt_chg is None else '回调缺增量确认')}</td></tr>
-<tr><td>主线广度</td><td>{_main_line_sectors}（{top_gain_names}）领涨，上涨占比 {BR['up_pct']}%</td><td class="mid">{_breadth_point}</td></tr>
+<tr><td>主线广度</td><td>{_main_line_sectors}（{_gain_inline_ctx}）领涨，上涨占比 {BR['up_pct']}%</td><td class="mid">{_breadth_point}</td></tr>
 <tr><td>资金</td><td>主力{main_fund_span()}{main_proxy_txt}；资金净流入集中于军工（军工装备合计 {fy(mil_equip_yi())}/军工电子 {fy(sec_yi('军工电子'))}）</td><td class="mid">{_fund_point}</td></tr>
 <tr><td>宏观</td><td>制造业PMI {_pmi_pct(PMI.get('mfg'))}{_pmi_zone(PMI.get('mfg'))}、综合PMI产出 {_pmi_pct(PMI['composite'])}、非制造业 {_pmi_pct(PMI['nonmfg'])}{_pmi_zone(PMI['nonmfg'])}</td><td class="mid">{_macro_evidence}</td></tr>
 <tr><td>个股情绪</td><td>涨停 {zt_show}、上涨占比 {BR['up_pct']}%、跌停 {dt_show}</td><td class="ok">未系统性转冷 → 未入第 ⑥ 阶段</td></tr>
@@ -2502,7 +2628,7 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 <h3>1.4 板块资金流全景（参考口径：{SEC_FLOW_DATE or '—'}，{SEC_SRC_LABEL}，{SEC_N} 个申万二级板块{SEC_FLOW_LAG_TXT}）</h3>
 <table><thead><tr><th class="num">#</th><th>净流入 TOP10</th><th class="num">金额</th><th>净流出 TOP10</th><th class="num">金额</th></tr></thead>
 <tbody>{rows_flow}</tbody></table>
-<div class="note">主力资金合计 {main_fund_span()}{main_proxy_txt}，流入集中于「{money_in_txt}」等方向；流出集中于「{money_out_txt}」等。{_sec_flow_note}{_sec_patch_note}</div>
+<div class="note">主力资金合计 {main_fund_span()}{main_proxy_txt}；板块明细{_SECTOR_DETAIL_DATE_TXT}，流入集中于「{money_in_txt}」等方向；流出集中于「{money_out_txt}」等。{_SECTOR_DETAIL_WARN}{_MAIN_FUND_DIVERGENCE}{_sec_flow_note}{_sec_patch_note}</div>
 </div>
 
 <div class="card">
@@ -2530,7 +2656,7 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 <div class="kpi"><div class="k">盈亏只数</div><div class="v"><span class="up">{pc}</span> : <span class="down">{lc}</span></div><div class="n">共 {HOLD_N} 只</div></div>
 <div class="kpi"><div class="k">Sharpe / 回撤 / 波动</div><div class="v" style="font-size:15px">{f2(sharpe)} / {f2(mdd)}% / {f2(vol)}%</div><div class="n">滚动统计口径（本地未采集标—）</div></div>
 </div>
-<div class="note">当日锚定规则：组合当日表现一律以 <b>portfolio_summary.daily_return</b> 真值为准（本日 {DRET_TXT}%，{_vs_detail}{'；休市冻结值，不具对比意义' if IS_HOLIDAY_RUN else ''}）。{EPH_CAVEAT_884}</div>
+<div class="note">当日锚定规则：组合当日表现一律以 <b>portfolio_summary.daily_return</b> 真值为准（本日 {DRET_TXT}%，{_vs_detail}{'；休市冻结值，不具对比意义' if IS_HOLIDAY_RUN else ''}）。{EPH_CAVEAT_884}{_OTC_BREAK_TXT}</div>
 </div>
 
 <div class="card">
@@ -2653,7 +2779,7 @@ font-size:11.6px;color:#7d8590;line-height:1.75}}
 &nbsp;&nbsp;· sector_fund_flow：{SW_DATE_F}（申万<b>一级 31 行业</b>涨跌幅+主力净流入，投研线 history.json 入库；与上方 fund_flows 的东财 90 个申万<b>二级</b>板块不同源、不同颗粒度，不可直接比较）<br>
 <b>✓ NeoData 金融搜索</b> —— 本次可用（查询时间 {MKT_NEO['query_time']}）<br>
 &nbsp;&nbsp;· 三大指数统一行情（与本地交叉核对一致）、大盘市场宽度（涨跌 {BR['up']}:{BR['down']}）<br>
-&nbsp;&nbsp;· 板块涨跌排行（{top_gain_names} 等）+ 申万板块当日涨跌幅（航天装备/生物制品/半导体 等完整召回）<br>
+&nbsp;&nbsp;· {_gain_rank_note} + 申万板块当日涨跌幅（航天装备/生物制品/半导体 等完整召回）<br>
 &nbsp;&nbsp;· 宏观 PMI（制造业 {_pmi_pct(PMI.get('mfg'))}、综合PMI产出 {_pmi_pct(PMI['composite'])}、非制造业 {_pmi_pct(PMI['nonmfg'])}、服务业 {_pmi_pct(PMI['service'])}、建筑业 {_pmi_pct(PMI['construction'])}；制造业分规模值 {_mfg_src_txt}）<br>
 {f'<b style="color:#d29922">⚠ 回溯重生成标记</b>：本报告按运行日 {RUN_DATE} 重新生成（实际生成 {now}），非当日 18:00 盘后原件；场外基金纳入分类与权重口径属本次修正内容。<br>' if BACKFILL else ''}{_tp_src_line}<b>无法核实项一律以「—」标注，未做任何推算填充。</b>
 </div>
@@ -2712,11 +2838,34 @@ def _final_gate(text, label):
     return _out
 
 
+def _semantic_gate(text):
+    """语义矛盾终检（evolution #2026-12-15 P2 ①②）：主线措辞 / 涨幅榜缺失降级。
+
+    落盘前与 TLDR 落盘前均调用；命中即中断（HTML 不落盘 / TLDR 不合格回滚 HTML）。"""
+    out = []
+    for _m in tone_consistency_issues(_tone, text):
+        out.append(('主线措辞矛盾', _m))
+    if not gainers:
+        for _m in gainers_missing_issues(text):
+            out.append(('涨幅榜缺失措辞', _m))
+    # REGIME 描述必须与枚举符号一致：全正/全负不得出现「涨跌互现」。
+    if '涨跌互现' in (text or ''):
+        _vals = [v for v in _idx4.values() if isinstance(v, (int, float))]
+        if _vals and not (any(v > 0 for v in _vals) and any(v < 0 for v in _vals)):
+            out.append(('指数描述矛盾', '枚举指数同号，但输出仍含「涨跌互现」'))
+    return out
+
+
 _gate = _final_gate(HTML, 'HTML')
 if _gate:
     _detail = '\n'.join(f'  [{t}] …{c}…' for t, c in _gate)
     print(f'[FATAL] 报告终检未通过（{len(_gate)} 处），已阻止落盘 {OUT}\n{_detail}')
     raise SystemExit(5)
+_sem_gate = _semantic_gate(HTML)
+if _sem_gate:
+    _detail = '\n'.join(f'  [{t}] {m}' for t, m in _sem_gate)
+    print(f'[FATAL] 语义一致性终检未通过（{len(_sem_gate)} 处），已阻止落盘 {OUT}\n{_detail}')
+    raise SystemExit(6)
 print(f'FINAL_GATE HTML ok（{len(HTML)} chars，无 None/NaN/inf/占位符残留）')
 
 os.makedirs('data/reports', exist_ok=True)
@@ -2740,6 +2889,8 @@ _tldr_lines.append(
     + (f"⚠ 广度极端弱（上涨占比 {up_pct}%），个股系统性普杀。"
        if isinstance(up_pct, (int, float)) and up_pct < 15 else ''))
 _tldr_lines.append("")
+if _OTC_BREAK_TXT:
+    _tldr_lines.append(_OTC_BREAK_TXT)
 if D_RET_UNSETTLED:
     # P1#12：TLDR 是邮件正文的直读来源，未结算必须出现在这里——
     # 否则「只读 TLDR 的读者」看到的仍是一个普通百分比，标记只存在于 HTML 深处。
@@ -2761,6 +2912,11 @@ if _PROXY_GRADE != 'full':
 _tldr_lines.append(
     f"量价与资金结构：主力资金{_MAIN_FUND_WHEN}{main_dir} {main_in_yi:+,.0f} 亿{main_proxy_txt}；"
     f"两市量能 {amt2:.2f} 万亿较昨日 {amt_chg_txt}（{amt_dir}），{_amt_note}；绝对量能{amt_zone}。")
+if _MAIN_FUND_DIVERGENCE:
+    _tldr_lines.append(_MAIN_FUND_DIVERGENCE)
+if _SECTOR_DETAIL_MISMATCH:
+    _tldr_lines.append(
+        f"⚠ 板块明细数据日 {SEC_FLOW_DATE} 与主力合计数据日 {main_fund_date} 不同，勿相加/对账。")
 _tldr_lines.append(SW_TLDR_TXT)
 _tldr_lines.append(
     f"组合最大集中度风险：航天ETF华安 {aero_w:.2f}% 为单一最大持仓（{_aero_verdict} 10% 审慎线）；"
@@ -2768,7 +2924,7 @@ _tldr_lines.append(
     f"军工系 {_mil_wind}，当日板块/资金明细见第三章交叉验证。")
 _tldr_lines.append(
     f"亮点/风险：{_ml_lead_txt}；"
-    f"{'风险偏好回升' if (REGIME=='普涨' and main_in_yi and main_in_yi>0) else '主线偏防御/事件驱动'}；"
+    f"{_tone_short}；"
     f"防御底仓（债券+红利+货币，{def_w:.1f}%）{_def_txt}；"
     f"医药系{_med_wind}（化学制药 {chg(HP['化学制药'])}/生物制品 {chg(HP['生物制品'])}）{'拖累有限' if _med_av < 0 else '提供正向贡献'}。")
 # TLDR 宏观行条件派生（evolution #2026-11-16，根治连续 11 个交易日复现的硬编码）：
@@ -2838,6 +2994,7 @@ if isinstance(up_pct, (int, float)) and up_pct < 15 and '极端弱' not in _tldr
     _tl_chk.append(f"广度极端弱（up_pct={up_pct}<15%）未在 TLDR 标注")
 if d_ret is not None and not D_RET_UNSETTLED and f"{d_ret:+.2f}%" not in _tldr_clean:
     _tl_chk.append(f"组合真值回报 {d_ret}% 未出现在 TLDR")
+_tl_chk.extend(f'{_t}：{_m}' for _t, _m in _semantic_gate(_tldr_clean))
 if _tl_chk:
     _detail_c = '\n'.join(f'  - {x}' for x in _tl_chk)
     _rej_c = f'{OUT}.rejected_{datetime.now():%Y%m%d_%H%M%S}'
