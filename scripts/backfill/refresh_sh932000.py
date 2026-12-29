@@ -40,6 +40,16 @@ NAME = "中证2000"
 START = "20240101"
 
 
+def csindex_amount_to_yuan(amount_yi):
+    """CSIndex 历史接口「成交金额」单位为亿元；index_quotes 统一为元。
+
+    仅显式做单位换算，缺失返回 None，禁止把缺失静默填 0。
+    """
+    if amount_yi is None:
+        return None
+    return float(amount_yi) * 1e8
+
+
 def fetch_csindex():
     """取官方 CSIndex 真实 OHLCV，返回 nodes 列表（升序）。"""
     import akshare as ak
@@ -59,7 +69,8 @@ def fetch_csindex():
             "high": float(r["最高"]),
             "low": float(r["最低"]),
             "volume": float(r["成交量"]),
-            "amount": float(r["成交金额"]),
+            # CSIndex 返回亿元；index_quotes 其他指数为元，落盘前统一换算。
+            "amount": csindex_amount_to_yuan(r["成交金额"]),
         })
     nodes.sort(key=lambda n: n["date"])
     doc = {"ok": True, "data": {"nodes": nodes}}

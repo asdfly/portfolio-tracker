@@ -37,6 +37,16 @@ if ROOT not in sys.path:
 from config.settings import DATABASE_PATH  # noqa: E402
 
 
+def _num_or_none(value):
+    """缺失/非法值返回 None，禁止把缺失静默填 0。"""
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def parse_raw(path):
     """解析 westock data_kline 原始 JSON → [(date, open, close, high, low, volume, amount), ...]"""
     with open(path, "r", encoding="utf-8") as f:
@@ -45,12 +55,12 @@ def parse_raw(path):
     rows = []
     for n in nodes:
         date = str(n["date"])
-        o = float(n.get("open", 0) or 0)
-        c = float(n.get("last", 0) or 0)          # westock 收盘字段名是 last
-        h = float(n.get("high", 0) or 0)
-        l = float(n.get("low", 0) or 0)
-        v = float(n.get("volume", 0) or 0)
-        a = float(n.get("amount", 0) or 0)
+        o = _num_or_none(n.get("open"))
+        c = _num_or_none(n.get("last"))          # westock 收盘字段名是 last
+        h = _num_or_none(n.get("high"))
+        l = _num_or_none(n.get("low"))
+        v = _num_or_none(n.get("volume"))
+        a = _num_or_none(n.get("amount"))
         rows.append((date, o, c, h, l, v, a))
     # 按日期升序，保证 change_pct 递推正确
     rows.sort(key=lambda r: r[0])
@@ -75,6 +85,9 @@ def main():
     prev_close = None
     inserted = 0
     for date, o, c, h, l, v, a in rows:
+        if c is None:
+            print(f"[WARN] {date} 收盘缺失，拒绝写入（禁止以 0 冒充收盘）")
+            continue
         change_pct = round((c - prev_close) / prev_close * 100.0, 4) if prev_close else None
         prev_close = c
         conn.execute(

@@ -212,20 +212,25 @@ def _extract_valuation_rows_new(content: str) -> List[Dict]:
     div_cands = []   # 候选股息率表（含 日期 + 股息率(TTM)）
     for hdr, rows in _iter_tables(lines):
         htext = " ".join(hdr)
-        if "日期" in htext and "PE(TTM)" in htext:
+        # 表头首列名在 2026-12 由「日期」改为「交易日」（接口第四次变更），兼容两者
+        has_date = ("日期" in htext) or ("交易日" in htext)
+        if has_date and "PE(TTM)" in htext:
             base_cands.append((hdr, rows))
-        if "日期" in htext and "股息率(TTM)" in htext:
+        if has_date and "股息率(TTM)" in htext:
             div_cands.append((hdr, rows))
     if not base_cands:
         return []
 
-    # 优先选「历史估值-基础指标」表：含 PB(LF)/PB(MRQ)/市净率 且数据行最多；
+    # 优先选「历史估值-基础指标 / 市值与PE、PB」主表：含 PB(LF)/PB(MRQ)/市净率 且数据行最多；
     # 排除仅 1 行的「实时估值快照」（裸 PB 列、无 PB(LF)）。
+    # 2026-12 接口新增多张含 PE(TTM)/PB(LF) 字样但非真实估值的派生表（历史分位/
+    # 成分股口径/风险溢价），其列是分位或口径统计值，一律降权防止误选为主表。
     def _base_score(item):
         hdr, rows = item
         htext = " ".join(hdr)
+        derived = any(k in htext for k in ("分位", "成分股", "风险溢价", "快照"))
         has_pblf = ("PB(LF)" in htext) or ("PB(MRQ)" in htext) or ("市净率" in htext)
-        return (1 if has_pblf else 0, len(rows))
+        return (1 if (has_pblf and not derived) else 0, len(rows))
 
     base_hdr, base_rows = max(base_cands, key=_base_score)
     div_hdr = div_rows = None  # type: ignore

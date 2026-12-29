@@ -14,9 +14,12 @@ etf_fundamental 的 akshare 兜底回填脚本（neodata 不可达时使用）�
   - 价格：不复权收盘价。
       * sina fund_etf_hist_sina 返回【未复权】价（无 adjust 参数）—— 与 neodata 不复权口径一致。
       * em  fund_etf_hist_em(adjust="") 亦为未复权。
-  - volume：【股】。已实测 sina fund_etf_hist_sina 的 volume 即为股单位（510300 09-29
-           sina=468501408 与 neodata=468501400 逐位一致），与 etf_fundamental 的股口径一致。
-           ⚠️ 切勿 ×100（与 etf_price_history 表的"手"单位不同，两表单位本就不同）。
+  - volume：【股】。两源单位不同，必须按源归一化：
+      * sina fund_etf_hist_sina 的 volume 即为股单位（510300 09-29
+        sina=468501408 与 neodata=468501400 逐位一致）—— 不转换。
+      * em  fund_etf_hist_em 的"成交量"为手单位（实测 12-23 22 只 amount/price/成交量≈100，
+        且与 etf_price_history.volume 手值逐位一致）—— 必须 ×100 转为股。
+      * 判据：amount / price / volume（股）应≈1；若≈100 即混入手单位。
   - amount：元（成交额）。
   - turnover_rate：sina 无此列 -> 留 NULL；em 有"换手率"列 -> 取用。
   - 资金流字段：本兜底不覆盖（独立管线），留 NULL。
@@ -98,7 +101,7 @@ def fetch_one_akshare(code6: str, days: int = 5):
                 rows.append({
                     "date": str(r["日期"]),
                     "price": float(r["收盘"]),
-                    "volume": float(r["成交量"]),
+                    "volume": float(r["成交量"]) * 100,  # em 成交量为手 -> 股
                     "amount": float(r["成交额"]),
                     "turnover_rate": float(r["换手率"]) if "换手率" in r and r["换手率"] == r["换手率"] else None,
                     "src": SOURCE_EM,
