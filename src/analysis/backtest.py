@@ -5,6 +5,13 @@ P1-C 现实化改造:
   - 交易成本: 每次再平衡按换手额扣除 双边(买+卖)佣金与滑点 (默认 佣金0.03% + 滑点0.05% 单边)
   - T+1 约束: 再平衡决策在日 i 收盘后做出, 权重与成本在日 i+1 开盘执行 (A股T+1)
   - 参数化: 默认开启真实成本; 设 commission_rate=slippage_rate=0 且 tplus1=False 可回到无成本理想回测
+
+2026-12-28 口径修复 (V1 协议审计):
+  - backtest_buy_and_hold 改为漂移权重买入持有, 与 _run_rebalance_backtest 完全同内核
+    (原实现用固定权重逐日复利, 并非买入持有; 与再平衡基线不可比)
+  - 期初建仓单边成本对所有策略对称计入, 保证「零调仓档超额严格=0」不变量
+  - 所有策略统一调用 _compute_metrics (Sharpe=(年化-2.5%)/组合净值波动率, ddof=1),
+    消除原 buy_and_hold 未扣无风险利率的口径偏差
 """
 import pandas as pd
 import numpy as np
@@ -131,12 +138,31 @@ class StrategyBacktester:
         except Exception as e:
             logger.warning("P1-2 行情来源检查失败（不影响回测）: %s", e)
 
-        # 统计已覆盖的 code；未覆盖的（如场外基金）从 portfolio_snapshots 回退
+        # 统计已覆盖的 code；未覆盖的（场外基金）优先取真实累计净值表，再回退快照价
         if not df.empty:
             covered = set(df["code"].unique())
             missing = [c for c in codes if c not in covered]
         else:
             missing = list(codes)
+
+        if missing:
+            mp = ",".join("?" for _ in missing)
+            q_nav = f"""
+                SELECT date, code, nav as close
+                FROM fund_nav_history
+                WHERE code IN ({mp}) AND date BETWEEN ? AND ?
+                ORDER BY date, code
+            """
+            try:
+                df_nav = pd.read_sql_query(q_nav, self.db, params=missing + [start_date, end_date])
+            except Exception:
+                df_nav = pd.DataFrame()  # 旧库无该表时向下兼容
+            if not df_nav.empty:
+                nav_covered = set(df_nav["code"].unique())
+                logger.info("etf_price_history 未覆盖，使用场外累计净值(fund_nav_history, 仅收益口径): %s",
+                            sorted(nav_covered))
+                df = pd.concat([df, df_nav], ignore_index=True) if not df.empty else df_nav
+                missing = [c for c in missing if c not in nav_covered]
 
         if missing:
             mp = ",".join("?" for _ in missing)
@@ -151,7 +177,7 @@ class StrategyBacktester:
                 df = pd.concat([df, df2], ignore_index=True)
             else:
                 df = df2
-            logger.warning("etf_price_history 无行情、回退未复权快照价(portfolio_snapshots.current_price): %s", missing)
+            logger.warning("etf_price_history 与 fund_nav_history 均无数据，回退未复权快照价(portfolio_snapshots.current_price): %s", missing)
 
         if df.empty:
             return pd.DataFrame()
@@ -183,13 +209,19 @@ class StrategyBacktester:
         if n == 0:
             return self._empty_result(strategy_name, prices, initial_value)
 
-        portfolio_values = [initial_value]
-        current_weights = dict(initial_weights)
-        pending = None            # (new_weights, turnover_inc) 挂起待 T+1 执行
+        # 期初建仓单边成本对所有策略对称计入，使零调仓基线与再平衡策略严格同内核可比
+        entry_cost = self._entry_cost(initial_value)
+        portfolio_values = [initial_value - entry_cost]
+        # 初始权重对齐标的域并归一化（本回测器为全额投入、不含杠杆/现金仓位）
+        aligned = {c: float(initial_weights.get(c, 0.0)) for c in codes}
+        wsum = sum(aligned.values())
+        current_weights = ({c: v / wsum for c, v in aligned.items()} if wsum > 0
+                           else {c: 1.0 / n for c in codes})
+        pending = None            # (new_weights, turnover_inc, orders) 挂起待 T+1 执行
         rebalance_dates = []
         trades = []
         turnover = 0.0
-        cost_paid = 0.0
+        cost_paid = entry_cost
 
         for i, (date, daily_returns) in enumerate(returns.iterrows()):
             value = portfolio_values[-1]
@@ -209,14 +241,13 @@ class StrategyBacktester:
             value = value * (1 + daily_ret)
             portfolio_values.append(value)
 
-            # 权重随价格漂移
-            if i > 0:
-                for c in codes:
-                    if c in daily_returns.index and daily_returns[c] != -1.0:
-                        current_weights[c] *= (1 + daily_returns[c])
-                tw = sum(current_weights.values())
-                if tw > 0:
-                    current_weights = {k: v / tw for k, v in current_weights.items()}
+            # 权重随价格漂移（含首日：首日收益同样改变持仓权重，不得跳过）
+            for c in codes:
+                if c in daily_returns.index and daily_returns[c] != -1.0:
+                    current_weights[c] *= (1 + daily_returns[c])
+            tw = sum(current_weights.values())
+            if tw > 0:
+                current_weights = {k: v / tw for k, v in current_weights.items()}
 
             # 决策是否再平衡
             decision = decide_fn(i, date, daily_returns, current_weights)
@@ -264,50 +295,21 @@ class StrategyBacktester:
         keys = set(current_weights) | set(new_weights)
         return sum(abs(current_weights.get(c, 0) - new_weights.get(c, 0)) for c in keys) / 2
 
+    def _entry_cost(self, initial_value: float) -> float:
+        """期初建仓单边成本（买入佣金+滑点，含最低佣金下限）"""
+        return max(initial_value * self.cost_rate, self.min_commission)
+
     def backtest_buy_and_hold(self, prices: pd.DataFrame,
                               initial_weights: Dict[str, float],
                               initial_value: float = 100000) -> BacktestResult:
-        """买入持有策略回测（P1-C: 计入建仓单边成本）"""
-        returns = self.calculate_returns(prices)
-        weights = pd.Series(initial_weights)
+        """漂移权重买入持有基线（与再平衡回测内核完全同核，零调仓）。
 
-        # 建仓成本（单边: 买入佣金+滑点；P1-2: 含最低佣金下限）
-        entry_cost = max(initial_value * self.cost_rate, self.min_commission)
-        start_value = initial_value - entry_cost
-
-        portfolio_returns = (returns * weights).sum(axis=1)
-        cumulative_returns = (1 + portfolio_returns).cumprod()
-        portfolio_values = start_value * cumulative_returns
-
-        total_return = (portfolio_values.iloc[-1] / initial_value - 1) * 100
-        days = len(portfolio_returns)
-        annualized_return = ((1 + total_return / 100) ** (252 / days) - 1) * 100 if days > 0 else 0
-        volatility = portfolio_returns.std() * np.sqrt(252) * 100
-        sharpe = annualized_return / volatility if volatility > 0 else 0
-
-        cummax = portfolio_values.cummax()
-        drawdown = (portfolio_values - cummax) / cummax
-        max_drawdown = drawdown.min() * 100
-        calmar = annualized_return / abs(max_drawdown) if max_drawdown != 0 else 0
-
-        return BacktestResult(
-            strategy="买入持有",
-            start_date=str(prices.index[0].date()),
-            end_date=str(prices.index[-1].date()),
-            initial_value=initial_value,
-            final_value=portfolio_values.iloc[-1],
-            total_return=total_return,
-            annualized_return=annualized_return,
-            volatility=volatility,
-            sharpe_ratio=sharpe,
-            max_drawdown=max_drawdown,
-            calmar_ratio=calmar,
-            rebalance_count=0,
-            turnover=0,
-            cost_paid=round(entry_cost, 2),
-            trades=[],
-            daily_values=pd.DataFrame({'value': portfolio_values, 'date': portfolio_values.index})
-        )
+        期初按 initial_weights 买入并持有至期末，权重随价格自然漂移、期间不调仓；
+        计入期初建仓单边成本，指标统一由 _compute_metrics 计算（Sharpe 扣无风险利率）。
+        因此「零调仓档策略 - 本基线」超额在任何成本参数下均严格为 0。
+        """
+        return self._run_rebalance_backtest(
+            prices, initial_weights, lambda *_: None, initial_value, "买入持有")
 
     def backtest_periodic_rebalance(self, prices: pd.DataFrame,
                                     target_weights: Dict[str, float],
