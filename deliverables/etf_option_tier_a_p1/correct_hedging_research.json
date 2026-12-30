@@ -1,0 +1,5854 @@
+{
+  "start": "2019-12-23",
+  "end": "2026-12-28",
+  "is_end": "2021-12-31",
+  "underlyings": [
+    "510300",
+    "510500",
+    "588000"
+  ],
+  "protocol": "Tier A 官方 IV 严格模式 + 口径分离 + 真实价门控 + budget_greedy",
+  "spot_inference": {
+    "n_fit_points": 3174,
+    "rmse_median": 0.00032,
+    "rmse_p95": 0.01862,
+    "rmse_max": 0.02989,
+    "factor_by_year": {
+      "2019": {
+        "510300": 1.1396
+      },
+      "2020": {
+        "510300": 1.1209
+      },
+      "2021": {
+        "510300": 1.0919
+      },
+      "2022": {
+        "510300": 1.0937,
+        "510500": 1.0696
+      },
+      "2023": {
+        "510300": 1.079,
+        "510500": 1.0687,
+        "588000": 1.0002
+      },
+      "2024": {
+        "510300": 1.0632,
+        "510500": 1.0688,
+        "588000": 1.0002
+      },
+      "2025": {
+        "510300": 1.0546,
+        "510500": 1.0347,
+        "588000": 1.0002
+      },
+      "2026": {
+        "510300": 1.0002,
+        "510500": 1.0175,
+        "588000": 1.0002
+      }
+    }
+  },
+  "iv_lookup_keys": 14234,
+  "variants": {
+    "A0_L3_base": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -26.4938,
+        "annualized_return_pct": -4.4576,
+        "volatility_pct": 23.2598,
+        "sharpe_ratio": -0.2991,
+        "max_drawdown_pct": -59.5124,
+        "calmar_ratio": -0.0749,
+        "cvar95_pct": -3.3669
+      },
+      "delta": {
+        "annualized_return_diff_pct": -4.5526,
+        "max_drawdown_improvement_pct": -8.2103,
+        "cvar95_improvement_pct": -0.1839,
+        "sharpe_diff": -0.189,
+        "net_contribution_amount": -165762.53,
+        "net_contribution_pct": -27.137
+      },
+      "tail_capture": {
+        "downside_capture_pct": 101.42,
+        "upside_capture_pct": 97.49
+      },
+      "option_stats": {
+        "premium_paid_total": 270021.0,
+        "cost_paid_total": 659.79,
+        "payoff_total": 98390.19,
+        "n_settlements": 80,
+        "n_hits": 10,
+        "hit_rate_pct": 12.5,
+        "annualized_cost_pct": 6.569,
+        "premium_to_payoff_ratio": 0.364,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.02,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.67,
+        "n_opened_legs": 81,
+        "n_no_contract_legs": 159,
+        "n_budget_limited_legs": 54,
+        "excluded_mv_total": 10606577.19,
+        "n_excluded_rows": 333,
+        "n_open_at_end": 1,
+        "avg_rounding_loss_pct": 24.18,
+        "mtm_iv_hit_days": 1527,
+        "mtm_iv_fallback_days": 3,
+        "mtm_iv_fallback_pct": 0.2,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -26.4938,
+            "annualized_return_pct": -4.4576,
+            "volatility_pct": 23.2598,
+            "sharpe_ratio": -0.2991,
+            "max_drawdown_pct": -59.5124,
+            "calmar_ratio": -0.0749,
+            "cvar95_pct": -3.3669
+          },
+          "delta": {
+            "annualized_return_diff_pct": -4.5526,
+            "max_drawdown_improvement_pct": -8.2103,
+            "cvar95_improvement_pct": -0.1839,
+            "sharpe_diff": -0.189,
+            "net_contribution_amount": -165762.53,
+            "net_contribution_pct": -27.137
+          },
+          "option_stats": {
+            "premium_paid_total": 270021.0,
+            "cost_paid_total": 659.79,
+            "payoff_total": 98390.19,
+            "n_settlements": 80,
+            "n_hits": 10,
+            "hit_rate_pct": 12.5,
+            "annualized_cost_pct": 6.569,
+            "premium_to_payoff_ratio": 0.364,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 52.0821,
+            "annualized_return_pct": 23.8997,
+            "volatility_pct": 25.8923,
+            "sharpe_ratio": 0.8265,
+            "max_drawdown_pct": -22.5463,
+            "calmar_ratio": 1.06,
+            "cvar95_pct": -3.8537
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.0624,
+            "max_drawdown_improvement_pct": -0.3199,
+            "cvar95_improvement_pct": -0.0294,
+            "sharpe_diff": -0.0465,
+            "net_contribution_amount": -15647.23,
+            "net_contribution_pct": -2.5616
+          },
+          "option_stats": {
+            "premium_paid_total": 15616.0,
+            "cost_paid_total": 31.23,
+            "payoff_total": 0.0,
+            "n_settlements": 2,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 1.312,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -50.7545,
+            "annualized_return_pct": -13.737,
+            "volatility_pct": 22.0666,
+            "sharpe_ratio": -0.7358,
+            "max_drawdown_pct": -51.7247,
+            "calmar_ratio": -0.2656,
+            "cvar95_pct": -3.0541
+          },
+          "delta": {
+            "annualized_return_diff_pct": -5.5174,
+            "max_drawdown_improvement_pct": -9.6315,
+            "cvar95_improvement_pct": -0.2539,
+            "sharpe_diff": -0.2003,
+            "net_contribution_amount": -165762.53,
+            "net_contribution_pct": -17.8737
+          },
+          "option_stats": {
+            "premium_paid_total": 254405.0,
+            "cost_paid_total": 628.56,
+            "payoff_total": 98390.19,
+            "n_settlements": 78,
+            "n_hits": 10,
+            "hit_rate_pct": 12.82,
+            "annualized_cost_pct": 5.741,
+            "premium_to_payoff_ratio": 0.387,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 50.3511,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -16.0179,
+          "max_drawdown_improvement_pct": -0.1297,
+          "premium_paid": 15647.23,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -13420.2,
+          "net_contribution_pct": -2.118
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.6159,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.5463,
+          "max_drawdown_improvement_pct": -0.3199,
+          "premium_paid": 0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -15647.23,
+          "net_contribution_pct": -1.6
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -27.1233,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -31.3647,
+          "max_drawdown_improvement_pct": -1.3817,
+          "premium_paid": 21698.53,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -32487.4,
+          "net_contribution_pct": -3.503
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -13.5333,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -21.1366,
+          "max_drawdown_improvement_pct": -3.8061,
+          "premium_paid": 36026.12,
+          "payoff_received": 8973.55,
+          "net_contribution_amount": -63094.9,
+          "net_contribution_pct": -8.993
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": -1.4168,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -25.3101,
+          "max_drawdown_improvement_pct": -9.8983,
+          "premium_paid": 54524.88,
+          "payoff_received": 6175.94,
+          "net_contribution_amount": -110522.72,
+          "net_contribution_pct": -17.408
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 4.2404,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -14.0496,
+          "max_drawdown_improvement_pct": -4.0963,
+          "premium_paid": 74974.3,
+          "payoff_received": 10610.9,
+          "net_contribution_amount": -171488.39,
+          "net_contribution_pct": -26.189
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -23.1456,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -29.0445,
+          "max_drawdown_improvement_pct": -4.4319,
+          "premium_paid": 67809.73,
+          "payoff_received": 72629.8,
+          "net_contribution_amount": -165762.53,
+          "net_contribution_pct": -21.827
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 81,
+      "n_rejected": 134,
+      "delta_cash_benchmark": {
+        "full": {
+          "label": "full",
+          "n_days": 1701,
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -3.8083,
+            "annualized_return_pct": -0.5736,
+            "volatility_pct": 19.9425,
+            "sharpe_ratio": -0.1541,
+            "max_drawdown_pct": -51.8193,
+            "calmar_ratio": -0.0111,
+            "cvar95_pct": -2.9849
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.6686,
+            "max_drawdown_improvement_pct": -0.5172,
+            "cvar95_improvement_pct": 0.1981,
+            "sharpe_diff": -0.044,
+            "net_contribution_amount": -27191.22,
+            "net_contribution_pct": -4.4515
+          },
+          "downside_capture_pct": 90.47,
+          "upside_capture_pct": 89.8,
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "avg_delta_ratio_pct": 19.22,
+        "hedged_day_ratio_pct": 58.61
+      },
+      "description": "P1 L3 基准：5% OTM / Delta80% / 预算1% / 常年滚动"
+    },
+    "A1_delta40": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -19.1002,
+        "annualized_return_pct": -3.0913,
+        "volatility_pct": 22.271,
+        "sharpe_ratio": -0.2511,
+        "max_drawdown_pct": -56.0571,
+        "calmar_ratio": -0.0551,
+        "cvar95_pct": -3.262
+      },
+      "delta": {
+        "annualized_return_diff_pct": -3.1863,
+        "max_drawdown_improvement_pct": -4.755,
+        "cvar95_improvement_pct": -0.079,
+        "sharpe_diff": -0.141,
+        "net_contribution_amount": -120599.69,
+        "net_contribution_pct": -19.7434
+      },
+      "tail_capture": {
+        "downside_capture_pct": 100.87,
+        "upside_capture_pct": 97.91
+      },
+      "option_stats": {
+        "premium_paid_total": 212671.0,
+        "cost_paid_total": 609.9,
+        "payoff_total": 86126.48,
+        "n_settlements": 97,
+        "n_hits": 12,
+        "hit_rate_pct": 12.37,
+        "annualized_cost_pct": 5.176,
+        "premium_to_payoff_ratio": 0.405,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.02,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.67,
+        "n_opened_legs": 100,
+        "n_no_contract_legs": 140,
+        "n_budget_limited_legs": 29,
+        "excluded_mv_total": 10606577.19,
+        "n_excluded_rows": 333,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 9.58,
+        "mtm_iv_hit_days": 1866,
+        "mtm_iv_fallback_days": 3,
+        "mtm_iv_fallback_pct": 0.16,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -19.1002,
+            "annualized_return_pct": -3.0913,
+            "volatility_pct": 22.271,
+            "sharpe_ratio": -0.2511,
+            "max_drawdown_pct": -56.0571,
+            "calmar_ratio": -0.0551,
+            "cvar95_pct": -3.262
+          },
+          "delta": {
+            "annualized_return_diff_pct": -3.1863,
+            "max_drawdown_improvement_pct": -4.755,
+            "cvar95_improvement_pct": -0.079,
+            "sharpe_diff": -0.141,
+            "net_contribution_amount": -120599.69,
+            "net_contribution_pct": -19.7434
+          },
+          "option_stats": {
+            "premium_paid_total": 212671.0,
+            "cost_paid_total": 609.9,
+            "payoff_total": 86126.48,
+            "n_settlements": 97,
+            "n_hits": 12,
+            "hit_rate_pct": 12.37,
+            "annualized_cost_pct": 5.176,
+            "premium_to_payoff_ratio": 0.405,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 53.2894,
+            "annualized_return_pct": 24.4015,
+            "volatility_pct": 25.8142,
+            "sharpe_ratio": 0.8484,
+            "max_drawdown_pct": -22.3943,
+            "calmar_ratio": 1.0896,
+            "cvar95_pct": -3.8396
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.5606,
+            "max_drawdown_improvement_pct": -0.1679,
+            "cvar95_improvement_pct": -0.0153,
+            "sharpe_diff": -0.0246,
+            "net_contribution_amount": -8272.51,
+            "net_contribution_pct": -1.3543
+          },
+          "option_stats": {
+            "premium_paid_total": 8256.0,
+            "cost_paid_total": 16.51,
+            "payoff_total": 0.0,
+            "n_settlements": 2,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 0.694,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -46.236,
+            "annualized_return_pct": -12.1427,
+            "volatility_pct": 20.6217,
+            "sharpe_ratio": -0.7101,
+            "max_drawdown_pct": -47.6726,
+            "calmar_ratio": -0.2547,
+            "cvar95_pct": -2.9021
+          },
+          "delta": {
+            "annualized_return_diff_pct": -3.9231,
+            "max_drawdown_improvement_pct": -5.5794,
+            "cvar95_improvement_pct": -0.1019,
+            "sharpe_diff": -0.1746,
+            "net_contribution_amount": -120599.69,
+            "net_contribution_pct": -13.0039
+          },
+          "option_stats": {
+            "premium_paid_total": 204415.0,
+            "cost_paid_total": 593.39,
+            "payoff_total": 86126.48,
+            "n_settlements": 95,
+            "n_hits": 12,
+            "hit_rate_pct": 12.63,
+            "annualized_cost_pct": 4.615,
+            "premium_to_payoff_ratio": 0.421,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 51.339,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.96,
+          "max_drawdown_improvement_pct": -0.0718,
+          "premium_paid": 8272.51,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -7158.99,
+          "net_contribution_pct": -1.13
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.5053,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.3943,
+          "max_drawdown_improvement_pct": -0.1679,
+          "premium_paid": 0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -8272.51,
+          "net_contribution_pct": -0.846
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -26.3796,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -31.0435,
+          "max_drawdown_improvement_pct": -1.0605,
+          "premium_paid": 14681.42,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -20277.47,
+          "net_contribution_pct": -2.186
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -11.8328,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -19.8713,
+          "max_drawdown_improvement_pct": -2.5408,
+          "premium_paid": 22546.7,
+          "payoff_received": 4530.39,
+          "net_contribution_amount": -40239.58,
+          "net_contribution_pct": -5.736
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 0.1737,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -19.1154,
+          "max_drawdown_improvement_pct": -3.7036,
+          "premium_paid": 42887.95,
+          "payoff_received": 4323.16,
+          "net_contribution_amount": -78488.18,
+          "net_contribution_pct": -12.363
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 6.0898,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -12.8326,
+          "max_drawdown_improvement_pct": -2.8793,
+          "premium_paid": 60292.29,
+          "payoff_received": 5823.1,
+          "net_contribution_amount": -129162.17,
+          "net_contribution_pct": -19.725
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -21.2027,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -26.8037,
+          "max_drawdown_improvement_pct": -2.1911,
+          "premium_paid": 64600.03,
+          "payoff_received": 71449.83,
+          "net_contribution_amount": -120599.69,
+          "net_contribution_pct": -15.88
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 100,
+      "n_rejected": 134,
+      "delta_cash_benchmark": {
+        "full": {
+          "label": "full",
+          "n_days": 1701,
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -1.556,
+            "annualized_return_pct": -0.2321,
+            "volatility_pct": 20.3922,
+            "sharpe_ratio": -0.134,
+            "max_drawdown_pct": -51.5625,
+            "calmar_ratio": -0.0045,
+            "cvar95_pct": -3.0301
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.3271,
+            "max_drawdown_improvement_pct": -0.2604,
+            "cvar95_improvement_pct": 0.1529,
+            "sharpe_diff": -0.0239,
+            "net_contribution_amount": -13433.4,
+            "net_contribution_pct": -2.1992
+          },
+          "downside_capture_pct": 93.01,
+          "upside_capture_pct": 92.64,
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "avg_delta_ratio_pct": 13.7,
+        "hedged_day_ratio_pct": 58.61
+      },
+      "description": "5% OTM / Delta40% / 预算1%",
+      "params": {
+        "protection_pct": 5.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A2_delta20": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -7.22,
+        "annualized_return_pct": -1.1041,
+        "volatility_pct": 21.8365,
+        "sharpe_ratio": -0.165,
+        "max_drawdown_pct": -53.5371,
+        "calmar_ratio": -0.0206,
+        "cvar95_pct": -3.1813
+      },
+      "delta": {
+        "annualized_return_diff_pct": -1.1991,
+        "max_drawdown_improvement_pct": -2.235,
+        "cvar95_improvement_pct": 0.0017,
+        "sharpe_diff": -0.0549,
+        "net_contribution_amount": -48031.15,
+        "net_contribution_pct": -7.8632
+      },
+      "tail_capture": {
+        "downside_capture_pct": 99.71,
+        "upside_capture_pct": 98.3
+      },
+      "option_stats": {
+        "premium_paid_total": 126605.0,
+        "cost_paid_total": 542.19,
+        "payoff_total": 73306.33,
+        "n_settlements": 102,
+        "n_hits": 15,
+        "hit_rate_pct": 14.71,
+        "annualized_cost_pct": 3.086,
+        "premium_to_payoff_ratio": 0.579,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.02,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.67,
+        "n_opened_legs": 105,
+        "n_no_contract_legs": 135,
+        "n_budget_limited_legs": 5,
+        "excluded_mv_total": 10606577.19,
+        "n_excluded_rows": 333,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 9.07,
+        "mtm_iv_hit_days": 1966,
+        "mtm_iv_fallback_days": 3,
+        "mtm_iv_fallback_pct": 0.15,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -7.22,
+            "annualized_return_pct": -1.1041,
+            "volatility_pct": 21.8365,
+            "sharpe_ratio": -0.165,
+            "max_drawdown_pct": -53.5371,
+            "calmar_ratio": -0.0206,
+            "cvar95_pct": -3.1813
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.1991,
+            "max_drawdown_improvement_pct": -2.235,
+            "cvar95_improvement_pct": 0.0017,
+            "sharpe_diff": -0.0549,
+            "net_contribution_amount": -48031.15,
+            "net_contribution_pct": -7.8632
+          },
+          "option_stats": {
+            "premium_paid_total": 126605.0,
+            "cost_paid_total": 542.19,
+            "payoff_total": 73306.33,
+            "n_settlements": 102,
+            "n_hits": 15,
+            "hit_rate_pct": 14.71,
+            "annualized_cost_pct": 3.086,
+            "premium_to_payoff_ratio": 0.579,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 53.9663,
+            "annualized_return_pct": 24.682,
+            "volatility_pct": 25.7717,
+            "sharpe_ratio": 0.8607,
+            "max_drawdown_pct": -22.3101,
+            "calmar_ratio": 1.1063,
+            "cvar95_pct": -3.8318
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.2801,
+            "max_drawdown_improvement_pct": -0.0837,
+            "cvar95_improvement_pct": -0.0075,
+            "sharpe_diff": -0.0123,
+            "net_contribution_amount": -4138.0,
+            "net_contribution_pct": -0.6774
+          },
+          "option_stats": {
+            "premium_paid_total": 4128.0,
+            "cost_paid_total": 10.0,
+            "payoff_total": 0.0,
+            "n_settlements": 2,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 0.347,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -38.6169,
+            "annualized_return_pct": -9.6798,
+            "volatility_pct": 19.9835,
+            "sharpe_ratio": -0.6095,
+            "max_drawdown_pct": -44.7115,
+            "calmar_ratio": -0.2165,
+            "cvar95_pct": -2.787
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.4602,
+            "max_drawdown_improvement_pct": -2.6183,
+            "cvar95_improvement_pct": 0.0132,
+            "sharpe_diff": -0.074,
+            "net_contribution_amount": -48031.15,
+            "net_contribution_pct": -5.1791
+          },
+          "option_stats": {
+            "premium_paid_total": 122477.0,
+            "cost_paid_total": 532.19,
+            "payoff_total": 73306.33,
+            "n_settlements": 100,
+            "n_hits": 15,
+            "hit_rate_pct": 15.0,
+            "annualized_cost_pct": 2.769,
+            "premium_to_payoff_ratio": 0.599,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 51.9035,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.924,
+          "max_drawdown_improvement_pct": -0.0358,
+          "premium_paid": 4138.0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -3581.24,
+          "net_contribution_pct": -0.565
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.449,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.3101,
+          "max_drawdown_improvement_pct": -0.0837,
+          "premium_paid": 0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -4138.0,
+          "net_contribution_pct": -0.423
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.6498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -30.5242,
+          "max_drawdown_improvement_pct": -0.5412,
+          "premium_paid": 7695.56,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -10495.33,
+          "net_contribution_pct": -1.132
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -10.2732,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -18.5849,
+          "max_drawdown_improvement_pct": -1.2544,
+          "premium_paid": 11139.0,
+          "payoff_received": 2221.58,
+          "net_contribution_amount": -20402.28,
+          "net_contribution_pct": -2.908
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 2.5094,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -16.9258,
+          "max_drawdown_improvement_pct": -1.514,
+          "premium_paid": 25886.66,
+          "payoff_received": 1852.78,
+          "net_contribution_amount": -44261.44,
+          "net_contribution_pct": -6.972
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 9.4221,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -11.3489,
+          "max_drawdown_improvement_pct": -1.3956,
+          "premium_paid": 34476.88,
+          "payoff_received": 3427.9,
+          "net_contribution_amount": -73273.86,
+          "net_contribution_pct": -11.19
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -17.2053,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -22.5088,
+          "max_drawdown_improvement_pct": 2.1038,
+          "premium_paid": 43811.09,
+          "payoff_received": 65804.07,
+          "net_contribution_amount": -48031.15,
+          "net_contribution_pct": -6.325
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 105,
+      "n_rejected": 134,
+      "description": "5% OTM / Delta20% / 预算1%",
+      "params": {
+        "protection_pct": 5.0,
+        "target_delta_ratio": 20.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A3_prot3_d80": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -12.8819,
+        "annualized_return_pct": -2.0223,
+        "volatility_pct": 21.389,
+        "sharpe_ratio": -0.2114,
+        "max_drawdown_pct": -53.6275,
+        "calmar_ratio": -0.0377,
+        "cvar95_pct": -3.1113
+      },
+      "delta": {
+        "annualized_return_diff_pct": -2.1173,
+        "max_drawdown_improvement_pct": -2.3254,
+        "cvar95_improvement_pct": 0.0717,
+        "sharpe_diff": -0.1013,
+        "net_contribution_amount": -82616.22,
+        "net_contribution_pct": -13.5251
+      },
+      "tail_capture": {
+        "downside_capture_pct": 97.63,
+        "upside_capture_pct": 95.58
+      },
+      "option_stats": {
+        "premium_paid_total": 200155.0,
+        "cost_paid_total": 491.74,
+        "payoff_total": 111239.46,
+        "n_settlements": 63,
+        "n_hits": 17,
+        "hit_rate_pct": 26.98,
+        "annualized_cost_pct": 4.869,
+        "premium_to_payoff_ratio": 0.556,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.26,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.93,
+        "n_opened_legs": 64,
+        "n_no_contract_legs": 176,
+        "n_budget_limited_legs": 34,
+        "excluded_mv_total": 10452872.79,
+        "n_excluded_rows": 332,
+        "n_open_at_end": 1,
+        "avg_rounding_loss_pct": 23.73,
+        "mtm_iv_hit_days": 1205,
+        "mtm_iv_fallback_days": 1,
+        "mtm_iv_fallback_pct": 0.08,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -12.8819,
+            "annualized_return_pct": -2.0223,
+            "volatility_pct": 21.389,
+            "sharpe_ratio": -0.2114,
+            "max_drawdown_pct": -53.6275,
+            "calmar_ratio": -0.0377,
+            "cvar95_pct": -3.1113
+          },
+          "delta": {
+            "annualized_return_diff_pct": -2.1173,
+            "max_drawdown_improvement_pct": -2.3254,
+            "cvar95_improvement_pct": 0.0717,
+            "sharpe_diff": -0.1013,
+            "net_contribution_amount": -82616.22,
+            "net_contribution_pct": -13.5251
+          },
+          "option_stats": {
+            "premium_paid_total": 200155.0,
+            "cost_paid_total": 491.74,
+            "payoff_total": 111239.46,
+            "n_settlements": 63,
+            "n_hits": 17,
+            "hit_rate_pct": 26.98,
+            "annualized_cost_pct": 4.869,
+            "premium_to_payoff_ratio": 0.556,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -42.62,
+            "annualized_return_pct": -10.9415,
+            "volatility_pct": 19.3088,
+            "sharpe_ratio": -0.6961,
+            "max_drawdown_pct": -44.8583,
+            "calmar_ratio": -0.2439,
+            "cvar95_pct": -2.675
+          },
+          "delta": {
+            "annualized_return_diff_pct": -2.7219,
+            "max_drawdown_improvement_pct": -2.7651,
+            "cvar95_improvement_pct": 0.1252,
+            "sharpe_diff": -0.1606,
+            "net_contribution_amount": -82616.22,
+            "net_contribution_pct": -8.9083
+          },
+          "option_stats": {
+            "premium_paid_total": 200155.0,
+            "cost_paid_total": 491.74,
+            "payoff_total": 111239.46,
+            "n_settlements": 63,
+            "n_hits": 17,
+            "hit_rate_pct": 26.98,
+            "annualized_cost_pct": 4.517,
+            "premium_to_payoff_ratio": 0.556,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.6797,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 10195.16,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -7695.94,
+          "net_contribution_pct": -0.83
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -10.3167,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -18.5318,
+          "max_drawdown_improvement_pct": -1.2013,
+          "premium_paid": 16829.6,
+          "payoff_received": 8176.7,
+          "net_contribution_amount": -18382.66,
+          "net_contribution_pct": -2.62
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 1.6407,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -17.0658,
+          "max_drawdown_improvement_pct": -1.654,
+          "premium_paid": 40633.35,
+          "payoff_received": 9228.49,
+          "net_contribution_amount": -47409.47,
+          "net_contribution_pct": -7.467
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 5.9263,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -12.4739,
+          "max_drawdown_improvement_pct": -2.5206,
+          "premium_paid": 65095.42,
+          "payoff_received": 12523.83,
+          "net_contribution_amount": -96441.95,
+          "net_contribution_pct": -14.728
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -19.2556,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -24.7789,
+          "max_drawdown_improvement_pct": -0.1663,
+          "premium_paid": 67893.21,
+          "payoff_received": 81310.44,
+          "net_contribution_amount": -82616.22,
+          "net_contribution_pct": -10.879
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 64,
+      "n_rejected": 154,
+      "description": "3% OTM / Delta80% / 预算1%",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 80.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A4_prot3_d40": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -9.606,
+        "annualized_return_pct": -1.485,
+        "volatility_pct": 21.4307,
+        "sharpe_ratio": -0.186,
+        "max_drawdown_pct": -52.653,
+        "calmar_ratio": -0.0282,
+        "cvar95_pct": -3.1366
+      },
+      "delta": {
+        "annualized_return_diff_pct": -1.58,
+        "max_drawdown_improvement_pct": -1.3509,
+        "cvar95_improvement_pct": 0.0464,
+        "sharpe_diff": -0.0759,
+        "net_contribution_amount": -62605.85,
+        "net_contribution_pct": -10.2492
+      },
+      "tail_capture": {
+        "downside_capture_pct": 98.14,
+        "upside_capture_pct": 96.53
+      },
+      "option_stats": {
+        "premium_paid_total": 163012.0,
+        "cost_paid_total": 470.37,
+        "payoff_total": 94552.34,
+        "n_settlements": 74,
+        "n_hits": 21,
+        "hit_rate_pct": 28.38,
+        "annualized_cost_pct": 3.967,
+        "premium_to_payoff_ratio": 0.58,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.26,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.93,
+        "n_opened_legs": 76,
+        "n_no_contract_legs": 164,
+        "n_budget_limited_legs": 35,
+        "excluded_mv_total": 10452872.79,
+        "n_excluded_rows": 332,
+        "n_open_at_end": 2,
+        "avg_rounding_loss_pct": 14.75,
+        "mtm_iv_hit_days": 1426,
+        "mtm_iv_fallback_days": 1,
+        "mtm_iv_fallback_pct": 0.07,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -9.606,
+            "annualized_return_pct": -1.485,
+            "volatility_pct": 21.4307,
+            "sharpe_ratio": -0.186,
+            "max_drawdown_pct": -52.653,
+            "calmar_ratio": -0.0282,
+            "cvar95_pct": -3.1366
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.58,
+            "max_drawdown_improvement_pct": -1.3509,
+            "cvar95_improvement_pct": 0.0464,
+            "sharpe_diff": -0.0759,
+            "net_contribution_amount": -62605.85,
+            "net_contribution_pct": -10.2492
+          },
+          "option_stats": {
+            "premium_paid_total": 163012.0,
+            "cost_paid_total": 470.37,
+            "payoff_total": 94552.34,
+            "n_settlements": 74,
+            "n_hits": 21,
+            "hit_rate_pct": 28.38,
+            "annualized_cost_pct": 3.967,
+            "premium_to_payoff_ratio": 0.58,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -40.4623,
+            "annualized_return_pct": -10.2531,
+            "volatility_pct": 19.3754,
+            "sharpe_ratio": -0.6582,
+            "max_drawdown_pct": -43.6995,
+            "calmar_ratio": -0.2346,
+            "cvar95_pct": -2.7173
+          },
+          "delta": {
+            "annualized_return_diff_pct": -2.0335,
+            "max_drawdown_improvement_pct": -1.6063,
+            "cvar95_improvement_pct": 0.0829,
+            "sharpe_diff": -0.1227,
+            "net_contribution_amount": -62605.85,
+            "net_contribution_pct": -6.7506
+          },
+          "option_stats": {
+            "premium_paid_total": 163012.0,
+            "cost_paid_total": 470.37,
+            "payoff_total": 94552.34,
+            "n_settlements": 74,
+            "n_hits": 21,
+            "hit_rate_pct": 28.38,
+            "annualized_cost_pct": 3.68,
+            "premium_to_payoff_ratio": 0.58,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.3963,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 7300.78,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -5068.26,
+          "net_contribution_pct": -0.546
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.6639,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.9699,
+          "max_drawdown_improvement_pct": -0.6394,
+          "premium_paid": 8796.0,
+          "payoff_received": 4520.35,
+          "net_contribution_amount": -11343.73,
+          "net_contribution_pct": -1.617
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 2.5738,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -16.2704,
+          "max_drawdown_improvement_pct": -0.8586,
+          "premium_paid": 29566.27,
+          "payoff_received": 5222.59,
+          "net_contribution_amount": -34498.38,
+          "net_contribution_pct": -5.434
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 6.9814,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -12.0211,
+          "max_drawdown_improvement_pct": -2.0678,
+          "premium_paid": 54702.64,
+          "payoff_received": 8051.04,
+          "net_contribution_amount": -77373.28,
+          "net_contribution_pct": -11.816
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -18.6622,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -24.0327,
+          "max_drawdown_improvement_pct": 0.5799,
+          "premium_paid": 63116.68,
+          "payoff_received": 76758.36,
+          "net_contribution_amount": -62605.85,
+          "net_contribution_pct": -8.244
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 76,
+      "n_rejected": 154,
+      "delta_cash_benchmark": {
+        "full": {
+          "label": "full",
+          "n_days": 1701,
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -0.5485,
+            "annualized_return_pct": -0.0814,
+            "volatility_pct": 20.781,
+            "sharpe_ratio": -0.1242,
+            "max_drawdown_pct": -52.0919,
+            "calmar_ratio": -0.0016,
+            "cvar95_pct": -3.0631
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.1764,
+            "max_drawdown_improvement_pct": -0.7898,
+            "cvar95_improvement_pct": 0.1199,
+            "sharpe_diff": -0.0141,
+            "net_contribution_amount": -7279.25,
+            "net_contribution_pct": -1.1917
+          },
+          "downside_capture_pct": 95.06,
+          "upside_capture_pct": 94.84,
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "avg_delta_ratio_pct": 11.15,
+        "hedged_day_ratio_pct": 50.38
+      },
+      "description": "3% OTM / Delta40% / 预算1%",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A5_prot2_d40": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -3.2124,
+        "annualized_return_pct": -0.4826,
+        "volatility_pct": 21.3706,
+        "sharpe_ratio": -0.1396,
+        "max_drawdown_pct": -51.7408,
+        "calmar_ratio": -0.0093,
+        "cvar95_pct": -3.1054
+      },
+      "delta": {
+        "annualized_return_diff_pct": -0.5776,
+        "max_drawdown_improvement_pct": -0.4387,
+        "cvar95_improvement_pct": 0.0776,
+        "sharpe_diff": -0.0295,
+        "net_contribution_amount": -23551.16,
+        "net_contribution_pct": -3.8556
+      },
+      "tail_capture": {
+        "downside_capture_pct": 97.65,
+        "upside_capture_pct": 96.83
+      },
+      "option_stats": {
+        "premium_paid_total": 150018.0,
+        "cost_paid_total": 424.8,
+        "payoff_total": 120567.45,
+        "n_settlements": 66,
+        "n_hits": 23,
+        "hit_rate_pct": 34.85,
+        "annualized_cost_pct": 3.651,
+        "premium_to_payoff_ratio": 0.804,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.27,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.93,
+        "n_opened_legs": 68,
+        "n_no_contract_legs": 172,
+        "n_budget_limited_legs": 31,
+        "excluded_mv_total": 10452758.59,
+        "n_excluded_rows": 332,
+        "n_open_at_end": 2,
+        "avg_rounding_loss_pct": 14.87,
+        "mtm_iv_hit_days": 1271,
+        "mtm_iv_fallback_days": 1,
+        "mtm_iv_fallback_pct": 0.08,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -3.2124,
+            "annualized_return_pct": -0.4826,
+            "volatility_pct": 21.3706,
+            "sharpe_ratio": -0.1396,
+            "max_drawdown_pct": -51.7408,
+            "calmar_ratio": -0.0093,
+            "cvar95_pct": -3.1054
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.5776,
+            "max_drawdown_improvement_pct": -0.4387,
+            "cvar95_improvement_pct": 0.0776,
+            "sharpe_diff": -0.0295,
+            "net_contribution_amount": -23551.16,
+            "net_contribution_pct": -3.8556
+          },
+          "option_stats": {
+            "premium_paid_total": 150018.0,
+            "cost_paid_total": 424.8,
+            "payoff_total": 120567.45,
+            "n_settlements": 66,
+            "n_hits": 23,
+            "hit_rate_pct": 34.85,
+            "annualized_cost_pct": 3.651,
+            "premium_to_payoff_ratio": 0.804,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -36.2511,
+            "annualized_return_pct": -8.9644,
+            "volatility_pct": 19.2844,
+            "sharpe_ratio": -0.5945,
+            "max_drawdown_pct": -42.6149,
+            "calmar_ratio": -0.2104,
+            "cvar95_pct": -2.6651
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.7448,
+            "max_drawdown_improvement_pct": -0.5217,
+            "cvar95_improvement_pct": 0.1351,
+            "sharpe_diff": -0.059,
+            "net_contribution_amount": -23551.16,
+            "net_contribution_pct": -2.5395
+          },
+          "option_stats": {
+            "premium_paid_total": 150018.0,
+            "cost_paid_total": 424.8,
+            "payoff_total": 120567.45,
+            "n_settlements": 66,
+            "n_hits": 23,
+            "hit_rate_pct": 34.85,
+            "annualized_cost_pct": 3.387,
+            "premium_to_payoff_ratio": 0.804,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.369,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 7223.78,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -4814.64,
+          "net_contribution_pct": -0.519
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.0481,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3833,
+          "max_drawdown_improvement_pct": -0.0528,
+          "premium_paid": 6615.0,
+          "payoff_received": 6706.92,
+          "net_contribution_amount": -6899.16,
+          "net_contribution_pct": -0.983
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 3.6393,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.2614,
+          "max_drawdown_improvement_pct": 0.1504,
+          "premium_paid": 24591.08,
+          "payoff_received": 7053.09,
+          "net_contribution_amount": -23248.11,
+          "net_contribution_pct": -3.662
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 7.5403,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -11.4415,
+          "max_drawdown_improvement_pct": -1.4882,
+          "premium_paid": 49678.71,
+          "payoff_received": 7468.09,
+          "net_contribution_amount": -61801.42,
+          "net_contribution_pct": -9.438
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -14.8839,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -20.6494,
+          "max_drawdown_improvement_pct": 3.9632,
+          "premium_paid": 62334.23,
+          "payoff_received": 99339.35,
+          "net_contribution_amount": -23551.16,
+          "net_contribution_pct": -3.101
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 68,
+      "n_rejected": 162,
+      "description": "2% OTM / Delta40% / 预算1%",
+      "params": {
+        "protection_pct": 2.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A6_prot3_d40_b05": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -6.0752,
+        "annualized_return_pct": -0.9242,
+        "volatility_pct": 21.5188,
+        "sharpe_ratio": -0.1591,
+        "max_drawdown_pct": -52.2238,
+        "calmar_ratio": -0.0177,
+        "cvar95_pct": -3.1394
+      },
+      "delta": {
+        "annualized_return_diff_pct": -1.0192,
+        "max_drawdown_improvement_pct": -0.9217,
+        "cvar95_improvement_pct": 0.0436,
+        "sharpe_diff": -0.049,
+        "net_contribution_amount": -41038.52,
+        "net_contribution_pct": -6.7184
+      },
+      "tail_capture": {
+        "downside_capture_pct": 98.92,
+        "upside_capture_pct": 97.94
+      },
+      "option_stats": {
+        "premium_paid_total": 97527.0,
+        "cost_paid_total": 318.28,
+        "payoff_total": 53411.23,
+        "n_settlements": 58,
+        "n_hits": 14,
+        "hit_rate_pct": 24.14,
+        "annualized_cost_pct": 2.374,
+        "premium_to_payoff_ratio": 0.548,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.26,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.93,
+        "n_opened_legs": 59,
+        "n_no_contract_legs": 181,
+        "n_budget_limited_legs": 29,
+        "excluded_mv_total": 10452872.79,
+        "n_excluded_rows": 332,
+        "n_open_at_end": 1,
+        "avg_rounding_loss_pct": 18.63,
+        "mtm_iv_hit_days": 1101,
+        "mtm_iv_fallback_days": 1,
+        "mtm_iv_fallback_pct": 0.09,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -6.0752,
+            "annualized_return_pct": -0.9242,
+            "volatility_pct": 21.5188,
+            "sharpe_ratio": -0.1591,
+            "max_drawdown_pct": -52.2238,
+            "calmar_ratio": -0.0177,
+            "cvar95_pct": -3.1394
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.0192,
+            "max_drawdown_improvement_pct": -0.9217,
+            "cvar95_improvement_pct": 0.0436,
+            "sharpe_diff": -0.049,
+            "net_contribution_amount": -41038.52,
+            "net_contribution_pct": -6.7184
+          },
+          "option_stats": {
+            "premium_paid_total": 97527.0,
+            "cost_paid_total": 318.28,
+            "payoff_total": 53411.23,
+            "n_settlements": 58,
+            "n_hits": 14,
+            "hit_rate_pct": 24.14,
+            "annualized_cost_pct": 2.374,
+            "premium_to_payoff_ratio": 0.548,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -38.1368,
+            "annualized_return_pct": -9.5328,
+            "volatility_pct": 19.514,
+            "sharpe_ratio": -0.6166,
+            "max_drawdown_pct": -43.1893,
+            "calmar_ratio": -0.2207,
+            "cvar95_pct": -2.7279
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.3132,
+            "max_drawdown_improvement_pct": -1.0961,
+            "cvar95_improvement_pct": 0.0723,
+            "sharpe_diff": -0.0811,
+            "net_contribution_amount": -41038.52,
+            "net_contribution_pct": -4.4251
+          },
+          "option_stats": {
+            "premium_paid_total": 97527.0,
+            "cost_paid_total": 318.28,
+            "payoff_total": 53411.23,
+            "n_settlements": 58,
+            "n_hits": 14,
+            "hit_rate_pct": 24.14,
+            "annualized_cost_pct": 2.203,
+            "premium_to_payoff_ratio": 0.548,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.2652,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 5102.0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -3852.39,
+          "net_contribution_pct": -0.415
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.5323,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.9169,
+          "max_drawdown_improvement_pct": -0.5864,
+          "premium_paid": 8796.0,
+          "payoff_received": 4520.35,
+          "net_contribution_amount": -9144.95,
+          "net_contribution_pct": -1.304
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 4.0175,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.8084,
+          "max_drawdown_improvement_pct": -0.3966,
+          "premium_paid": 19724.64,
+          "payoff_received": 4472.01,
+          "net_contribution_amount": -23208.55,
+          "net_contribution_pct": -3.656
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 9.9277,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -10.8713,
+          "max_drawdown_improvement_pct": -0.918,
+          "premium_paid": 31920.39,
+          "payoff_received": 6472.04,
+          "net_contribution_amount": -46653.89,
+          "net_contribution_pct": -7.125
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -19.2709,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -24.7919,
+          "max_drawdown_improvement_pct": -0.1793,
+          "premium_paid": 32302.25,
+          "payoff_received": 37946.83,
+          "net_contribution_amount": -41038.52,
+          "net_contribution_pct": -5.404
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 59,
+      "n_rejected": 154,
+      "description": "3% OTM / Delta40% / 预算0.5%",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 0.5,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A7_prot3_d40_dd10": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -12.9342,
+        "annualized_return_pct": -2.031,
+        "volatility_pct": 21.7111,
+        "sharpe_ratio": -0.2087,
+        "max_drawdown_pct": -54.1421,
+        "calmar_ratio": -0.0375,
+        "cvar95_pct": -3.1693
+      },
+      "delta": {
+        "annualized_return_diff_pct": -2.126,
+        "max_drawdown_improvement_pct": -2.84,
+        "cvar95_improvement_pct": 0.0137,
+        "sharpe_diff": -0.0986,
+        "net_contribution_amount": -82935.66,
+        "net_contribution_pct": -13.5774
+      },
+      "tail_capture": {
+        "downside_capture_pct": 99.88,
+        "upside_capture_pct": 97.84
+      },
+      "option_stats": {
+        "premium_paid_total": 183299.0,
+        "cost_paid_total": 513.18,
+        "payoff_total": 94552.34,
+        "n_settlements": 79,
+        "n_hits": 21,
+        "hit_rate_pct": 26.58,
+        "annualized_cost_pct": 4.461,
+        "premium_to_payoff_ratio": 0.516,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 83,
+        "avg_coverage_pct": 74.1,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.77,
+        "n_opened_legs": 81,
+        "n_no_contract_legs": 159,
+        "n_budget_limited_legs": 36,
+        "excluded_mv_total": 10197112.79,
+        "n_excluded_rows": 330,
+        "n_open_at_end": 2,
+        "avg_rounding_loss_pct": 14.32,
+        "mtm_iv_hit_days": 1517,
+        "mtm_iv_fallback_days": 1,
+        "mtm_iv_fallback_pct": 0.07,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -12.9342,
+            "annualized_return_pct": -2.031,
+            "volatility_pct": 21.7111,
+            "sharpe_ratio": -0.2087,
+            "max_drawdown_pct": -54.1421,
+            "calmar_ratio": -0.0375,
+            "cvar95_pct": -3.1693
+          },
+          "delta": {
+            "annualized_return_diff_pct": -2.126,
+            "max_drawdown_improvement_pct": -2.84,
+            "cvar95_improvement_pct": 0.0137,
+            "sharpe_diff": -0.0986,
+            "net_contribution_amount": -82935.66,
+            "net_contribution_pct": -13.5774
+          },
+          "option_stats": {
+            "premium_paid_total": 183299.0,
+            "cost_paid_total": 513.18,
+            "payoff_total": 94552.34,
+            "n_settlements": 79,
+            "n_hits": 21,
+            "hit_rate_pct": 26.58,
+            "annualized_cost_pct": 4.461,
+            "premium_to_payoff_ratio": 0.516,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 53.2487,
+            "annualized_return_pct": 24.3846,
+            "volatility_pct": 25.8544,
+            "sharpe_ratio": 0.8465,
+            "max_drawdown_pct": -22.3994,
+            "calmar_ratio": 1.0886,
+            "cvar95_pct": -3.8529
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.5775,
+            "max_drawdown_improvement_pct": -0.173,
+            "cvar95_improvement_pct": -0.0286,
+            "sharpe_diff": -0.0265,
+            "net_contribution_amount": -8521.01,
+            "net_contribution_pct": -1.395
+          },
+          "option_stats": {
+            "premium_paid_total": 8504.0,
+            "cost_paid_total": 17.01,
+            "payoff_total": 0.0,
+            "n_settlements": 2,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 0.715,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -42.1226,
+            "annualized_return_pct": -10.781,
+            "volatility_pct": 19.7441,
+            "sharpe_ratio": -0.6727,
+            "max_drawdown_pct": -45.3899,
+            "calmar_ratio": -0.2375,
+            "cvar95_pct": -2.7545
+          },
+          "delta": {
+            "annualized_return_diff_pct": -2.5614,
+            "max_drawdown_improvement_pct": -3.2967,
+            "cvar95_improvement_pct": 0.0457,
+            "sharpe_diff": -0.1372,
+            "net_contribution_amount": -82935.66,
+            "net_contribution_pct": -8.9427
+          },
+          "option_stats": {
+            "premium_paid_total": 174795.0,
+            "cost_paid_total": 496.17,
+            "payoff_total": 94552.34,
+            "n_settlements": 77,
+            "n_hits": 21,
+            "hit_rate_pct": 27.27,
+            "annualized_cost_pct": 3.946,
+            "premium_to_payoff_ratio": 0.541,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 51.238,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.9835,
+          "max_drawdown_improvement_pct": -0.0953,
+          "premium_paid": 8521.01,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -7799.29,
+          "net_contribution_pct": -1.231
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.4729,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.3994,
+          "max_drawdown_improvement_pct": -0.173,
+          "premium_paid": 0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -8521.01,
+          "net_contribution_pct": -0.871
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -26.9169,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -31.1135,
+          "max_drawdown_improvement_pct": -1.1305,
+          "premium_paid": 19109.58,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -25398.07,
+          "net_contribution_pct": -2.739
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.9547,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -18.4723,
+          "max_drawdown_improvement_pct": -1.1418,
+          "premium_paid": 8796.0,
+          "payoff_received": 4520.35,
+          "net_contribution_amount": -31673.54,
+          "net_contribution_pct": -4.515
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 2.6606,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -16.8187,
+          "max_drawdown_improvement_pct": -1.4069,
+          "premium_paid": 29566.27,
+          "payoff_received": 5222.59,
+          "net_contribution_amount": -54828.19,
+          "net_contribution_pct": -8.636
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 7.2175,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -12.3631,
+          "max_drawdown_improvement_pct": -2.4098,
+          "premium_paid": 54702.64,
+          "payoff_received": 8051.04,
+          "net_contribution_amount": -97703.09,
+          "net_contribution_pct": -14.921
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -19.2383,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -24.7363,
+          "max_drawdown_improvement_pct": -0.1237,
+          "premium_paid": 63116.68,
+          "payoff_received": 76758.36,
+          "net_contribution_amount": -82935.66,
+          "net_contribution_pct": -10.921
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 81,
+      "n_rejected": 149,
+      "description": "3% OTM / Delta40% + 回撤10%才开仓",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "drawdown",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "A8_prot5_d40_dd10": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -22.4099,
+        "annualized_return_pct": -3.6892,
+        "volatility_pct": 22.5634,
+        "sharpe_ratio": -0.2743,
+        "max_drawdown_pct": -57.8652,
+        "calmar_ratio": -0.0638,
+        "cvar95_pct": -3.2944
+      },
+      "delta": {
+        "annualized_return_diff_pct": -3.7842,
+        "max_drawdown_improvement_pct": -6.5631,
+        "cvar95_improvement_pct": -0.1114,
+        "sharpe_diff": -0.1642,
+        "net_contribution_amount": -140816.4,
+        "net_contribution_pct": -23.0531
+      },
+      "tail_capture": {
+        "downside_capture_pct": 102.42,
+        "upside_capture_pct": 98.97
+      },
+      "option_stats": {
+        "premium_paid_total": 232844.0,
+        "cost_paid_total": 653.61,
+        "payoff_total": 86126.48,
+        "n_settlements": 102,
+        "n_hits": 12,
+        "hit_rate_pct": 11.76,
+        "annualized_cost_pct": 5.666,
+        "premium_to_payoff_ratio": 0.37,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 81,
+        "avg_coverage_pct": 74.18,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.77,
+        "n_opened_legs": 105,
+        "n_no_contract_legs": 130,
+        "n_budget_limited_legs": 30,
+        "excluded_mv_total": 10199402.39,
+        "n_excluded_rows": 328,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 9.31,
+        "mtm_iv_hit_days": 1939,
+        "mtm_iv_fallback_days": 3,
+        "mtm_iv_fallback_pct": 0.15,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -22.4099,
+            "annualized_return_pct": -3.6892,
+            "volatility_pct": 22.5634,
+            "sharpe_ratio": -0.2743,
+            "max_drawdown_pct": -57.8652,
+            "calmar_ratio": -0.0638,
+            "cvar95_pct": -3.2944
+          },
+          "delta": {
+            "annualized_return_diff_pct": -3.7842,
+            "max_drawdown_improvement_pct": -6.5631,
+            "cvar95_improvement_pct": -0.1114,
+            "sharpe_diff": -0.1642,
+            "net_contribution_amount": -140816.4,
+            "net_contribution_pct": -23.0531
+          },
+          "option_stats": {
+            "premium_paid_total": 232844.0,
+            "cost_paid_total": 653.61,
+            "payoff_total": 86126.48,
+            "n_settlements": 102,
+            "n_hits": 12,
+            "hit_rate_pct": 11.76,
+            "annualized_cost_pct": 5.666,
+            "premium_to_payoff_ratio": 0.37,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 52.097,
+            "annualized_return_pct": 23.9059,
+            "volatility_pct": 25.7639,
+            "sharpe_ratio": 0.8309,
+            "max_drawdown_pct": -22.4151,
+            "calmar_ratio": 1.0665,
+            "cvar95_pct": -3.8421
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.0562,
+            "max_drawdown_improvement_pct": -0.1887,
+            "cvar95_improvement_pct": -0.0178,
+            "sharpe_diff": -0.0421,
+            "net_contribution_amount": -15556.4,
+            "net_contribution_pct": -2.5467
+          },
+          "option_stats": {
+            "premium_paid_total": 15522.0,
+            "cost_paid_total": 34.4,
+            "payoff_total": 0.0,
+            "n_settlements": 4,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 1.304,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -48.0237,
+            "annualized_return_pct": -12.7603,
+            "volatility_pct": 21.0892,
+            "sharpe_ratio": -0.7236,
+            "max_drawdown_pct": -49.4717,
+            "calmar_ratio": -0.2579,
+            "cvar95_pct": -2.9584
+          },
+          "delta": {
+            "annualized_return_diff_pct": -4.5407,
+            "max_drawdown_improvement_pct": -7.3785,
+            "cvar95_improvement_pct": -0.1582,
+            "sharpe_diff": -0.1881,
+            "net_contribution_amount": -140816.4,
+            "net_contribution_pct": -15.1838
+          },
+          "option_stats": {
+            "premium_paid_total": 217322.0,
+            "cost_paid_total": 619.21,
+            "payoff_total": 86126.48,
+            "n_settlements": 98,
+            "n_hits": 12,
+            "hit_rate_pct": 12.24,
+            "annualized_cost_pct": 4.906,
+            "premium_to_payoff_ratio": 0.396,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 51.0913,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -16.0078,
+          "max_drawdown_improvement_pct": -0.1196,
+          "premium_paid": 9285.88,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -8729.12,
+          "net_contribution_pct": -1.377
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -4.1145,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.4151,
+          "max_drawdown_improvement_pct": -0.1887,
+          "premium_paid": 6270.52,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -15556.4,
+          "net_contribution_pct": -1.591
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -28.0086,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -32.7098,
+          "max_drawdown_improvement_pct": -2.7268,
+          "premium_paid": 27614.24,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -40494.18,
+          "net_contribution_pct": -4.366
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -12.1953,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -20.4358,
+          "max_drawdown_improvement_pct": -3.1053,
+          "premium_paid": 22546.7,
+          "payoff_received": 4530.39,
+          "net_contribution_amount": -60456.29,
+          "net_contribution_pct": -8.617
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 0.1798,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -19.7882,
+          "max_drawdown_improvement_pct": -4.3764,
+          "premium_paid": 42887.95,
+          "payoff_received": 4323.16,
+          "net_contribution_amount": -98704.89,
+          "net_contribution_pct": -15.547
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 6.3106,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -13.225,
+          "max_drawdown_improvement_pct": -3.2717,
+          "premium_paid": 60292.29,
+          "payoff_received": 5823.1,
+          "net_contribution_amount": -149378.88,
+          "net_contribution_pct": -22.813
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -21.9089,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -27.6464,
+          "max_drawdown_improvement_pct": -3.0338,
+          "premium_paid": 64600.03,
+          "payoff_received": 71449.83,
+          "net_contribution_amount": -140816.4,
+          "net_contribution_pct": -18.542
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": null,
+        "short_fail_count": 0,
+        "gate_reject_count": 0
+      },
+      "n_opened": 105,
+      "n_rejected": 124,
+      "description": "5% OTM / Delta40% + 回撤10%才开仓",
+      "params": {
+        "protection_pct": 5.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "drawdown",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "B1_spread5_15_d80": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -1.4796,
+        "annualized_return_pct": -0.2206,
+        "volatility_pct": 21.9284,
+        "sharpe_ratio": -0.1241,
+        "max_drawdown_pct": -51.1772,
+        "calmar_ratio": -0.0043,
+        "cvar95_pct": -3.1944
+      },
+      "delta": {
+        "annualized_return_diff_pct": -0.3156,
+        "max_drawdown_improvement_pct": 0.1249,
+        "cvar95_improvement_pct": -0.0114,
+        "sharpe_diff": -0.014,
+        "net_contribution_amount": -12967.0,
+        "net_contribution_pct": -2.1228
+      },
+      "tail_capture": {
+        "downside_capture_pct": 100.37,
+        "upside_capture_pct": 100.13
+      },
+      "option_stats": {
+        "premium_paid_total": 20011.0,
+        "cost_paid_total": 114.05,
+        "payoff_total": 7158.05,
+        "n_settlements": 10,
+        "n_hits": 2,
+        "hit_rate_pct": 20.0,
+        "annualized_cost_pct": 0.488,
+        "premium_to_payoff_ratio": 0.358,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.14,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.69,
+        "n_opened_legs": 10,
+        "n_no_contract_legs": 230,
+        "n_budget_limited_legs": 3,
+        "excluded_mv_total": 10574888.36,
+        "n_excluded_rows": 327,
+        "n_open_at_end": 0,
+        "avg_rounding_loss_pct": 18.55,
+        "mtm_iv_hit_days": 290,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -1.4796,
+            "annualized_return_pct": -0.2206,
+            "volatility_pct": 21.9284,
+            "sharpe_ratio": -0.1241,
+            "max_drawdown_pct": -51.1772,
+            "calmar_ratio": -0.0043,
+            "cvar95_pct": -3.1944
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.3156,
+            "max_drawdown_improvement_pct": 0.1249,
+            "cvar95_improvement_pct": -0.0114,
+            "sharpe_diff": -0.014,
+            "net_contribution_amount": -12967.0,
+            "net_contribution_pct": -2.1228
+          },
+          "option_stats": {
+            "premium_paid_total": 20011.0,
+            "cost_paid_total": 114.05,
+            "payoff_total": 7158.05,
+            "n_settlements": 10,
+            "n_hits": 2,
+            "hit_rate_pct": 20.0,
+            "annualized_cost_pct": 0.488,
+            "premium_to_payoff_ratio": 0.358,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 53.4321,
+            "annualized_return_pct": 24.4607,
+            "volatility_pct": 25.8096,
+            "sharpe_ratio": 0.8509,
+            "max_drawdown_pct": -22.3765,
+            "calmar_ratio": 1.0931,
+            "cvar95_pct": -3.8361
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.5014,
+            "max_drawdown_improvement_pct": -0.1501,
+            "cvar95_improvement_pct": -0.0118,
+            "sharpe_diff": -0.0221,
+            "net_contribution_amount": -7401.13,
+            "net_contribution_pct": -1.2116
+          },
+          "option_stats": {
+            "premium_paid_total": 7380.0,
+            "cost_paid_total": 21.13,
+            "payoff_total": 0.0,
+            "n_settlements": 1,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 0.621,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -34.5879,
+            "annualized_return_pct": -8.474,
+            "volatility_pct": 20.1078,
+            "sharpe_ratio": -0.5458,
+            "max_drawdown_pct": -41.8704,
+            "calmar_ratio": -0.2024,
+            "cvar95_pct": -2.8076
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.2544,
+            "max_drawdown_improvement_pct": 0.2228,
+            "cvar95_improvement_pct": -0.0074,
+            "sharpe_diff": -0.0103,
+            "net_contribution_amount": -12967.0,
+            "net_contribution_pct": -1.3982
+          },
+          "option_stats": {
+            "premium_paid_total": 12631.0,
+            "cost_paid_total": 92.92,
+            "payoff_total": 7158.05,
+            "n_settlements": 9,
+            "n_hits": 2,
+            "hit_rate_pct": 22.22,
+            "annualized_cost_pct": 0.286,
+            "premium_to_payoff_ratio": 0.567,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 51.3008,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -16.0069,
+          "max_drawdown_improvement_pct": -0.1187,
+          "premium_paid": 7401.13,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -7401.13,
+          "net_contribution_pct": -1.168
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.419,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.3765,
+          "max_drawdown_improvement_pct": -0.1501,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": -7401.13,
+          "net_contribution_pct": -0.757
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.0497,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -30.2242,
+          "max_drawdown_improvement_pct": -0.2412,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": -7401.13,
+          "net_contribution_pct": -0.798
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.6859,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3356,
+          "max_drawdown_improvement_pct": -0.0051,
+          "premium_paid": 2208.0,
+          "payoff_received": 3452.49,
+          "net_contribution_amount": -6156.64,
+          "net_contribution_pct": -0.878
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 6.6446,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -14.9393,
+          "max_drawdown_improvement_pct": 0.4725,
+          "premium_paid": 1196.0,
+          "payoff_received": 3705.56,
+          "net_contribution_amount": -3647.08,
+          "net_contribution_pct": -0.574
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 13.0102,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -10.0325,
+          "max_drawdown_improvement_pct": -0.0792,
+          "premium_paid": 2639.0,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -6286.08,
+          "net_contribution_pct": -0.96
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -20.0963,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -25.6539,
+          "max_drawdown_improvement_pct": -1.0413,
+          "premium_paid": 6680.92,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -12967.0,
+          "net_contribution_pct": -1.707
+        }
+      ],
+      "extension": {
+        "spread_width_pct": 15.0,
+        "gate": null,
+        "short_fail_count": 79,
+        "gate_reject_count": 0
+      },
+      "n_opened": 10,
+      "n_rejected": 210,
+      "delta_cash_benchmark": {
+        "full": {
+          "label": "full",
+          "n_days": 1701,
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 0.4364,
+            "annualized_return_pct": 0.0645,
+            "volatility_pct": 21.7432,
+            "sharpe_ratio": -0.112,
+            "max_drawdown_pct": -51.1354,
+            "calmar_ratio": 0.0013,
+            "cvar95_pct": -3.1677
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.0305,
+            "max_drawdown_improvement_pct": 0.1667,
+            "cvar95_improvement_pct": 0.0153,
+            "sharpe_diff": -0.0019,
+            "net_contribution_amount": -1263.44,
+            "net_contribution_pct": -0.2068
+          },
+          "downside_capture_pct": 99.56,
+          "upside_capture_pct": 99.53,
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "avg_delta_ratio_pct": 6.33,
+        "hedged_day_ratio_pct": 8.0
+      },
+      "description": "买5% OTM + 卖20% OTM / Delta80% / 预算1%",
+      "params": {
+        "protection_pct": 5.0,
+        "target_delta_ratio": 80.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "B2_spread5_10_d80": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -11.2062,
+        "annualized_return_pct": -1.7454,
+        "volatility_pct": 22.1499,
+        "sharpe_ratio": -0.1917,
+        "max_drawdown_pct": -53.7746,
+        "calmar_ratio": -0.0325,
+        "cvar95_pct": -3.192
+      },
+      "delta": {
+        "annualized_return_diff_pct": -1.8404,
+        "max_drawdown_improvement_pct": -2.4725,
+        "cvar95_improvement_pct": -0.009,
+        "sharpe_diff": -0.0816,
+        "net_contribution_amount": -72380.2,
+        "net_contribution_pct": -11.8494
+      },
+      "tail_capture": {
+        "downside_capture_pct": 101.82,
+        "upside_capture_pct": 100.36
+      },
+      "option_stats": {
+        "premium_paid_total": 109777.0,
+        "cost_paid_total": 523.15,
+        "payoff_total": 37919.97,
+        "n_settlements": 42,
+        "n_hits": 8,
+        "hit_rate_pct": 19.05,
+        "annualized_cost_pct": 2.677,
+        "premium_to_payoff_ratio": 0.345,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.16,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.77,
+        "n_opened_legs": 42,
+        "n_no_contract_legs": 198,
+        "n_budget_limited_legs": 21,
+        "excluded_mv_total": 10518430.71,
+        "n_excluded_rows": 328,
+        "n_open_at_end": 0,
+        "avg_rounding_loss_pct": 17.48,
+        "mtm_iv_hit_days": 1586,
+        "mtm_iv_fallback_days": 4,
+        "mtm_iv_fallback_pct": 0.25,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -11.2062,
+            "annualized_return_pct": -1.7454,
+            "volatility_pct": 22.1499,
+            "sharpe_ratio": -0.1917,
+            "max_drawdown_pct": -53.7746,
+            "calmar_ratio": -0.0325,
+            "cvar95_pct": -3.192
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.8404,
+            "max_drawdown_improvement_pct": -2.4725,
+            "cvar95_improvement_pct": -0.009,
+            "sharpe_diff": -0.0816,
+            "net_contribution_amount": -72380.2,
+            "net_contribution_pct": -11.8494
+          },
+          "option_stats": {
+            "premium_paid_total": 109777.0,
+            "cost_paid_total": 523.15,
+            "payoff_total": 37919.97,
+            "n_settlements": 42,
+            "n_hits": 8,
+            "hit_rate_pct": 19.05,
+            "annualized_cost_pct": 2.677,
+            "premium_to_payoff_ratio": 0.345,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 53.544,
+            "annualized_return_pct": 24.5071,
+            "volatility_pct": 25.7975,
+            "sharpe_ratio": 0.8531,
+            "max_drawdown_pct": -22.3626,
+            "calmar_ratio": 1.0959,
+            "cvar95_pct": -3.8337
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.455,
+            "max_drawdown_improvement_pct": -0.1362,
+            "cvar95_improvement_pct": -0.0094,
+            "sharpe_diff": -0.0199,
+            "net_contribution_amount": -6717.13,
+            "net_contribution_pct": -1.0997
+          },
+          "option_stats": {
+            "premium_paid_total": 6696.0,
+            "cost_paid_total": 21.13,
+            "payoff_total": 0.0,
+            "n_settlements": 1,
+            "n_hits": 0,
+            "hit_rate_pct": 0.0,
+            "annualized_cost_pct": 0.563,
+            "premium_to_payoff_ratio": 0.0,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -41.0896,
+            "annualized_return_pct": -10.4512,
+            "volatility_pct": 20.4492,
+            "sharpe_ratio": -0.6333,
+            "max_drawdown_pct": -44.9695,
+            "calmar_ratio": -0.2324,
+            "cvar95_pct": -2.8185
+          },
+          "delta": {
+            "annualized_return_diff_pct": -2.2316,
+            "max_drawdown_improvement_pct": -2.8763,
+            "cvar95_improvement_pct": -0.0183,
+            "sharpe_diff": -0.0978,
+            "net_contribution_amount": -72380.2,
+            "net_contribution_pct": -7.8046
+          },
+          "option_stats": {
+            "premium_paid_total": 103081.0,
+            "cost_paid_total": 502.02,
+            "payoff_total": 37919.97,
+            "n_settlements": 41,
+            "n_hits": 8,
+            "hit_rate_pct": 19.51,
+            "annualized_cost_pct": 2.332,
+            "premium_to_payoff_ratio": 0.368,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 51.4087,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.9959,
+          "max_drawdown_improvement_pct": -0.1077,
+          "premium_paid": 6717.13,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -6717.13,
+          "net_contribution_pct": -1.06
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.4166,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.3626,
+          "max_drawdown_improvement_pct": -0.1362,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": -6717.13,
+          "net_contribution_pct": -0.687
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -27.3563,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -31.6604,
+          "max_drawdown_improvement_pct": -1.6774,
+          "premium_paid": 22389.68,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -28124.65,
+          "net_contribution_pct": -3.033
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.5784,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -18.259,
+          "max_drawdown_improvement_pct": -0.9285,
+          "premium_paid": 11805.3,
+          "payoff_received": 8973.55,
+          "net_contribution_amount": -31613.63,
+          "net_contribution_pct": -4.506
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 3.1342,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -16.0246,
+          "max_drawdown_improvement_pct": -0.6128,
+          "premium_paid": 28100.95,
+          "payoff_received": 6175.94,
+          "net_contribution_amount": -51891.48,
+          "net_contribution_pct": -8.173
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 9.8087,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -11.099,
+          "max_drawdown_improvement_pct": -1.1457,
+          "premium_paid": 34347.09,
+          "payoff_received": 10610.9,
+          "net_contribution_amount": -77599.77,
+          "net_contribution_pct": -11.851
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -20.4528,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -26.5434,
+          "max_drawdown_improvement_pct": -1.9308,
+          "premium_paid": 6940.0,
+          "payoff_received": 12159.58,
+          "net_contribution_amount": -72380.2,
+          "net_contribution_pct": -9.531
+        }
+      ],
+      "extension": {
+        "spread_width_pct": 10.0,
+        "gate": null,
+        "short_fail_count": 43,
+        "gate_reject_count": 0
+      },
+      "n_opened": 42,
+      "n_rejected": 175,
+      "description": "买5% OTM + 卖15% OTM / Delta80% / 预算1%",
+      "params": {
+        "protection_pct": 5.0,
+        "target_delta_ratio": 80.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "B3_spread3_10_d80": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -8.2456,
+        "annualized_return_pct": -1.2668,
+        "volatility_pct": 21.7844,
+        "sharpe_ratio": -0.1729,
+        "max_drawdown_pct": -51.8959,
+        "calmar_ratio": -0.0244,
+        "cvar95_pct": -3.1833
+      },
+      "delta": {
+        "annualized_return_diff_pct": -1.3618,
+        "max_drawdown_improvement_pct": -0.5938,
+        "cvar95_improvement_pct": -0.0003,
+        "sharpe_diff": -0.0628,
+        "net_contribution_amount": -54295.72,
+        "net_contribution_pct": -8.8888
+      },
+      "tail_capture": {
+        "downside_capture_pct": 99.33,
+        "upside_capture_pct": 97.97
+      },
+      "option_stats": {
+        "premium_paid_total": 101735.0,
+        "cost_paid_total": 542.7,
+        "payoff_total": 47981.99,
+        "n_settlements": 46,
+        "n_hits": 14,
+        "hit_rate_pct": 30.43,
+        "annualized_cost_pct": 2.482,
+        "premium_to_payoff_ratio": 0.472,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.25,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.93,
+        "n_opened_legs": 46,
+        "n_no_contract_legs": 194,
+        "n_budget_limited_legs": 22,
+        "excluded_mv_total": 10522843.11,
+        "n_excluded_rows": 332,
+        "n_open_at_end": 0,
+        "avg_rounding_loss_pct": 28.28,
+        "mtm_iv_hit_days": 1748,
+        "mtm_iv_fallback_days": 4,
+        "mtm_iv_fallback_pct": 0.23,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -8.2456,
+            "annualized_return_pct": -1.2668,
+            "volatility_pct": 21.7844,
+            "sharpe_ratio": -0.1729,
+            "max_drawdown_pct": -51.8959,
+            "calmar_ratio": -0.0244,
+            "cvar95_pct": -3.1833
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.3618,
+            "max_drawdown_improvement_pct": -0.5938,
+            "cvar95_improvement_pct": -0.0003,
+            "sharpe_diff": -0.0628,
+            "net_contribution_amount": -54295.72,
+            "net_contribution_pct": -8.8888
+          },
+          "option_stats": {
+            "premium_paid_total": 101735.0,
+            "cost_paid_total": 542.7,
+            "payoff_total": 47981.99,
+            "n_settlements": 46,
+            "n_hits": 14,
+            "hit_rate_pct": 30.43,
+            "annualized_cost_pct": 2.482,
+            "premium_to_payoff_ratio": 0.472,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -39.5662,
+            "annualized_return_pct": -9.973,
+            "volatility_pct": 19.9241,
+            "sharpe_ratio": -0.626,
+            "max_drawdown_pct": -42.7993,
+            "calmar_ratio": -0.233,
+            "cvar95_pct": -2.7905
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.7534,
+            "max_drawdown_improvement_pct": -0.7061,
+            "cvar95_improvement_pct": 0.0097,
+            "sharpe_diff": -0.0905,
+            "net_contribution_amount": -54295.72,
+            "net_contribution_pct": -5.8546
+          },
+          "option_stats": {
+            "premium_paid_total": 101735.0,
+            "cost_paid_total": 542.7,
+            "payoff_total": 47981.99,
+            "n_settlements": 46,
+            "n_hits": 14,
+            "hit_rate_pct": 30.43,
+            "annualized_cost_pct": 2.303,
+            "premium_to_payoff_ratio": 0.472,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.5754,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 9130.16,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -6729.07,
+          "net_contribution_pct": -0.726
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.565,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.829,
+          "max_drawdown_improvement_pct": -0.4985,
+          "premium_paid": 11508.3,
+          "payoff_received": 7909.16,
+          "net_contribution_amount": -12274.39,
+          "net_contribution_pct": -1.75
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 3.9282,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -14.8112,
+          "max_drawdown_improvement_pct": 0.6006,
+          "premium_paid": 25959.69,
+          "payoff_received": 9228.49,
+          "net_contribution_amount": -26969.21,
+          "net_contribution_pct": -4.248
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 9.6862,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -10.618,
+          "max_drawdown_improvement_pct": -0.6647,
+          "premium_paid": 28592.02,
+          "payoff_received": 5346.07,
+          "net_contribution_amount": -51967.78,
+          "net_contribution_pct": -7.936
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -20.7273,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -26.5773,
+          "max_drawdown_improvement_pct": -1.9647,
+          "premium_paid": 27087.53,
+          "payoff_received": 25498.27,
+          "net_contribution_amount": -54295.72,
+          "net_contribution_pct": -7.149
+        }
+      ],
+      "extension": {
+        "spread_width_pct": 10.0,
+        "gate": null,
+        "short_fail_count": 18,
+        "gate_reject_count": 0
+      },
+      "n_opened": 46,
+      "n_rejected": 173,
+      "description": "买3% OTM + 卖13% OTM / Delta80% / 预算1%",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 80.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "B4_spread3_10_d40": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": -4.6472,
+        "annualized_return_pct": -0.7025,
+        "volatility_pct": 21.7076,
+        "sharpe_ratio": -0.1475,
+        "max_drawdown_pct": -51.7413,
+        "calmar_ratio": -0.0136,
+        "cvar95_pct": -3.1747
+      },
+      "delta": {
+        "annualized_return_diff_pct": -0.7975,
+        "max_drawdown_improvement_pct": -0.4392,
+        "cvar95_improvement_pct": 0.0083,
+        "sharpe_diff": -0.0374,
+        "net_contribution_amount": -32315.41,
+        "net_contribution_pct": -5.2904
+      },
+      "tail_capture": {
+        "downside_capture_pct": 99.16,
+        "upside_capture_pct": 98.2
+      },
+      "option_stats": {
+        "premium_paid_total": 93003.0,
+        "cost_paid_total": 614.42,
+        "payoff_total": 60152.07,
+        "n_settlements": 54,
+        "n_hits": 18,
+        "hit_rate_pct": 33.33,
+        "annualized_cost_pct": 2.272,
+        "premium_to_payoff_ratio": 0.647,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 84,
+        "avg_coverage_pct": 71.26,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.93,
+        "n_opened_legs": 55,
+        "n_no_contract_legs": 185,
+        "n_budget_limited_legs": 25,
+        "excluded_mv_total": 10444618.69,
+        "n_excluded_rows": 331,
+        "n_open_at_end": 1,
+        "avg_rounding_loss_pct": 17.09,
+        "mtm_iv_hit_days": 2049,
+        "mtm_iv_fallback_days": 5,
+        "mtm_iv_fallback_pct": 0.24,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": -4.6472,
+            "annualized_return_pct": -0.7025,
+            "volatility_pct": 21.7076,
+            "sharpe_ratio": -0.1475,
+            "max_drawdown_pct": -51.7413,
+            "calmar_ratio": -0.0136,
+            "cvar95_pct": -3.1747
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.7975,
+            "max_drawdown_improvement_pct": -0.4392,
+            "cvar95_improvement_pct": 0.0083,
+            "sharpe_diff": -0.0374,
+            "net_contribution_amount": -32315.41,
+            "net_contribution_pct": -5.2904
+          },
+          "option_stats": {
+            "premium_paid_total": 93003.0,
+            "cost_paid_total": 614.42,
+            "payoff_total": 60152.07,
+            "n_settlements": 54,
+            "n_hits": 18,
+            "hit_rate_pct": 33.33,
+            "annualized_cost_pct": 2.272,
+            "premium_to_payoff_ratio": 0.647,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -37.1962,
+            "annualized_return_pct": -9.2476,
+            "volatility_pct": 19.8072,
+            "sharpe_ratio": -0.5931,
+            "max_drawdown_pct": -42.6154,
+            "calmar_ratio": -0.217,
+            "cvar95_pct": -2.7734
+          },
+          "delta": {
+            "annualized_return_diff_pct": -1.028,
+            "max_drawdown_improvement_pct": -0.5222,
+            "cvar95_improvement_pct": 0.0268,
+            "sharpe_diff": -0.0576,
+            "net_contribution_amount": -32315.41,
+            "net_contribution_pct": -3.4845
+          },
+          "option_stats": {
+            "premium_paid_total": 93003.0,
+            "cost_paid_total": 614.42,
+            "payoff_total": 60152.07,
+            "n_settlements": 54,
+            "n_hits": 18,
+            "hit_rate_pct": 33.33,
+            "annualized_cost_pct": 2.108,
+            "premium_to_payoff_ratio": 0.647,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -25.3248,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 6560.78,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -4405.23,
+          "net_contribution_pct": -0.475
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -9.2768,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.6069,
+          "max_drawdown_improvement_pct": -0.2764,
+          "premium_paid": 5954.0,
+          "payoff_received": 4252.82,
+          "net_contribution_amount": -8034.51,
+          "net_contribution_pct": -1.145
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 3.8508,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.1078,
+          "max_drawdown_improvement_pct": 0.304,
+          "premium_paid": 21311.68,
+          "payoff_received": 5222.59,
+          "net_contribution_amount": -23105.4,
+          "net_contribution_pct": -3.639
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 10.0909,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -10.4543,
+          "max_drawdown_improvement_pct": -0.501,
+          "premium_paid": 28275.8,
+          "payoff_received": 4462.16,
+          "net_contribution_amount": -45942.08,
+          "net_contribution_pct": -7.016
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -18.2056,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -24.1298,
+          "max_drawdown_improvement_pct": 0.4828,
+          "premium_paid": 31515.16,
+          "payoff_received": 46214.5,
+          "net_contribution_amount": -32315.41,
+          "net_contribution_pct": -4.255
+        }
+      ],
+      "extension": {
+        "spread_width_pct": 10.0,
+        "gate": null,
+        "short_fail_count": 22,
+        "gate_reject_count": 0
+      },
+      "n_opened": 55,
+      "n_rejected": 176,
+      "description": "买3% OTM + 卖13% OTM / Delta40% / 预算1%",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "C1_vrpr_le_1pct": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": 0.0259,
+        "annualized_return_pct": 0.0038,
+        "volatility_pct": 21.8479,
+        "sharpe_ratio": -0.1143,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0001,
+        "cvar95_pct": -3.1847
+      },
+      "delta": {
+        "annualized_return_diff_pct": -0.0912,
+        "max_drawdown_improvement_pct": 0.0,
+        "cvar95_improvement_pct": -0.0017,
+        "sharpe_diff": -0.0042,
+        "net_contribution_amount": -3770.92,
+        "net_contribution_pct": -0.6173
+      },
+      "tail_capture": {
+        "downside_capture_pct": 100.03,
+        "upside_capture_pct": 99.95
+      },
+      "option_stats": {
+        "premium_paid_total": 15656.0,
+        "cost_paid_total": 45.95,
+        "payoff_total": 1251.8,
+        "n_settlements": 5,
+        "n_hits": 2,
+        "hit_rate_pct": 40.0,
+        "annualized_cost_pct": 0.381,
+        "premium_to_payoff_ratio": 0.08,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 15,
+        "avg_coverage_pct": 49.95,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 79.35,
+        "n_opened_legs": 8,
+        "n_no_contract_legs": 31,
+        "n_budget_limited_legs": 5,
+        "excluded_mv_total": 1582180.61,
+        "n_excluded_rows": 49,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 14.58,
+        "mtm_iv_hit_days": 105,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 0.0259,
+            "annualized_return_pct": 0.0038,
+            "volatility_pct": 21.8479,
+            "sharpe_ratio": -0.1143,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0001,
+            "cvar95_pct": -3.1847
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.0912,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": -0.0017,
+            "sharpe_diff": -0.0042,
+            "net_contribution_amount": -3770.92,
+            "net_contribution_pct": -0.6173
+          },
+          "option_stats": {
+            "premium_paid_total": 15656.0,
+            "cost_paid_total": 45.95,
+            "payoff_total": 1251.8,
+            "n_settlements": 5,
+            "n_hits": 2,
+            "hit_rate_pct": 40.0,
+            "annualized_cost_pct": 0.381,
+            "premium_to_payoff_ratio": 0.08,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -34.1183,
+            "annualized_return_pct": -8.3373,
+            "volatility_pct": 20.0252,
+            "sharpe_ratio": -0.5412,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1981,
+            "cvar95_pct": -2.8046
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.1177,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": -0.0044,
+            "sharpe_diff": -0.0057,
+            "net_contribution_amount": -3770.92,
+            "net_contribution_pct": -0.4066
+          },
+          "option_stats": {
+            "premium_paid_total": 15656.0,
+            "cost_paid_total": 45.95,
+            "payoff_total": 1251.8,
+            "n_settlements": 5,
+            "n_hits": 2,
+            "hit_rate_pct": 40.0,
+            "annualized_cost_pct": 0.353,
+            "premium_to_payoff_ratio": 0.08,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -24.8498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.7716,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3305,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 4.9795,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.4118,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 9502.96,
+          "payoff_received": 428.52,
+          "net_contribution_amount": -7652.71,
+          "net_contribution_pct": -1.205
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 13.2138,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -10.0576,
+          "max_drawdown_improvement_pct": -0.1043,
+          "premium_paid": 0,
+          "payoff_received": 823.28,
+          "net_contribution_amount": -8251.16,
+          "net_contribution_pct": -1.26
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -18.663,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -24.8702,
+          "max_drawdown_improvement_pct": -0.2576,
+          "premium_paid": 6198.99,
+          "payoff_received": 0,
+          "net_contribution_amount": -3770.92,
+          "net_contribution_pct": -0.497
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": {
+          "vrpr_max": 0.01
+        },
+        "short_fail_count": 0,
+        "gate_reject_count": 72
+      },
+      "n_opened": 8,
+      "n_rejected": 30,
+      "description": "3% OTM / Delta40% + VRPR<=1% 才买",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "C2_vrpr_le_3pct": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": 5.096,
+        "annualized_return_pct": 0.7391,
+        "volatility_pct": 21.6056,
+        "sharpe_ratio": -0.0815,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0144,
+        "cvar95_pct": -3.1451
+      },
+      "delta": {
+        "annualized_return_diff_pct": 0.6441,
+        "max_drawdown_improvement_pct": 0.0,
+        "cvar95_improvement_pct": 0.0379,
+        "sharpe_diff": 0.0286,
+        "net_contribution_amount": 27199.51,
+        "net_contribution_pct": 4.4528
+      },
+      "tail_capture": {
+        "downside_capture_pct": 98.3,
+        "upside_capture_pct": 98.78
+      },
+      "option_stats": {
+        "premium_paid_total": 49856.0,
+        "cost_paid_total": 139.12,
+        "payoff_total": 71213.43,
+        "n_settlements": 19,
+        "n_hits": 6,
+        "hit_rate_pct": 31.58,
+        "annualized_cost_pct": 1.213,
+        "premium_to_payoff_ratio": 1.428,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 29,
+        "avg_coverage_pct": 59.33,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.65,
+        "n_opened_legs": 22,
+        "n_no_contract_legs": 57,
+        "n_budget_limited_legs": 12,
+        "excluded_mv_total": 4675796.27,
+        "n_excluded_rows": 129,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 15.08,
+        "mtm_iv_hit_days": 327,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 5.096,
+            "annualized_return_pct": 0.7391,
+            "volatility_pct": 21.6056,
+            "sharpe_ratio": -0.0815,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0144,
+            "cvar95_pct": -3.1451
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.6441,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0379,
+            "sharpe_diff": 0.0286,
+            "net_contribution_amount": 27199.51,
+            "net_contribution_pct": 4.4528
+          },
+          "option_stats": {
+            "premium_paid_total": 49856.0,
+            "cost_paid_total": 139.12,
+            "payoff_total": 71213.43,
+            "n_settlements": 19,
+            "n_hits": 6,
+            "hit_rate_pct": 31.58,
+            "annualized_cost_pct": 1.213,
+            "premium_to_payoff_ratio": 1.428,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -30.7788,
+            "annualized_return_pct": -7.3869,
+            "volatility_pct": 19.6531,
+            "sharpe_ratio": -0.5031,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1755,
+            "cvar95_pct": -2.7358
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.8327,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0644,
+            "sharpe_diff": 0.0324,
+            "net_contribution_amount": 27199.51,
+            "net_contribution_pct": 2.9328
+          },
+          "option_stats": {
+            "premium_paid_total": 49856.0,
+            "cost_paid_total": 139.12,
+            "payoff_total": 71213.43,
+            "n_settlements": 19,
+            "n_hits": 6,
+            "hit_rate_pct": 31.58,
+            "annualized_cost_pct": 1.126,
+            "premium_to_payoff_ratio": 1.428,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -24.8498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.7716,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3305,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 4.7452,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.4118,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 10561.85,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -9140.12,
+          "net_contribution_pct": -1.44
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 13.7913,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -9.818,
+          "max_drawdown_improvement_pct": 0.1353,
+          "premium_paid": 14170.01,
+          "payoff_received": 11966.0,
+          "net_contribution_amount": -6200.37,
+          "net_contribution_pct": -0.947
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -14.3121,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -19.9983,
+          "max_drawdown_improvement_pct": 4.6143,
+          "premium_paid": 25263.26,
+          "payoff_received": 59247.43,
+          "net_contribution_amount": 27199.51,
+          "net_contribution_pct": 3.582
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": {
+          "vrpr_max": 0.03
+        },
+        "short_fail_count": 0,
+        "gate_reject_count": 62
+      },
+      "n_opened": 22,
+      "n_rejected": 55,
+      "description": "3% OTM / Delta40% + VRPR<=3% 才买",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "C3_hvpct_ge_60": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": 0.0185,
+        "annualized_return_pct": 0.0027,
+        "volatility_pct": 21.5706,
+        "sharpe_ratio": -0.1158,
+        "max_drawdown_pct": -51.8783,
+        "calmar_ratio": 0.0001,
+        "cvar95_pct": -3.161
+      },
+      "delta": {
+        "annualized_return_diff_pct": -0.0923,
+        "max_drawdown_improvement_pct": -0.5762,
+        "cvar95_improvement_pct": 0.022,
+        "sharpe_diff": -0.0057,
+        "net_contribution_amount": -3816.06,
+        "net_contribution_pct": -0.6247
+      },
+      "tail_capture": {
+        "downside_capture_pct": 98.35,
+        "upside_capture_pct": 97.99
+      },
+      "option_stats": {
+        "premium_paid_total": 74271.0,
+        "cost_paid_total": 189.4,
+        "payoff_total": 64663.14,
+        "n_settlements": 26,
+        "n_hits": 6,
+        "hit_rate_pct": 23.08,
+        "annualized_cost_pct": 1.807,
+        "premium_to_payoff_ratio": 0.871,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 32,
+        "avg_coverage_pct": 65.17,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.87,
+        "n_opened_legs": 29,
+        "n_no_contract_legs": 59,
+        "n_budget_limited_legs": 14,
+        "excluded_mv_total": 5056687.35,
+        "n_excluded_rows": 141,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 13.18,
+        "mtm_iv_hit_days": 460,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 0.0185,
+            "annualized_return_pct": 0.0027,
+            "volatility_pct": 21.5706,
+            "sharpe_ratio": -0.1158,
+            "max_drawdown_pct": -51.8783,
+            "calmar_ratio": 0.0001,
+            "cvar95_pct": -3.161
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.0923,
+            "max_drawdown_improvement_pct": -0.5762,
+            "cvar95_improvement_pct": 0.022,
+            "sharpe_diff": -0.0057,
+            "net_contribution_amount": -3816.06,
+            "net_contribution_pct": -0.6247
+          },
+          "option_stats": {
+            "premium_paid_total": 74271.0,
+            "cost_paid_total": 189.4,
+            "payoff_total": 64663.14,
+            "n_settlements": 26,
+            "n_hits": 6,
+            "hit_rate_pct": 23.08,
+            "annualized_cost_pct": 1.807,
+            "premium_to_payoff_ratio": 0.871,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -34.1232,
+            "annualized_return_pct": -8.3387,
+            "volatility_pct": 19.597,
+            "sharpe_ratio": -0.5531,
+            "max_drawdown_pct": -42.7784,
+            "calmar_ratio": -0.1949,
+            "cvar95_pct": -2.7493
+          },
+          "delta": {
+            "annualized_return_diff_pct": -0.1191,
+            "max_drawdown_improvement_pct": -0.6852,
+            "cvar95_improvement_pct": 0.0509,
+            "sharpe_diff": -0.0176,
+            "net_contribution_amount": -3816.06,
+            "net_contribution_pct": -0.4115
+          },
+          "option_stats": {
+            "premium_paid_total": 74271.0,
+            "cost_paid_total": 189.4,
+            "payoff_total": 64663.14,
+            "n_settlements": 26,
+            "n_hits": 6,
+            "hit_rate_pct": 23.08,
+            "annualized_cost_pct": 1.676,
+            "premium_to_payoff_ratio": 0.871,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -24.8498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.7716,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3305,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 3.18,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -16.4128,
+          "max_drawdown_improvement_pct": -1.001,
+          "premium_paid": 21249.42,
+          "payoff_received": 750.58,
+          "net_contribution_amount": -19077.11,
+          "net_contribution_pct": -3.005
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 12.968,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -10.2462,
+          "max_drawdown_improvement_pct": -0.2929,
+          "premium_paid": 3874.4,
+          "payoff_received": 1622.43,
+          "net_contribution_amount": -22750.81,
+          "net_contribution_pct": -3.474
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -17.0683,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -22.8692,
+          "max_drawdown_improvement_pct": 1.7434,
+          "premium_paid": 49336.58,
+          "payoff_received": 62290.13,
+          "net_contribution_amount": -3816.06,
+          "net_contribution_pct": -0.502
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": {
+          "hv_pct_min": 0.6
+        },
+        "short_fail_count": 0,
+        "gate_reject_count": 57
+      },
+      "n_opened": 29,
+      "n_rejected": 54,
+      "description": "3% OTM / Delta40% + HV60 分位>=60% 才买",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "C4_vrpr3_hv60": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": 5.9665,
+        "annualized_return_pct": 0.8623,
+        "volatility_pct": 21.5636,
+        "sharpe_ratio": -0.0759,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0168,
+        "cvar95_pct": -3.1387
+      },
+      "delta": {
+        "annualized_return_diff_pct": 0.7673,
+        "max_drawdown_improvement_pct": 0.0,
+        "cvar95_improvement_pct": 0.0443,
+        "sharpe_diff": 0.0342,
+        "net_contribution_amount": 32516.54,
+        "net_contribution_pct": 5.3233
+      },
+      "tail_capture": {
+        "downside_capture_pct": 98.03,
+        "upside_capture_pct": 98.61
+      },
+      "option_stats": {
+        "premium_paid_total": 44632.0,
+        "cost_paid_total": 118.32,
+        "payoff_total": 71285.66,
+        "n_settlements": 15,
+        "n_hits": 7,
+        "hit_rate_pct": 46.67,
+        "annualized_cost_pct": 1.086,
+        "premium_to_payoff_ratio": 1.597,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 20,
+        "avg_coverage_pct": 60.45,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.87,
+        "n_opened_legs": 18,
+        "n_no_contract_legs": 37,
+        "n_budget_limited_legs": 9,
+        "excluded_mv_total": 4234219.27,
+        "n_excluded_rows": 107,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 13.12,
+        "mtm_iv_hit_days": 251,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 5.9665,
+            "annualized_return_pct": 0.8623,
+            "volatility_pct": 21.5636,
+            "sharpe_ratio": -0.0759,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0168,
+            "cvar95_pct": -3.1387
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.7673,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0443,
+            "sharpe_diff": 0.0342,
+            "net_contribution_amount": 32516.54,
+            "net_contribution_pct": 5.3233
+          },
+          "option_stats": {
+            "premium_paid_total": 44632.0,
+            "cost_paid_total": 118.32,
+            "payoff_total": 71285.66,
+            "n_settlements": 15,
+            "n_hits": 7,
+            "hit_rate_pct": 46.67,
+            "annualized_cost_pct": 1.086,
+            "premium_to_payoff_ratio": 1.597,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -30.2055,
+            "annualized_return_pct": -7.2274,
+            "volatility_pct": 19.5883,
+            "sharpe_ratio": -0.4966,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1717,
+            "cvar95_pct": -2.7263
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.9922,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0739,
+            "sharpe_diff": 0.0389,
+            "net_contribution_amount": 32516.54,
+            "net_contribution_pct": 3.5062
+          },
+          "option_stats": {
+            "premium_paid_total": 44632.0,
+            "cost_paid_total": 118.32,
+            "payoff_total": 71285.66,
+            "n_settlements": 15,
+            "n_hits": 7,
+            "hit_rate_pct": 46.67,
+            "annualized_cost_pct": 1.007,
+            "premium_to_payoff_ratio": 1.597,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -24.8498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.7716,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3305,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 4.9511,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.4118,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 10326.96,
+          "payoff_received": 1072.23,
+          "net_contribution_amount": -7832.99,
+          "net_contribution_pct": -1.234
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 13.8728,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -9.7994,
+          "max_drawdown_improvement_pct": 0.1539,
+          "premium_paid": 6895.78,
+          "payoff_received": 11966.0,
+          "net_contribution_amount": -4184.51,
+          "net_contribution_pct": -0.639
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -14.2963,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -20.0908,
+          "max_drawdown_improvement_pct": 4.5218,
+          "premium_paid": 27527.58,
+          "payoff_received": 58247.43,
+          "net_contribution_amount": 32516.54,
+          "net_contribution_pct": 4.282
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": {
+          "vrpr_max": 0.03,
+          "hv_pct_min": 0.6
+        },
+        "short_fail_count": 0,
+        "gate_reject_count": 69
+      },
+      "n_opened": 18,
+      "n_rejected": 35,
+      "description": "3% OTM / Delta40% + 低VRPR且高HV分位",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "C5_dd15_vrpr3": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": 5.5168,
+        "annualized_return_pct": 0.7987,
+        "volatility_pct": 21.5671,
+        "sharpe_ratio": -0.0789,
+        "max_drawdown_pct": -51.069,
+        "calmar_ratio": 0.0156,
+        "cvar95_pct": -3.1413
+      },
+      "delta": {
+        "annualized_return_diff_pct": 0.7037,
+        "max_drawdown_improvement_pct": 0.2331,
+        "cvar95_improvement_pct": 0.0417,
+        "sharpe_diff": 0.0312,
+        "net_contribution_amount": 29769.59,
+        "net_contribution_pct": 4.8736
+      },
+      "tail_capture": {
+        "downside_capture_pct": 98.08,
+        "upside_capture_pct": 98.61
+      },
+      "option_stats": {
+        "premium_paid_total": 50388.0,
+        "cost_paid_total": 144.12,
+        "payoff_total": 74320.51,
+        "n_settlements": 20,
+        "n_hits": 7,
+        "hit_rate_pct": 35.0,
+        "annualized_cost_pct": 1.226,
+        "premium_to_payoff_ratio": 1.475,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 20,
+        "avg_coverage_pct": 71.01,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.78,
+        "n_opened_legs": 23,
+        "n_no_contract_legs": 36,
+        "n_budget_limited_legs": 12,
+        "excluded_mv_total": 4298296.87,
+        "n_excluded_rows": 114,
+        "n_open_at_end": 3,
+        "avg_rounding_loss_pct": 14.6,
+        "mtm_iv_hit_days": 351,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 5.5168,
+            "annualized_return_pct": 0.7987,
+            "volatility_pct": 21.5671,
+            "sharpe_ratio": -0.0789,
+            "max_drawdown_pct": -51.069,
+            "calmar_ratio": 0.0156,
+            "cvar95_pct": -3.1413
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.7037,
+            "max_drawdown_improvement_pct": 0.2331,
+            "cvar95_improvement_pct": 0.0417,
+            "sharpe_diff": 0.0312,
+            "net_contribution_amount": 29769.59,
+            "net_contribution_pct": 4.8736
+          },
+          "option_stats": {
+            "premium_paid_total": 50388.0,
+            "cost_paid_total": 144.12,
+            "payoff_total": 74320.51,
+            "n_settlements": 20,
+            "n_hits": 7,
+            "hit_rate_pct": 35.0,
+            "annualized_cost_pct": 1.226,
+            "premium_to_payoff_ratio": 1.475,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -30.5017,
+            "annualized_return_pct": -7.3097,
+            "volatility_pct": 19.5936,
+            "sharpe_ratio": -0.5007,
+            "max_drawdown_pct": -41.816,
+            "calmar_ratio": -0.1748,
+            "cvar95_pct": -2.7297
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.9099,
+            "max_drawdown_improvement_pct": 0.2772,
+            "cvar95_improvement_pct": 0.0705,
+            "sharpe_diff": 0.0348,
+            "net_contribution_amount": 29769.59,
+            "net_contribution_pct": 3.21
+          },
+          "option_stats": {
+            "premium_paid_total": 50388.0,
+            "cost_paid_total": 144.12,
+            "payoff_total": 74320.51,
+            "n_settlements": 20,
+            "n_hits": 7,
+            "hit_rate_pct": 35.0,
+            "annualized_cost_pct": 1.138,
+            "premium_to_payoff_ratio": 1.475,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -24.8498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.4053,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -16.99,
+          "max_drawdown_improvement_pct": 0.3405,
+          "premium_paid": 537.0,
+          "payoff_received": 3107.08,
+          "net_contribution_amount": 2570.08,
+          "net_contribution_pct": 0.366
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 4.7261,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.3497,
+          "max_drawdown_improvement_pct": 0.0621,
+          "premium_paid": 10561.85,
+          "payoff_received": 0.0,
+          "net_contribution_amount": -6570.04,
+          "net_contribution_pct": -1.035
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 13.7367,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -9.7815,
+          "max_drawdown_improvement_pct": 0.1718,
+          "premium_paid": 14170.01,
+          "payoff_received": 11966.0,
+          "net_contribution_amount": -3630.29,
+          "net_contribution_pct": -0.554
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -14.2631,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -19.9331,
+          "max_drawdown_improvement_pct": 4.6795,
+          "premium_paid": 25263.26,
+          "payoff_received": 59247.43,
+          "net_contribution_amount": 29769.59,
+          "net_contribution_pct": 3.92
+        }
+      ],
+      "extension": {
+        "spread_width_pct": null,
+        "gate": {
+          "dd_min": 15.0,
+          "vrpr_max": 0.03
+        },
+        "short_fail_count": 0,
+        "gate_reject_count": 67
+      },
+      "n_opened": 23,
+      "n_rejected": 34,
+      "description": "3% OTM / Delta40% + 回撤>=15% 且 VRPR<=3%",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    },
+    "D1_spread3_10_vrpr3_hv60": {
+      "unhedged": {
+        "total_return_pct": 0.6432,
+        "annualized_return_pct": 0.095,
+        "volatility_pct": 21.8441,
+        "sharpe_ratio": -0.1101,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0019,
+        "cvar95_pct": -3.183
+      },
+      "hedged": {
+        "total_return_pct": 3.4674,
+        "annualized_return_pct": 0.5063,
+        "volatility_pct": 21.7018,
+        "sharpe_ratio": -0.0919,
+        "max_drawdown_pct": -51.3021,
+        "calmar_ratio": 0.0099,
+        "cvar95_pct": -3.1645
+      },
+      "delta": {
+        "annualized_return_diff_pct": 0.4113,
+        "max_drawdown_improvement_pct": 0.0,
+        "cvar95_improvement_pct": 0.0185,
+        "sharpe_diff": 0.0182,
+        "net_contribution_amount": 17251.18,
+        "net_contribution_pct": 2.8242
+      },
+      "tail_capture": {
+        "downside_capture_pct": 99.01,
+        "upside_capture_pct": 99.28
+      },
+      "option_stats": {
+        "premium_paid_total": 26533.0,
+        "cost_paid_total": 142.92,
+        "payoff_total": 43607.2,
+        "n_settlements": 11,
+        "n_hits": 6,
+        "hit_rate_pct": 54.55,
+        "annualized_cost_pct": 0.647,
+        "premium_to_payoff_ratio": 1.644,
+        "vrpr_assumption": 0.02
+      },
+      "executability": {
+        "n_rounds": 21,
+        "avg_coverage_pct": 61.2,
+        "min_coverage_pct": 28.51,
+        "max_coverage_pct": 100.87,
+        "n_opened_legs": 12,
+        "n_no_contract_legs": 46,
+        "n_budget_limited_legs": 5,
+        "excluded_mv_total": 4337142.27,
+        "n_excluded_rows": 111,
+        "n_open_at_end": 1,
+        "avg_rounding_loss_pct": 13.62,
+        "mtm_iv_hit_days": 352,
+        "mtm_iv_fallback_days": 0,
+        "mtm_iv_fallback_pct": 0.0,
+        "n_volume_sentinel_rejects": 0
+      },
+      "by_period": {
+        "full": {
+          "unhedged": {
+            "total_return_pct": 0.6432,
+            "annualized_return_pct": 0.095,
+            "volatility_pct": 21.8441,
+            "sharpe_ratio": -0.1101,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0019,
+            "cvar95_pct": -3.183
+          },
+          "hedged": {
+            "total_return_pct": 3.4674,
+            "annualized_return_pct": 0.5063,
+            "volatility_pct": 21.7018,
+            "sharpe_ratio": -0.0919,
+            "max_drawdown_pct": -51.3021,
+            "calmar_ratio": 0.0099,
+            "cvar95_pct": -3.1645
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.4113,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0185,
+            "sharpe_diff": 0.0182,
+            "net_contribution_amount": 17251.18,
+            "net_contribution_pct": 2.8242
+          },
+          "option_stats": {
+            "premium_paid_total": 26533.0,
+            "cost_paid_total": 142.92,
+            "payoff_total": 43607.2,
+            "n_settlements": 11,
+            "n_hits": 6,
+            "hit_rate_pct": 54.55,
+            "annualized_cost_pct": 0.647,
+            "premium_to_payoff_ratio": 1.644,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "IS": {
+          "unhedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "hedged": {
+            "total_return_pct": 54.6437,
+            "annualized_return_pct": 24.9621,
+            "volatility_pct": 25.7305,
+            "sharpe_ratio": 0.873,
+            "max_drawdown_pct": -22.2264,
+            "calmar_ratio": 1.1231,
+            "cvar95_pct": -3.8243
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.0,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0,
+            "sharpe_diff": 0.0,
+            "net_contribution_amount": 0.0,
+            "net_contribution_pct": 0.0
+          },
+          "option_stats": {
+            "premium_paid_total": 0,
+            "cost_paid_total": 0,
+            "payoff_total": 0,
+            "n_settlements": 0,
+            "n_hits": 0,
+            "hit_rate_pct": null,
+            "annualized_cost_pct": 0.0,
+            "premium_to_payoff_ratio": null,
+            "vrpr_assumption": 0.02
+          }
+        },
+        "OOS": {
+          "unhedged": {
+            "total_return_pct": -33.7117,
+            "annualized_return_pct": -8.2196,
+            "volatility_pct": 20.0196,
+            "sharpe_ratio": -0.5355,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1953,
+            "cvar95_pct": -2.8002
+          },
+          "hedged": {
+            "total_return_pct": -31.8515,
+            "annualized_return_pct": -7.6882,
+            "volatility_pct": 19.8013,
+            "sharpe_ratio": -0.5145,
+            "max_drawdown_pct": -42.0932,
+            "calmar_ratio": -0.1826,
+            "cvar95_pct": -2.7664
+          },
+          "delta": {
+            "annualized_return_diff_pct": 0.5314,
+            "max_drawdown_improvement_pct": 0.0,
+            "cvar95_improvement_pct": 0.0338,
+            "sharpe_diff": 0.021,
+            "net_contribution_amount": 17251.18,
+            "net_contribution_pct": 1.8601
+          },
+          "option_stats": {
+            "premium_paid_total": 26533.0,
+            "cost_paid_total": 142.92,
+            "payoff_total": 43607.2,
+            "n_settlements": 11,
+            "n_hits": 6,
+            "hit_rate_pct": 54.55,
+            "annualized_cost_pct": 0.601,
+            "premium_to_payoff_ratio": 1.644,
+            "vrpr_assumption": 0.02
+          }
+        }
+      },
+      "by_year": [
+        {
+          "year": "2019",
+          "unhedged_return_pct": 3.5432,
+          "hedged_return_pct": 3.5432,
+          "unhedged_max_drawdown_pct": -0.6682,
+          "hedged_max_drawdown_pct": -0.6682,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2020",
+          "unhedged_return_pct": 52.4686,
+          "hedged_return_pct": 52.4686,
+          "unhedged_max_drawdown_pct": -15.8882,
+          "hedged_max_drawdown_pct": -15.8882,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2021",
+          "unhedged_return_pct": -3.3932,
+          "hedged_return_pct": -3.3932,
+          "unhedged_max_drawdown_pct": -22.2264,
+          "hedged_max_drawdown_pct": -22.2264,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2022",
+          "unhedged_return_pct": -24.8498,
+          "hedged_return_pct": -24.8498,
+          "unhedged_max_drawdown_pct": -29.983,
+          "hedged_max_drawdown_pct": -29.983,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2023",
+          "unhedged_return_pct": -8.7716,
+          "hedged_return_pct": -8.7716,
+          "unhedged_max_drawdown_pct": -17.3305,
+          "hedged_max_drawdown_pct": -17.3305,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 0,
+          "payoff_received": 0,
+          "net_contribution_amount": 0.0,
+          "net_contribution_pct": 0.0
+        },
+        {
+          "year": "2024",
+          "unhedged_return_pct": 6.1849,
+          "hedged_return_pct": 5.1676,
+          "unhedged_max_drawdown_pct": -15.4118,
+          "hedged_max_drawdown_pct": -15.4118,
+          "max_drawdown_improvement_pct": 0.0,
+          "premium_paid": 8776.6,
+          "payoff_received": 1072.23,
+          "net_contribution_amount": -6458.72,
+          "net_contribution_pct": -1.017
+        },
+        {
+          "year": "2025",
+          "unhedged_return_pct": 13.3407,
+          "hedged_return_pct": 14.0103,
+          "unhedged_max_drawdown_pct": -9.9533,
+          "hedged_max_drawdown_pct": -9.7775,
+          "max_drawdown_improvement_pct": 0.1758,
+          "premium_paid": 6438.78,
+          "payoff_received": 11966.0,
+          "net_contribution_amount": -2177.15,
+          "net_contribution_pct": -0.332
+        },
+        {
+          "year": "2026",
+          "unhedged_return_pct": -19.0502,
+          "hedged_return_pct": -16.5394,
+          "unhedged_max_drawdown_pct": -24.6126,
+          "hedged_max_drawdown_pct": -22.2371,
+          "max_drawdown_improvement_pct": 2.3755,
+          "premium_paid": 11460.54,
+          "payoff_received": 30568.97,
+          "net_contribution_amount": 17251.18,
+          "net_contribution_pct": 2.272
+        }
+      ],
+      "extension": {
+        "spread_width_pct": 10.0,
+        "gate": {
+          "vrpr_max": 0.03,
+          "hv_pct_min": 0.6
+        },
+        "short_fail_count": 6,
+        "gate_reject_count": 69
+      },
+      "n_opened": 12,
+      "n_rejected": 43,
+      "description": "买3%卖13%价差 / Delta40% + 低VRPR高HV分位",
+      "params": {
+        "protection_pct": 3.0,
+        "target_delta_ratio": 40.0,
+        "budget_pct": 1.0,
+        "execution_mode": "budget_greedy",
+        "require_real_price": true,
+        "trigger_mode": "always",
+        "trigger_drawdown_pct": 10.0
+      }
+    }
+  }
+}

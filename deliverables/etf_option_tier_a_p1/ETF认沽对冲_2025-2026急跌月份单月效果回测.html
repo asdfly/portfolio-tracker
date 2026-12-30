@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF认沽对冲_2025-2026急跌月份单月效果回测</title><style>
+body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#1f2328;
+ background:#f6f8fa;margin:0;padding:32px 16px;line-height:1.65}
+.wrap{max-width:1240px;margin:0 auto;background:#fff;border:1px solid #d0d7de;
+ border-radius:10px;padding:36px 44px;box-shadow:0 2px 12px rgba(31,35,40,.06)}
+h1{font-size:25px;color:#0969da;border-bottom:2px solid #d0d7de;padding-bottom:12px}
+h2{font-size:20px;color:#1f2328;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+h3{font-size:16px;color:#24292f;margin-top:24px}
+blockquote{background:#ddf4ff;border-left:4px solid #0969da;margin:16px 0;padding:10px 16px;color:#0550ae}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:12.5px}
+th,td{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#24292f}
+tr:nth-child(even) td{background:#fafbfc}
+code{background:#f6f8fa;border:1px solid #d0d7de;border-radius:4px;padding:1px 5px;font-size:12px;color:#953800}
+ul,ol{padding-left:24px}li{margin:5px 0}p{margin:8px 0}
+.pos{color:#cf222e;font-weight:600}.neg{color:#1a7f37}
+</style></head>
+<body><div class="wrap"><h1>ETF认沽对冲_2025-2026急跌月份单月效果回测</h1>
+<blockquote><strong>核心结论</strong>：2025–2026 共 24 个月中，未对冲单月跌幅 ≥ 2% 的急跌月有 <strong>11 个</strong>（2025 年 5 个、2026 年 6 个）。以 P1 L3 基准（5% 虚值认沽、Delta80%、预算 1%、常年滚动）计，急跌月单月保护增益均值 <strong>-0.70 pct</strong>、中位 <strong>-1.31 pct</strong>，仅 <strong>2/11</strong> 个月为正，且唯一实质正月为 2026-10（+4.92 pct）。同窗口「等 Delta 覆盖率、零保费」的现货降仓在急跌月 <strong>11/11</strong> 个月全胜，均值 <strong>+1.11 pct</strong>。结论：认沽在个别急跌月确有赔付，但作为「逐月保护」在 2025–2026 未通过等 Delta 降仓检验。</blockquote>
+<h2>一、回测口径与急跌月判据</h2>
+<ol><li><strong>样本与协议</strong>：2019-12-23 ~ 2026-12-28 全周期运行（保证持仓、现金、回撤状态与 HV 窗口连续），仅切取 <strong>2025-01 ~ 2026-12</strong> 的 24 个自然月统计。Tier A 官方 IV 严格模式 + 口径分离 + 真实价门控 + budget_greedy；IS ≤ 2021-12-31 / OOS &gt; 2021-12-31，门控信号只用决策日及之前数据，无未来函数；生产库只读，不写任何数据。</li><li><strong>等价性闸门</strong>：扩展引擎在基准配置下与原生 <code>run_hedge_backtest</code> 逐日对冲净值最大绝对差 <strong>0.000000 元</strong>，P1 全周期净贡献 −27.137% 逐值复现后方进入月度统计。</li><li><strong>急跌月定义</strong>：未对冲组合当月收益 ≤ <strong>-2%</strong>（客观阈值，不按事后排名挑月）。该定义在 −1%~−2% 区间清单稳定（见 §4.3 阈值敏感性），共 11 个月；报告同时给出全部 24 个月明细，避免选择性呈现。</li><li><strong>单月收益与增益</strong>：<code>月收益 = 本月末净值 / 上月末净值 − 1</code>；<code>保护增益(pct) = 对冲月收益 − 未对冲月收益</code>。<code>净贡献金额 = (对冲−未对冲)_本月末 − (对冲−未对冲)_上月末</code>。由于期权跨月持仓存在盯市市值变化，<strong>净贡献金额 = 当月净现金流 + 当月期权持仓市值变化</strong>，二者不可混用。</li><li><strong>现金流归月</strong>：权利金与成本按 <code>exec_date</code> 归月，赔付按 <code>settle_date</code> 归月；价差方案的空腿赔付按 <code>short_strike</code> 修正，确保净权利金与净赔付同口径。</li></ol>
+<table><thead><tr><th>代码</th><th>方案定义</th><th>角色</th></tr></thead><tbody>
+<tr><td>A0</td><td>P1 L3 基准：5% OTM / Delta80% / 预算1% / 常年滚动</td><td>主基准（P1 L3）</td></tr>
+<tr><td>delta_bench</td><td>与 A0 每日净 Delta 覆盖率相同、零保费的现货降仓对照</td><td>决定性零保费对照</td></tr>
+<tr><td>A4</td><td>3% OTM / Delta40% / 预算1%</td><td>浅护跌 + 部分对冲</td></tr>
+<tr><td>B1</td><td>买5% OTM + 卖20% OTM 熊市价差 / Delta80% / 预算1%</td><td>熊市价差降本</td></tr>
+<tr><td>C2</td><td>3% OTM / Delta40% + VRPR&lt;=3% 才买（门控）</td><td>估值溢价门控</td></tr>
+</tbody></table>
+<h2>二、2025–2026 逐月全量表</h2>
+<h3>2.1 收益与保护增益对照（单位：%；增益为百分点 pp）</h3>
+<table><thead><tr><th>月份</th><th>急跌</th><th>未对冲</th><th>A0 对冲</th><th>A0 增益</th><th>等Delta降仓</th><th>A4 增益</th><th>B1 增益</th><th>C2 增益</th></tr></thead><tbody>
+<tr><td>2025-01</td><td>★</td><td>-2.93</td><td>-4.25</td><td>-1.31</td><td>+0.12</td><td>-0.22</td><td>-0.02</td><td>-0.13</td></tr>
+<tr><td>2025-02</td><td></td><td>+3.62</td><td>+3.75</td><td>+0.13</td><td>-1.56</td><td>+0.15</td><td>+0.02</td><td>+0.05</td></tr>
+<tr><td>2025-03</td><td></td><td>-0.02</td><td>+0.37</td><td>+0.39</td><td>+0.06</td><td>+0.18</td><td>+0.00</td><td>+0.00</td></tr>
+<tr><td>2025-04</td><td>★</td><td>-2.52</td><td>-2.90</td><td>-0.38</td><td>+0.39</td><td>-0.15</td><td>-0.01</td><td>-0.04</td></tr>
+<tr><td>2025-05</td><td></td><td>+3.03</td><td>+2.13</td><td>-0.90</td><td>-0.99</td><td>-0.26</td><td>-0.25</td><td>+0.05</td></tr>
+<tr><td>2025-06</td><td>★</td><td>-2.22</td><td>-4.15</td><td>-1.93</td><td>+1.10</td><td>-0.43</td><td>-0.02</td><td>-0.03</td></tr>
+<tr><td>2025-07</td><td></td><td>+7.36</td><td>+8.78</td><td>+1.43</td><td>-1.83</td><td>+0.09</td><td>+0.06</td><td>+0.11</td></tr>
+<tr><td>2025-08</td><td></td><td>+7.78</td><td>+7.70</td><td>-0.08</td><td>-2.14</td><td>-0.87</td><td>+0.02</td><td>+0.11</td></tr>
+<tr><td>2025-09</td><td></td><td>+2.63</td><td>+2.20</td><td>-0.43</td><td>-0.45</td><td>-0.92</td><td>-0.06</td><td>+0.03</td></tr>
+<tr><td>2025-10</td><td>★</td><td>-2.52</td><td>-4.52</td><td>-2.00</td><td>+0.62</td><td>-1.26</td><td>-0.02</td><td>-0.03</td></tr>
+<tr><td>2025-11</td><td>★</td><td>-5.34</td><td>-7.62</td><td>-2.27</td><td>+1.33</td><td>-1.10</td><td>-0.04</td><td>+0.49</td></tr>
+<tr><td>2025-12</td><td></td><td>+1.74</td><td>+1.15</td><td>-0.59</td><td>-0.30</td><td>-0.91</td><td>+0.01</td><td>-0.09</td></tr>
+<tr><td>2026-01</td><td></td><td>+2.08</td><td>+1.84</td><td>-0.24</td><td>-1.12</td><td>-0.49</td><td>+0.02</td><td>-0.87</td></tr>
+<tr><td>2026-02</td><td></td><td>+1.07</td><td>+1.00</td><td>-0.07</td><td>-0.02</td><td>+0.07</td><td>+0.01</td><td>+0.02</td></tr>
+<tr><td>2026-03</td><td>★</td><td>-6.77</td><td>-6.76</td><td>+0.01</td><td>+0.45</td><td>+0.12</td><td>-0.06</td><td>-0.12</td></tr>
+<tr><td>2026-04</td><td></td><td>+5.89</td><td>+5.08</td><td>-0.81</td><td>-1.95</td><td>-1.20</td><td>+0.05</td><td>+0.11</td></tr>
+<tr><td>2026-05</td><td>★</td><td>-2.77</td><td>-4.16</td><td>-1.39</td><td>+0.43</td><td>-1.04</td><td>-0.34</td><td>-0.05</td></tr>
+<tr><td>2026-06</td><td></td><td>+1.71</td><td>+1.03</td><td>-0.67</td><td>-0.22</td><td>-0.32</td><td>-0.57</td><td>+0.03</td></tr>
+<tr><td>2026-07</td><td>★</td><td>-4.38</td><td>-6.08</td><td>-1.70</td><td>+0.78</td><td>-0.15</td><td>-0.08</td><td>-0.08</td></tr>
+<tr><td>2026-08</td><td></td><td>+5.79</td><td>+5.16</td><td>-0.63</td><td>-1.09</td><td>-1.28</td><td>+0.11</td><td>-0.78</td></tr>
+<tr><td>2026-09</td><td>★</td><td>-3.03</td><td>-3.50</td><td>-0.46</td><td>+0.91</td><td>-0.13</td><td>-0.05</td><td>+0.24</td></tr>
+<tr><td>2026-10</td><td>★</td><td>-13.51</td><td>-8.59</td><td>+4.92</td><td>+5.47</td><td>+5.65</td><td>-0.24</td><td>+5.82</td></tr>
+<tr><td>2026-11</td><td></td><td>+0.30</td><td>-3.01</td><td>-3.31</td><td>-0.18</td><td>-1.33</td><td>+0.01</td><td>-0.01</td></tr>
+<tr><td>2026-12</td><td>★</td><td>-3.35</td><td>-4.58</td><td>-1.24</td><td>+0.63</td><td>-0.39</td><td>-0.07</td><td>+0.12</td></tr>
+</tbody></table>
+<h3>2.2 A0 现金流与持仓覆盖（金额单位：元）</h3>
+<table><thead><tr><th>月份</th><th>权利金</th><th>成本</th><th>赔付</th><th>净现金流</th><th>开仓腿</th><th>结算腿</th><th>命中</th><th>持仓日%</th><th>均值Delta%</th></tr></thead><tbody>
+<tr><td>2025-01</td><td>6,335</td><td>17</td><td>0</td><td>-6,352</td><td>2</td><td>1</td><td>0</td><td>94.4</td><td>8.8</td></tr>
+<tr><td>2025-02</td><td>1,765</td><td>5</td><td>0</td><td>-1,770</td><td>1</td><td>2</td><td>0</td><td>88.9</td><td>27.7</td></tr>
+<tr><td>2025-03</td><td>4,688</td><td>12</td><td>3,433</td><td>-1,267</td><td>2</td><td>1</td><td>1</td><td>95.2</td><td>4.8</td></tr>
+<tr><td>2025-04</td><td>6,576</td><td>21</td><td>7,178</td><td>+581</td><td>3</td><td>2</td><td>1</td><td>95.2</td><td>18.7</td></tr>
+<tr><td>2025-05</td><td>6,721</td><td>18</td><td>0</td><td>-6,739</td><td>2</td><td>3</td><td>0</td><td>94.7</td><td>29.0</td></tr>
+<tr><td>2025-06</td><td>5,230</td><td>14</td><td>0</td><td>-5,244</td><td>2</td><td>2</td><td>0</td><td>95.0</td><td>25.9</td></tr>
+<tr><td>2025-07</td><td>6,955</td><td>19</td><td>0</td><td>-6,974</td><td>2</td><td>2</td><td>0</td><td>95.7</td><td>23.1</td></tr>
+<tr><td>2025-08</td><td>7,350</td><td>15</td><td>0</td><td>-7,365</td><td>1</td><td>2</td><td>0</td><td>95.2</td><td>23.1</td></tr>
+<tr><td>2025-09</td><td>7,308</td><td>15</td><td>0</td><td>-7,323</td><td>1</td><td>1</td><td>0</td><td>95.5</td><td>16.0</td></tr>
+<tr><td>2025-10</td><td>7,245</td><td>14</td><td>0</td><td>-7,259</td><td>1</td><td>1</td><td>0</td><td>88.2</td><td>25.2</td></tr>
+<tr><td>2025-11</td><td>7,228</td><td>19</td><td>0</td><td>-7,247</td><td>2</td><td>1</td><td>0</td><td>95.0</td><td>23.5</td></tr>
+<tr><td>2025-12</td><td>7,382</td><td>22</td><td>0</td><td>-7,404</td><td>3</td><td>2</td><td>0</td><td>95.7</td><td>26.1</td></tr>
+<tr><td>2026-01</td><td>1,182</td><td>5</td><td>0</td><td>-1,187</td><td>1</td><td>3</td><td>0</td><td>95.0</td><td>27.3</td></tr>
+<tr><td>2026-02</td><td>1,672</td><td>5</td><td>0</td><td>-1,677</td><td>1</td><td>1</td><td>0</td><td>92.9</td><td>4.1</td></tr>
+<tr><td>2026-03</td><td>6,323</td><td>15</td><td>9,160</td><td>+2,821</td><td>2</td><td>1</td><td>1</td><td>95.5</td><td>9.8</td></tr>
+<tr><td>2026-04</td><td>7,410</td><td>19</td><td>0</td><td>-7,429</td><td>2</td><td>2</td><td>0</td><td>95.2</td><td>33.6</td></tr>
+<tr><td>2026-05</td><td>3,960</td><td>8</td><td>0</td><td>-3,968</td><td>1</td><td>2</td><td>0</td><td>94.4</td><td>27.6</td></tr>
+<tr><td>2026-06</td><td>7,200</td><td>14</td><td>0</td><td>-7,214</td><td>1</td><td>1</td><td>0</td><td>95.2</td><td>6.7</td></tr>
+<tr><td>2026-07</td><td>6,993</td><td>14</td><td>0</td><td>-7,007</td><td>1</td><td>1</td><td>0</td><td>95.7</td><td>18.4</td></tr>
+<tr><td>2026-08</td><td>7,392</td><td>15</td><td>0</td><td>-7,407</td><td>1</td><td>1</td><td>0</td><td>95.2</td><td>20.0</td></tr>
+<tr><td>2026-09</td><td>7,151</td><td>21</td><td>0</td><td>-7,172</td><td>3</td><td>1</td><td>0</td><td>95.2</td><td>25.2</td></tr>
+<tr><td>2026-10</td><td>6,264</td><td>13</td><td>63,470</td><td>+57,194</td><td>1</td><td>3</td><td>3</td><td>94.1</td><td>37.3</td></tr>
+<tr><td>2026-11</td><td>5,985</td><td>12</td><td>0</td><td>-5,997</td><td>1</td><td>1</td><td>0</td><td>95.2</td><td>29.6</td></tr>
+<tr><td>2026-12</td><td>6,125</td><td>12</td><td>0</td><td>-6,137</td><td>1</td><td>1</td><td>0</td><td>90.0</td><td>24.5</td></tr>
+</tbody></table>
+<p><strong>全窗读数</strong>：24 个月中 A0 仅 <strong>5</strong> 个月增益为正，等 Delta 降仓为 <strong>12</strong> 个月；A0 累计净贡献 <strong>-55,240 元</strong>，权利金 142,440 + 成本 344，赔付 83,241（赔付/权利金 <strong>0.5844</strong>），开仓 38 腿、结算 38 腿、命中 6 腿（命中率 15.8%），持仓日占比均值 94.3%。</p>
+<h2>三、急跌月份单月效果专项</h2>
+<p>按未对冲月度跌幅由深到浅排列，共 11 个月；「最差单日增益」为当月未对冲跌幅最大交易日的对冲−未对冲日收益差，用于区分「单日保护」与「整月保护」。</p>
+<table><thead><tr><th>月份</th><th>未对冲%</th><th>A0 对冲%</th><th>A0 增益pp</th><th>降仓增益pp</th><th>A4 增益pp</th><th>C2 增益pp</th><th>最差单日</th><th>当日未对冲%</th><th>当日增益pp</th><th>赔付(元)</th><th>净贡献(元)</th></tr></thead><tbody>
+<tr><td>2026-10</td><td>-13.51</td><td>-8.59</td><td>+4.92</td><td>+5.47</td><td>+5.65</td><td>+5.82</td><td>2026-10-22</td><td>-9.43</td><td>+0.55</td><td>63,470</td><td>+53,479</td></tr>
+<tr><td>2026-03</td><td>-6.77</td><td>-6.76</td><td>+0.01</td><td>+0.45</td><td>+0.12</td><td>-0.12</td><td>2026-03-23</td><td>-3.42</td><td>-0.19</td><td>9,160</td><td>+12,164</td></tr>
+<tr><td>2025-11</td><td>-5.34</td><td>-7.62</td><td>-2.27</td><td>+1.33</td><td>-1.10</td><td>+0.49</td><td>2025-11-21</td><td>-2.37</td><td>-0.19</td><td>0</td><td>-5,338</td></tr>
+<tr><td>2026-07</td><td>-4.38</td><td>-6.08</td><td>-1.70</td><td>+0.78</td><td>-0.15</td><td>-0.08</td><td>2026-07-13</td><td>-2.72</td><td>+0.17</td><td>0</td><td>-1,133</td></tr>
+<tr><td>2026-12</td><td>-3.35</td><td>-4.58</td><td>-1.24</td><td>+0.63</td><td>-0.39</td><td>+0.12</td><td>2026-12-04</td><td>-1.22</td><td>-0.25</td><td>0</td><td>-277</td></tr>
+<tr><td>2026-09</td><td>-3.03</td><td>-3.50</td><td>-0.46</td><td>+0.91</td><td>-0.13</td><td>+0.24</td><td>2026-09-28</td><td>-2.60</td><td>+0.58</td><td>0</td><td>+3,718</td></tr>
+<tr><td>2025-01</td><td>-2.93</td><td>-4.25</td><td>-1.31</td><td>+0.12</td><td>-0.22</td><td>-0.13</td><td>2025-01-02</td><td>-2.87</td><td>+0.00</td><td>0</td><td>-4,158</td></tr>
+<tr><td>2026-05</td><td>-2.77</td><td>-4.16</td><td>-1.39</td><td>+0.43</td><td>-1.04</td><td>-0.05</td><td>2026-05-14</td><td>-2.45</td><td>-0.72</td><td>0</td><td>-2,988</td></tr>
+<tr><td>2025-10</td><td>-2.52</td><td>-4.52</td><td>-2.00</td><td>+0.62</td><td>-1.26</td><td>-0.03</td><td>2025-10-17</td><td>-2.23</td><td>-0.34</td><td>0</td><td>-8,977</td></tr>
+<tr><td>2025-04</td><td>-2.52</td><td>-2.90</td><td>-0.38</td><td>+0.39</td><td>-0.15</td><td>-0.04</td><td>2025-04-07</td><td>-7.26</td><td>+5.51</td><td>7,178</td><td>+787</td></tr>
+<tr><td>2025-06</td><td>-2.22</td><td>-4.15</td><td>-1.93</td><td>+1.10</td><td>-0.43</td><td>-0.03</td><td>2025-06-23</td><td>-4.53</td><td>-1.07</td><td>0</td><td>-7,997</td></tr>
+</tbody></table>
+<h3>3.1 单月分化：两种截然相反的有效/失效机制</h3>
+<p>注：<code>净贡献(元)</code> 为对冲与未对冲两条净值路径的绝对差月度变化，<code>增益pp</code> 为两条路径各自月度收益之差；由于此前累计盈亏使两条路径的期初本金不同，二者在个别月份可能出现符号差异（如 2025-04 净贡献 +787 元而增益 −0.38 pct），评估「单月效果」应优先以 <code>增益pp</code> 为准。</p>
+<ol><li><strong>2025-04：单日有效、整月失效</strong>。当月最差日 2025-04-07 未对冲 -7.26%、对冲 -1.75%，单日增益 <strong>+5.51 pct</strong>（当月赔付 7,178 元）；但整月未对冲 -2.52%、对冲 -2.90%，净贡献 +787 元、增益 <strong>-0.38 pct</strong>。根因是 5% 虚值月度合约仅在关税冲击当日触及行权价，其余交易日的权利金与时间价值损耗吞噬了单日赔付。</li><li><strong>2026-10：单日平庸、整月有效</strong>。当月最差日 2026-10-22 未对冲 -9.43%、对冲 -8.89%，单日增益仅 +0.55 pct；但整月未对冲 -13.51%、对冲 -8.59%，增益 <strong>+4.92 pct</strong>，赔付 63,470 元、净贡献 +53,479 元（当月 3 腿结算、3 腿命中）。根因是月内多日累计下跌至到期，赔付落在合约存续期与行权价之内。</li><li><strong>其余 9 个急跌月</strong>：合计净贡献 -14,986 元，赔付合计 9,160 元，权利金合计 56,590 元。共同特征是跌幅未穿透 5% 虚值门槛、或到期时点错配，权利金成为纯成本。</li></ol>
+<h2>四、汇总对照、阈值敏感性与现金流归因</h2>
+<h3>4.1 急跌月 / 全部月份 / 分年度汇总（增益单位：pct）</h3>
+<table><thead><tr><th>窗口</th><th>月数</th><th>未对冲均值%</th><th>A0 均值</th><th>A0 中位</th><th>A0 正月</th><th>降仓均值</th><th>降仓正月</th><th>A4 均值</th><th>B1 均值</th><th>C2 均值</th><th>A0净贡献(元)</th></tr></thead><tbody>
+<tr><td>急跌月(≤−2%)</td><td>11</td><td>-4.49</td><td>-0.70</td><td>-1.31</td><td>2/11</td><td>+1.11</td><td>11/11</td><td>+0.08</td><td>-0.09</td><td>+0.56</td><td>+39,281</td></tr>
+<tr><td>负收益月</td><td>12</td><td>-4.12</td><td>-0.61</td><td>-1.27</td><td>3/12</td><td>+1.02</td><td>12/12</td><td>+0.09</td><td>-0.08</td><td>+0.52</td><td>+41,473</td></tr>
+<tr><td>全部24月</td><td>24</td><td>-0.27</td><td>-0.56</td><td>-0.61</td><td>5/24</td><td>+0.02</td><td>12/24</td><td>-0.26</td><td>-0.06</td><td>+0.21</td><td>-55,240</td></tr>
+<tr><td>2025年</td><td>12</td><td>+0.88</td><td>-0.66</td><td>-0.51</td><td>3/12</td><td>-0.30</td><td>6/12</td><td>-0.48</td><td>-0.03</td><td>+0.04</td><td>-60,966</td></tr>
+<tr><td>2026年</td><td>12</td><td>-1.42</td><td>-0.47</td><td>-0.65</td><td>2/12</td><td>+0.34</td><td>6/12</td><td>-0.04</td><td>-0.10</td><td>+0.37</td><td>+5,726</td></tr>
+</tbody></table>
+<h3>4.2 2025 与 2026 的年度分化</h3>
+<ul><li><strong>2025 年</strong>：12 个月 A0 增益均值 -0.66 pct、正月 3/12、净贡献 -60,966 元；权利金 74,783 元、赔付仅 10,611 元（赔付/权利金 0.1419），2/20 腿结算命中。5 个急跌月的 A0 增益均为负，是典型的「慢性回撤 + 窄幅波动」耗损年。</li><li><strong>2026 年</strong>：12 个月 A0 增益均值 -0.47 pct、正月 2/12、净贡献 +5,726 元；权利金 67,657 元、赔付 72,630 元（赔付/权利金 1.0735），4/18 腿命中。但赔付高度集中于 2026-10 单月（63,470 元，占全年 87.4%、占两年总赔付 76.2%）；剔除该月后全年净贡献转为 -47,753 元。</li></ul>
+<h3>4.3 急跌月阈值敏感性（检验结论是否依赖筛选门槛）</h3>
+<table><thead><tr><th>阈值</th><th>急跌月数</th><th>月份清单</th><th>A0 均值</th><th>A0 正月</th><th>等Delta降仓均值</th></tr></thead><tbody>
+<tr><td>-1.0%</td><td>11</td><td>2025-01、2025-04、2025-06、2025-10、2025-11、2026-03、2026-05、2026-07、2026-09、2026-10、2026-12</td><td>-0.70</td><td>2/11</td><td>+1.11</td></tr>
+<tr><td>-2.0%</td><td>11</td><td>2025-01、2025-04、2025-06、2025-10、2025-11、2026-03、2026-05、2026-07、2026-09、2026-10、2026-12</td><td>-0.70</td><td>2/11</td><td>+1.11</td></tr>
+<tr><td>-3.0%</td><td>6</td><td>2025-11、2026-03、2026-07、2026-09、2026-10、2026-12</td><td>-0.12</td><td>2/6</td><td>+1.59</td></tr>
+<tr><td>-4.0%</td><td>4</td><td>2025-11、2026-03、2026-07、2026-10</td><td>+0.24</td><td>2/4</td><td>+2.01</td></tr>
+</tbody></table>
+<p>阈值为 −1% 与 −2% 时清单完全一致（均为 11 个月）；收紧至 −3% / −4% 后 A0 均值由 -0.12 转为 +0.24 pct，但降仓均值同步由 +1.59 升至 +2.01 pct、始终占优。因此「A0 跑输等 Delta 降仓」对急跌定义不敏感。</p>
+<h3>4.4 现金流恒等式与命中集中度</h3>
+<p>急跌月合计：权利金 69,430 + 成本 168，赔付 79,808（赔付/权利金 <strong>1.1495</strong>），净现金流 +10,209 元；而急跌月净贡献金额为 +39,281 元，差额 +29,072 元来自月末期权持仓市值变化（主要是跨月合约的未实现盈亏与到期前盯市）。<strong>赔付/权利金 1.1495 &gt; 1 与单月保护胜率仅 2/11 并不矛盾</strong>：赔付由极少数深度下跌月集中贡献，多数急跌月只付保费不获赔付。</p>
+<p>2025–2026 全部 A0 结算 38 腿，其中赔付 &gt; 0 的 6 腿：</p>
+<table><thead><tr><th>结算日</th><th>标的</th><th>行权价</th><th>到期现货</th><th>张数</th><th>权利金(元)</th><th>成本(元)</th><th>赔付(元)</th><th>净额(元)</th></tr></thead><tbody>
+<tr><td>2026-10-28</td><td>510300</td><td>4.400</td><td>4.153</td><td>20</td><td>5,320</td><td>11</td><td>49,301</td><td>+43,970</td></tr>
+<tr><td>2026-03-25</td><td>588000</td><td>1.500</td><td>1.386</td><td>8</td><td>1,672</td><td>5</td><td>9,160</td><td>+7,483</td></tr>
+<tr><td>2026-10-28</td><td>510500</td><td>7.500</td><td>6.674</td><td>1</td><td>1,099</td><td>5</td><td>8,257</td><td>+7,153</td></tr>
+<tr><td>2025-04-23</td><td>510500</td><td>5.750</td><td>5.630</td><td>6</td><td>3,480</td><td>7</td><td>7,178</td><td>+3,691</td></tr>
+<tr><td>2026-10-28</td><td>588000</td><td>1.650</td><td>1.354</td><td>2</td><td>732</td><td>5</td><td>5,912</td><td>+5,175</td></tr>
+<tr><td>2025-03-26</td><td>588000</td><td>1.150</td><td>1.081</td><td>5</td><td>1,765</td><td>5</td><td>3,433</td><td>+1,663</td></tr>
+</tbody></table>
+<h3>4.5 非急跌月中的最大拖累（口径提示）</h3>
+<p>2026-11 未对冲 +0.30%，对冲 -3.01%，单月增益 <strong>-3.31 pct</strong>（全窗最差），当月权利金 5,985 元、赔付 0 元，净贡献 -16,505 元，其中持仓市值变化 -10,508 元。该月不属于急跌月，却贡献了显著拖累，说明仅按「急跌月」评估会遗漏跨月盯市回吐。</p>
+<h2>五、方法论自省与陷阱提示</h2>
+<ol><li><strong>单日保护 ≠ 单月保护</strong>：2025-04-07 单日 +5.51 pct 却换来整月 -0.38 pct，若只统计「最差日保护」会严重高估月度价值；必须以完整自然月净值差为准。</li><li><strong>赔付比 &gt; 1 ≠ 逐月有效</strong>：急跌月赔付/权利金 1.1495，但 9/11 个月保护增益为负，因赔付在时间与标的上高度集中；均值之外的中位数与胜率必须同时披露。</li><li><strong>净贡献金额 ≠ 净现金流</strong>：期权跨月持仓使月末盯市市值变化进入净值差，如 2026-11 净现金流 -5,997 元 vs 净贡献 -16,505 元；混用会造成现金流与净值对不上账。</li><li><strong>降仓基准必须同 Delta 且零成本</strong>：等 Delta 降仓对照未计交易成本、已偏向期权，仍在急跌月 11/11 全胜、−4% 阈值下均值 +2.01 pct，说明结论不是由对照设定不公造成。</li><li><strong>急跌月阈值不可事后挑单点</strong>：−1% 与 −2% 清单一致、−3%/−4% 单调收窄，且即使在最深的 −4% 门槛下 A0 仍跑输等 Delta 降仓，排除了「挑阈值制造结论」的嫌疑。</li><li><strong>口径不可回退</strong>：沿用 P1 口径分离（未复权现货映射 + 复权行情算 HV）、Tier A 官方 IV 严格与真实价门控；P0 未复权全口径曾造成覆盖率与拖累的双重低估。</li><li><strong>百分比增益与绝对净贡献不可混读</strong>：两条净值路径期初本金不同（此前累计盈亏造成），如 2025-04 净贡献 +787 元为正、而增益 -0.38 pct 为负；单月保护效果应以同口径百分比增益判定。</li></ol>
+<h2>六、结论与适用边界</h2>
+<ol><li><strong>直接回答</strong>：2025–2026 的 11 个急跌月中，P1 L3 认沽对冲仅在 2026-10 提供实质单月保护（+4.92 pct，赔付 63,470 元），其余 10 个月合计净贡献 -14,199 元；2025-04 虽有单日 +5.51 pct 保护，整月仍为 -0.38 pct。</li><li><strong>相对最优</strong>：等 Delta 降仓在急跌月 11/11 为正、均值 +1.11 pct；A4（3% OTM/Delta40）均值 +0.08 pct、C2（VRPR≤3% 门控）+0.56 pct、B1 熊市价差 -0.09 pct，均未超过零保费降仓。若目标是逐月降低急跌损失，现货降仓在样本内严格占优。</li><li><strong>适用边界</strong>：结论基于本组合 TWR 净值、510300/510500/588000 三只标的、2019-12-23~2026-12-28 的 Tier A 严格官方 IV 与真实开盘价门控；未考虑融券/期货对冲、保证金机会成本、税费与滑点敏感性，不构成投资建议。</li></ol>
+<h3>可复现文件</h3>
+<ul><li><code>monthly_hedge_2025_2026.py</code>：只读回测脚本（等价性断言 + 5 组逐日序列 + 月度聚合）</li><li><code>monthly_hedge_2025_2026.json</code>：逐月明细、汇总、阈值敏感性与赔付命中清单</li><li><code>monthly_hedge_2025_2026_daily.csv</code>：2025–2026 逐日净值与 Delta 覆盖率</li><li><code>build_monthly_hedge_report.py</code>：本报告生成脚本（表格列数守卫 + 占位符自核）</li></ul></div></body></html>

@@ -1,0 +1,662 @@
+{
+  "vrpr_sensitivity": [
+    {
+      "vrpr_max": 0.01,
+      "net_full": -0.6173,
+      "net_oos": -0.4066,
+      "dd_imp": 0.0,
+      "cvar_imp": -0.0017,
+      "cost": 0.381,
+      "n_opened": 8,
+      "by_year_opened": {
+        "2024": 5,
+        "2026": 3
+      },
+      "gate_rejects": 72
+    },
+    {
+      "vrpr_max": 0.02,
+      "net_full": 4.6285,
+      "net_oos": 3.0486,
+      "dd_imp": 0.0,
+      "cvar_imp": 0.0422,
+      "cost": 1.207,
+      "n_opened": 21,
+      "by_year_opened": {
+        "2024": 6,
+        "2025": 6,
+        "2026": 9
+      },
+      "gate_rejects": 65
+    },
+    {
+      "vrpr_max": 0.03,
+      "net_full": 4.4528,
+      "net_oos": 2.9328,
+      "dd_imp": 0.0,
+      "cvar_imp": 0.0379,
+      "cost": 1.213,
+      "n_opened": 22,
+      "by_year_opened": {
+        "2024": 7,
+        "2025": 6,
+        "2026": 9
+      },
+      "gate_rejects": 62
+    },
+    {
+      "vrpr_max": 0.04,
+      "net_full": 3.7345,
+      "net_oos": 2.4597,
+      "dd_imp": 0.0788,
+      "cvar_imp": 0.0353,
+      "cost": 1.362,
+      "n_opened": 24,
+      "by_year_opened": {
+        "2023": 1,
+        "2024": 8,
+        "2025": 6,
+        "2026": 9
+      },
+      "gate_rejects": 58
+    },
+    {
+      "vrpr_max": 0.05,
+      "net_full": 3.4558,
+      "net_oos": 2.2762,
+      "dd_imp": -0.083,
+      "cvar_imp": 0.0565,
+      "cost": 1.459,
+      "n_opened": 31,
+      "by_year_opened": {
+        "2023": 2,
+        "2024": 11,
+        "2025": 9,
+        "2026": 9
+      },
+      "gate_rejects": 49
+    },
+    {
+      "vrpr_max": 0.08,
+      "net_full": 4.357,
+      "net_oos": 2.8697,
+      "dd_imp": -0.0296,
+      "cvar_imp": 0.0766,
+      "cost": 1.483,
+      "n_opened": 35,
+      "by_year_opened": {
+        "2023": 5,
+        "2024": 9,
+        "2025": 12,
+        "2026": 9
+      },
+      "gate_rejects": 32
+    }
+  ],
+  "stress": {
+    "A0_L3_base": {
+      "worst_days": [
+        {
+          "date": "2026-10-22",
+          "unhedged_daily_return_pct": -9.431,
+          "hedged_daily_return_pct": -8.886,
+          "hedge_contribution_amount": 18329.33
+        },
+        {
+          "date": "2025-04-07",
+          "unhedged_daily_return_pct": -7.262,
+          "hedged_daily_return_pct": -1.75,
+          "hedge_contribution_amount": 39577.82
+        },
+        {
+          "date": "2020-02-03",
+          "unhedged_daily_return_pct": -7.169,
+          "hedged_daily_return_pct": -7.169,
+          "hedge_contribution_amount": 0.0
+        },
+        {
+          "date": "2024-10-09",
+          "unhedged_daily_return_pct": -6.398,
+          "hedged_daily_return_pct": -7.394,
+          "hedge_contribution_amount": -377.75
+        },
+        {
+          "date": "2020-07-16",
+          "unhedged_daily_return_pct": -5.869,
+          "hedged_daily_return_pct": -5.637,
+          "hedge_contribution_amount": 2584.68
+        }
+      ],
+      "stress_windows": [
+        {
+          "label": "2020 新冠疫情冲击",
+          "start": "2020-01-20",
+          "end": "2020-03-23",
+          "n_days": 40,
+          "unhedged_return_pct": -8.11,
+          "hedged_return_pct": -8.11,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2022 上海疫情/俄乌冲突",
+          "start": "2022-03-01",
+          "end": "2022-04-26",
+          "n_days": 39,
+          "unhedged_return_pct": -21.09,
+          "hedged_return_pct": -21.5,
+          "protection_gain_pct": -0.41,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2022 十月调整",
+          "start": "2022-10-08",
+          "end": "2022-10-31",
+          "n_days": 16,
+          "unhedged_return_pct": 2.97,
+          "hedged_return_pct": 2.9,
+          "protection_gain_pct": -0.07,
+          "net_contribution_amount": -1143.65
+        },
+        {
+          "label": "2024 年初小微盘流动性冲击",
+          "start": "2024-01-01",
+          "end": "2024-02-05",
+          "n_days": 25,
+          "unhedged_return_pct": -16.09,
+          "hedged_return_pct": -12.37,
+          "protection_gain_pct": 3.72,
+          "net_contribution_amount": 31632.0
+        },
+        {
+          "label": "2024 九二四行情启动",
+          "start": "2024-09-24",
+          "end": "2024-10-08",
+          "n_days": 6,
+          "unhedged_return_pct": 34.54,
+          "hedged_return_pct": 40.52,
+          "protection_gain_pct": 5.99,
+          "net_contribution_amount": -3870.82
+        },
+        {
+          "label": "2025 关税冲击",
+          "start": "2025-04-01",
+          "end": "2025-04-08",
+          "n_days": 5,
+          "unhedged_return_pct": -6.52,
+          "hedged_return_pct": -2.37,
+          "protection_gain_pct": 4.16,
+          "net_contribution_amount": 30915.25
+        },
+        {
+          "label": "2026 七月科创调整",
+          "start": "2026-07-01",
+          "end": "2026-07-31",
+          "n_days": 23,
+          "unhedged_return_pct": -4.38,
+          "hedged_return_pct": -6.08,
+          "protection_gain_pct": -1.7,
+          "net_contribution_amount": -1132.93
+        }
+      ]
+    },
+    "A4_prot3_d40": {
+      "worst_days": [
+        {
+          "date": "2026-10-22",
+          "unhedged_daily_return_pct": -9.431,
+          "hedged_daily_return_pct": -8.063,
+          "hedge_contribution_amount": 15409.27
+        },
+        {
+          "date": "2025-04-07",
+          "unhedged_daily_return_pct": -7.262,
+          "hedged_daily_return_pct": -4.589,
+          "hedge_contribution_amount": 19788.91
+        },
+        {
+          "date": "2020-02-03",
+          "unhedged_daily_return_pct": -7.169,
+          "hedged_daily_return_pct": -7.169,
+          "hedge_contribution_amount": 0.0
+        },
+        {
+          "date": "2024-10-09",
+          "unhedged_daily_return_pct": -6.398,
+          "hedged_daily_return_pct": -6.628,
+          "hedge_contribution_amount": 27.46
+        },
+        {
+          "date": "2020-07-16",
+          "unhedged_daily_return_pct": -5.869,
+          "hedged_daily_return_pct": -5.869,
+          "hedge_contribution_amount": 0.0
+        }
+      ],
+      "stress_windows": [
+        {
+          "label": "2020 新冠疫情冲击",
+          "start": "2020-01-20",
+          "end": "2020-03-23",
+          "n_days": 40,
+          "unhedged_return_pct": -8.11,
+          "hedged_return_pct": -8.11,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2022 上海疫情/俄乌冲突",
+          "start": "2022-03-01",
+          "end": "2022-04-26",
+          "n_days": 39,
+          "unhedged_return_pct": -21.09,
+          "hedged_return_pct": -21.09,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2022 十月调整",
+          "start": "2022-10-08",
+          "end": "2022-10-31",
+          "n_days": 16,
+          "unhedged_return_pct": 2.97,
+          "hedged_return_pct": 2.97,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2024 年初小微盘流动性冲击",
+          "start": "2024-01-01",
+          "end": "2024-02-05",
+          "n_days": 25,
+          "unhedged_return_pct": -16.09,
+          "hedged_return_pct": -12.97,
+          "protection_gain_pct": 3.12,
+          "net_contribution_amount": 21447.72
+        },
+        {
+          "label": "2024 九二四行情启动",
+          "start": "2024-09-24",
+          "end": "2024-10-08",
+          "n_days": 6,
+          "unhedged_return_pct": 34.54,
+          "hedged_return_pct": 34.62,
+          "protection_gain_pct": 0.08,
+          "net_contribution_amount": -6418.77
+        },
+        {
+          "label": "2025 关税冲击",
+          "start": "2025-04-01",
+          "end": "2025-04-08",
+          "n_days": 5,
+          "unhedged_return_pct": -6.52,
+          "hedged_return_pct": -4.47,
+          "protection_gain_pct": 2.06,
+          "net_contribution_amount": 15457.62
+        },
+        {
+          "label": "2026 七月科创调整",
+          "start": "2026-07-01",
+          "end": "2026-07-31",
+          "n_days": 23,
+          "unhedged_return_pct": -4.38,
+          "hedged_return_pct": -4.53,
+          "protection_gain_pct": -0.15,
+          "net_contribution_amount": 3256.63
+        }
+      ]
+    },
+    "C4_vrpr3_hv60": {
+      "worst_days": [
+        {
+          "date": "2026-10-22",
+          "unhedged_daily_return_pct": -9.431,
+          "hedged_daily_return_pct": -7.04,
+          "hedge_contribution_amount": 15409.27
+        },
+        {
+          "date": "2025-04-07",
+          "unhedged_daily_return_pct": -7.262,
+          "hedged_daily_return_pct": -7.353,
+          "hedge_contribution_amount": 0.0
+        },
+        {
+          "date": "2020-02-03",
+          "unhedged_daily_return_pct": -7.169,
+          "hedged_daily_return_pct": -7.169,
+          "hedge_contribution_amount": 0.0
+        },
+        {
+          "date": "2024-10-09",
+          "unhedged_daily_return_pct": -6.398,
+          "hedged_daily_return_pct": -6.399,
+          "hedge_contribution_amount": 0.0
+        },
+        {
+          "date": "2020-07-16",
+          "unhedged_daily_return_pct": -5.869,
+          "hedged_daily_return_pct": -5.869,
+          "hedge_contribution_amount": 0.0
+        }
+      ],
+      "stress_windows": [
+        {
+          "label": "2020 新冠疫情冲击",
+          "start": "2020-01-20",
+          "end": "2020-03-23",
+          "n_days": 40,
+          "unhedged_return_pct": -8.11,
+          "hedged_return_pct": -8.11,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2022 上海疫情/俄乌冲突",
+          "start": "2022-03-01",
+          "end": "2022-04-26",
+          "n_days": 39,
+          "unhedged_return_pct": -21.09,
+          "hedged_return_pct": -21.09,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2022 十月调整",
+          "start": "2022-10-08",
+          "end": "2022-10-31",
+          "n_days": 16,
+          "unhedged_return_pct": 2.97,
+          "hedged_return_pct": 2.97,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2024 年初小微盘流动性冲击",
+          "start": "2024-01-01",
+          "end": "2024-02-05",
+          "n_days": 25,
+          "unhedged_return_pct": -16.09,
+          "hedged_return_pct": -16.09,
+          "protection_gain_pct": 0.0,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2024 九二四行情启动",
+          "start": "2024-09-24",
+          "end": "2024-10-08",
+          "n_days": 6,
+          "unhedged_return_pct": 34.54,
+          "hedged_return_pct": 34.55,
+          "protection_gain_pct": 0.01,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2025 关税冲击",
+          "start": "2025-04-01",
+          "end": "2025-04-08",
+          "n_days": 5,
+          "unhedged_return_pct": -6.52,
+          "hedged_return_pct": -6.61,
+          "protection_gain_pct": -0.08,
+          "net_contribution_amount": 0.0
+        },
+        {
+          "label": "2026 七月科创调整",
+          "start": "2026-07-01",
+          "end": "2026-07-31",
+          "n_days": 23,
+          "unhedged_return_pct": -4.38,
+          "hedged_return_pct": -4.41,
+          "protection_gain_pct": -0.02,
+          "net_contribution_amount": 0.0
+        }
+      ]
+    }
+  },
+  "regime": {
+    "A0_L3_base": [
+      {
+        "year": "2022",
+        "regime": "中波动",
+        "annualized_vol_pct": 23.01,
+        "unhedged_return_pct": -24.85,
+        "premium_paid": 21698.53,
+        "payoff_received": 0.0,
+        "net_contribution_amount": -32487.4
+      },
+      {
+        "year": "2026",
+        "regime": "中波动",
+        "annualized_vol_pct": 20.1,
+        "unhedged_return_pct": -19.05,
+        "premium_paid": 67809.73,
+        "payoff_received": 72629.8,
+        "net_contribution_amount": -165762.53
+      },
+      {
+        "year": "2019",
+        "regime": "低波动",
+        "annualized_vol_pct": 13.6,
+        "unhedged_return_pct": 3.54,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2023",
+        "regime": "低波动",
+        "annualized_vol_pct": 12.86,
+        "unhedged_return_pct": -8.77,
+        "premium_paid": 36026.12,
+        "payoff_received": 8973.55,
+        "net_contribution_amount": -63094.9
+      },
+      {
+        "year": "2025",
+        "regime": "低波动",
+        "annualized_vol_pct": 16.87,
+        "unhedged_return_pct": 13.34,
+        "premium_paid": 74974.3,
+        "payoff_received": 10610.9,
+        "net_contribution_amount": -171488.39
+      },
+      {
+        "year": "2020",
+        "regime": "高波动",
+        "annualized_vol_pct": 26.81,
+        "unhedged_return_pct": 52.47,
+        "premium_paid": 15647.23,
+        "payoff_received": 0.0,
+        "net_contribution_amount": -13420.2
+      },
+      {
+        "year": "2021",
+        "regime": "高波动",
+        "annualized_vol_pct": 24.88,
+        "unhedged_return_pct": -3.39,
+        "premium_paid": 0,
+        "payoff_received": 0.0,
+        "net_contribution_amount": -15647.23
+      },
+      {
+        "year": "2024",
+        "regime": "高波动",
+        "annualized_vol_pct": 24.78,
+        "unhedged_return_pct": 6.18,
+        "premium_paid": 54524.88,
+        "payoff_received": 6175.94,
+        "net_contribution_amount": -110522.72
+      }
+    ],
+    "A4_prot3_d40": [
+      {
+        "year": "2022",
+        "regime": "中波动",
+        "annualized_vol_pct": 23.01,
+        "unhedged_return_pct": -24.85,
+        "premium_paid": 7300.78,
+        "payoff_received": 0.0,
+        "net_contribution_amount": -5068.26
+      },
+      {
+        "year": "2026",
+        "regime": "中波动",
+        "annualized_vol_pct": 20.1,
+        "unhedged_return_pct": -19.05,
+        "premium_paid": 63116.68,
+        "payoff_received": 76758.36,
+        "net_contribution_amount": -62605.85
+      },
+      {
+        "year": "2019",
+        "regime": "低波动",
+        "annualized_vol_pct": 13.6,
+        "unhedged_return_pct": 3.54,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2023",
+        "regime": "低波动",
+        "annualized_vol_pct": 12.86,
+        "unhedged_return_pct": -8.77,
+        "premium_paid": 8796.0,
+        "payoff_received": 4520.35,
+        "net_contribution_amount": -11343.73
+      },
+      {
+        "year": "2025",
+        "regime": "低波动",
+        "annualized_vol_pct": 16.87,
+        "unhedged_return_pct": 13.34,
+        "premium_paid": 54702.64,
+        "payoff_received": 8051.04,
+        "net_contribution_amount": -77373.28
+      },
+      {
+        "year": "2020",
+        "regime": "高波动",
+        "annualized_vol_pct": 26.81,
+        "unhedged_return_pct": 52.47,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2021",
+        "regime": "高波动",
+        "annualized_vol_pct": 24.88,
+        "unhedged_return_pct": -3.39,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2024",
+        "regime": "高波动",
+        "annualized_vol_pct": 24.78,
+        "unhedged_return_pct": 6.18,
+        "premium_paid": 29566.27,
+        "payoff_received": 5222.59,
+        "net_contribution_amount": -34498.38
+      }
+    ],
+    "C4_vrpr3_hv60": [
+      {
+        "year": "2022",
+        "regime": "中波动",
+        "annualized_vol_pct": 23.01,
+        "unhedged_return_pct": -24.85,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2026",
+        "regime": "中波动",
+        "annualized_vol_pct": 20.1,
+        "unhedged_return_pct": -19.05,
+        "premium_paid": 27527.58,
+        "payoff_received": 58247.43,
+        "net_contribution_amount": 32516.54
+      },
+      {
+        "year": "2019",
+        "regime": "低波动",
+        "annualized_vol_pct": 13.6,
+        "unhedged_return_pct": 3.54,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2023",
+        "regime": "低波动",
+        "annualized_vol_pct": 12.86,
+        "unhedged_return_pct": -8.77,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2025",
+        "regime": "低波动",
+        "annualized_vol_pct": 16.87,
+        "unhedged_return_pct": 13.34,
+        "premium_paid": 6895.78,
+        "payoff_received": 11966.0,
+        "net_contribution_amount": -4184.51
+      },
+      {
+        "year": "2020",
+        "regime": "高波动",
+        "annualized_vol_pct": 26.81,
+        "unhedged_return_pct": 52.47,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2021",
+        "regime": "高波动",
+        "annualized_vol_pct": 24.88,
+        "unhedged_return_pct": -3.39,
+        "premium_paid": 0,
+        "payoff_received": 0,
+        "net_contribution_amount": 0.0
+      },
+      {
+        "year": "2024",
+        "regime": "高波动",
+        "annualized_vol_pct": 24.78,
+        "unhedged_return_pct": 6.18,
+        "premium_paid": 10326.96,
+        "payoff_received": 1072.23,
+        "net_contribution_amount": -7832.99
+      }
+    ]
+  },
+  "gate_entries": {
+    "A0_L3_base": {
+      "2020": 2,
+      "2022": 6,
+      "2023": 16,
+      "2024": 19,
+      "2025": 22,
+      "2026": 16
+    },
+    "A4_prot3_d40": {
+      "2022": 3,
+      "2023": 10,
+      "2024": 17,
+      "2025": 25,
+      "2026": 21
+    },
+    "C4_vrpr3_hv60": {
+      "2024": 6,
+      "2025": 3,
+      "2026": 9
+    }
+  }
+}
