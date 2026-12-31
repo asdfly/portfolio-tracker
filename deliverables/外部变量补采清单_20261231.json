@@ -1,0 +1,190 @@
+{
+ "generated_at": "2026-12-31T10:30:00+08:00",
+ "mode": "applied",
+ "caliber_checks": {
+  "cn10y": {
+   "caliber": "中债国债到期收益率:10年:日",
+   "same_day_checked": 43,
+   "same_day_matched": 42,
+   "same_day_diff": 1
+  },
+  "gold_cn": {
+   "caliber": "AU.SHF 主力",
+   "same_day_checked": 37,
+   "same_day_matched": 33,
+   "same_day_diff": 4
+  },
+  "copper_cn": {
+   "caliber": "CU.SHF 连一",
+   "same_day_checked": 30,
+   "same_day_matched": 22,
+   "same_day_diff": 8
+  },
+  "usdcny_fix": {
+   "caliber": "USDCNY.FX 中间价",
+   "same_day_checked": 12,
+   "same_day_matched": 11,
+   "same_day_diff": 1
+  }
+ },
+ "gap_total": 34,
+ "backfill_count": 33,
+ "backfill_by_var": {
+  "cn10y": [
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-13",
+   "2026-11-16",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-23",
+   "2026-12-30"
+  ],
+  "gold_cn": [
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-23",
+   "2026-11-30",
+   "2026-12-23",
+   "2026-12-30"
+  ],
+  "copper_cn": [
+   "2026-08-03",
+   "2026-08-04",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-23",
+   "2026-11-26",
+   "2026-11-30"
+  ],
+  "usdcny_fix": [
+   "2026-11-16",
+   "2026-11-19"
+  ]
+ },
+ "skipped": [
+  {
+   "var": "copper_cn",
+   "date": "2026-11-11",
+   "reason": "邻域口径不可证（前/后最近邻库值均与本口径源不符）",
+   "source_value": 105820.0,
+   "prev_ok": false,
+   "next_ok": false
+  }
+ ],
+ "stock_differences_not_overwritten": [
+  {
+   "var": "cn10y",
+   "date": "2026-11-11",
+   "db_value": 1.6,
+   "source_value": 1.6038999557495117,
+   "caliber": "中债国债到期收益率:10年:日"
+  },
+  {
+   "var": "gold_cn",
+   "date": "2026-11-10",
+   "db_value": 882.76,
+   "source_value": 885.12,
+   "caliber": "AU.SHF 主力"
+  },
+  {
+   "var": "gold_cn",
+   "date": "2026-11-11",
+   "db_value": 872.98,
+   "source_value": 873.3,
+   "caliber": "AU.SHF 主力"
+  },
+  {
+   "var": "gold_cn",
+   "date": "2026-11-12",
+   "db_value": 873.3,
+   "source_value": 852.5,
+   "caliber": "AU.SHF 主力"
+  },
+  {
+   "var": "gold_cn",
+   "date": "2026-11-26",
+   "db_value": 757.4,
+   "source_value": 767.62,
+   "caliber": "AU.SHF 主力"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-02",
+   "db_value": 108050.0,
+   "source_value": 107810.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-03",
+   "db_value": 107810,
+   "source_value": 106090.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-04",
+   "db_value": 106090.0,
+   "source_value": 106170.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-05",
+   "db_value": 106170,
+   "source_value": 106410.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-06",
+   "db_value": 106410,
+   "source_value": 104260.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-09",
+   "db_value": 104260,
+   "source_value": 105500.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-10",
+   "db_value": 105500,
+   "source_value": 105460.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "copper_cn",
+   "date": "2026-11-12",
+   "db_value": 105820.0,
+   "source_value": 104950.0,
+   "caliber": "CU.SHF 连一"
+  },
+  {
+   "var": "usdcny_fix",
+   "date": "2026-11-13",
+   "db_value": 6.6716,
+   "source_value": 6.7152,
+   "caliber": "USDCNY.FX 中间价"
+  }
+ ],
+ "methodology": [
+  "只补空值，不覆盖库内已有真值；所有写入经 _external_manage.py 冲突闸门与 provenance 校验。",
+  "邻域口径可证：缺口日前/后最近邻库内真值至少一侧与本口径源值一致，方允许补采。",
+  "库内历史存量口径差异（含 T-1 错位、舍入差）只登记不修改，须独立授权后另行纠错。"
+ ]
+}
